@@ -41,6 +41,8 @@ A rebuild of the site around a broadsheet **Front Page** built from the day's Di
 - **Empty hourly cache** — a failed fetch no longer blanks the Wire until the next hour; the last good payload is served with a stale flag and nothing unhealthy is written to KV.
 - **Market rows never fabricated** — a partial or failed Markets fetch hides the module and reports the feed unhealthy rather than showing filler.
 - **Search index drift** — index and pages are generated from the same build, and the payload size is a build-time failure instead of a silent regression.
+- **Ticker legal line** — the market-index ticker is a Markets surface, so it now carries the attribution and the not-investment-advice disclaimer instead of only the index rows.
+- **Localized metadata on Reports, About and API** — the three pages keep their English body copy but no longer serve the same English title and description on both sides of the `/en` mirror.
 
 ---
 
