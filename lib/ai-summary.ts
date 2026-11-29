@@ -6,6 +6,11 @@ const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
  * 允许用 DEEPSEEK_MODEL 覆盖，免得下次改名又要改代码。
  */
 const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL ?? "deepseek-flash";
+/**
+ * 推理型模型会先用 token 产出 reasoning_content，1200 根本不够：
+ * content 会是空串且 finish_reason=length。实测 8192 才稳定。
+ */
+const MAX_TOKENS = Number(process.env.DEEPSEEK_MAX_TOKENS ?? 8192);
 
 /** 传给 AI 社论的日报条目引用（url 为站内阅读页路径） */
 export interface NewsRef {
@@ -76,7 +81,7 @@ export async function generateAiSummary(
           },
           { role: "user", content: buildPrompt(signals, period, news) },
         ],
-        max_tokens: 1200,
+        max_tokens: MAX_TOKENS,
         temperature: 0.7,
       }),
     });
@@ -85,7 +90,16 @@ export async function generateAiSummary(
       return null;
     }
     const data = await res.json();
-    return data?.choices?.[0]?.message?.content ?? null;
+    const choice = data?.choices?.[0];
+    const content: string | undefined = choice?.message?.content;
+    if (!content || !content.trim()) {
+      // 推理型模型会先烧 reasoning_content；预算不足时 content 是空串
+      console.warn(
+        `[ai-summary] empty content (finish_reason=${choice?.finish_reason ?? "unknown"})`,
+      );
+      return null;
+    }
+    return content;
   } catch (error) {
     console.error("[ai-summary] Failed:", error);
     return null;
@@ -128,7 +142,7 @@ export async function generateAiSummaryFromSummaries(
           },
           { role: "user", content: buildSummaryPrompt(existingSummaries, period) },
         ],
-        max_tokens: 1500,
+        max_tokens: MAX_TOKENS,
         temperature: 0.7,
       }),
     });
@@ -137,7 +151,16 @@ export async function generateAiSummaryFromSummaries(
       return null;
     }
     const data = await res.json();
-    return data?.choices?.[0]?.message?.content ?? null;
+    const choice = data?.choices?.[0];
+    const content: string | undefined = choice?.message?.content;
+    if (!content || !content.trim()) {
+      // 推理型模型会先烧 reasoning_content；预算不足时 content 是空串
+      console.warn(
+        `[ai-summary] empty content (finish_reason=${choice?.finish_reason ?? "unknown"})`,
+      );
+      return null;
+    }
+    return content;
   } catch (error) {
     console.error("[ai-summary] Failed:", error);
     return null;
