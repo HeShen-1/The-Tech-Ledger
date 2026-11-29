@@ -103,7 +103,7 @@
        └─ lib/reports.ts →  KV 快照 + DeepSeek  →  /reports、周报、月报
 ```
 
-快照采集由每天一次的 cron（`0 6 * * *`）触发 `POST /api/reports/snapshot`。Vercel Hobby 只允许一个 cron，所以所有周期性工作都收进这一次请求里。
+快照由「刊发」触发：digest 的 PR 合并后，`report-on-publish.yml` 用 Bearer token 调 `POST /api/reports/snapshot`。没有 cron——一次刊发，一份报告。
 
 ## 快速开始
 
@@ -127,7 +127,8 @@ npm run dev
 | `TAVILY_API_KEY` | 取搜索时 | Hacker News 与博客搜索 |
 | `EXA_API_KEY` | 取语义时 | 语义发现 |
 | `DEEPSEEK_API_KEY` | 生成社论时 | 社论生成 |
-| `REFRESH_TOKEN` | 跑 cron 时 | 保护缓存刷新与快照接口 |
+| `REFRESH_TOKEN` | 手动刷新时 | 保护热点手动刷新 |
+| `CRON_SECRET` | 生成报告时 | 刊发触发的快照接口 Bearer token |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | 要缓存时 | 由 Vercel KV 自动注入；缺失则无缓存运行 |
 
 ## 命令
@@ -186,9 +187,9 @@ docs/                 PRD、架构、agent 文档
 1. 把仓库导入 Vercel —— 会自动识别 Next.js 预设。
 2. 接一个 KV 存储（Dashboard → Storage → KV），`KV_*` 变量会自动注入。
 3. 配置 `FIRECRAWL_API_KEY`、`TAVILY_API_KEY`、`EXA_API_KEY`、`DEEPSEEK_API_KEY` 与 `REFRESH_TOKEN`。
-4. 启用快照 cron 前，先把 `vercel.json` 里 cron 路径上的占位 token 换掉。
+4. 在仓库 Secrets 里加 `CRON_SECRET`（与 Vercel 环境变量一致），可选加 `SITE_URL`。
 
-每次推送到 `main` 都会构建并部署；每日 cron 采集供 `/reports` 使用的快照。
+每次推送到 `main` 都会构建并部署；digest 合并还会触发供 `/reports` 使用的快照。
 
 ## 参与贡献
 

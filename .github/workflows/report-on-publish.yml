@@ -1,0 +1,46 @@
+name: Report on publish
+
+# 刊发即快照（ADR-0001）：digest 合入 main 后触发一次日报快照，
+# 不再依赖 Vercel cron（Hobby 的 cron 也是 POST/GET 不一致的旧链路）。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/digest/**"
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    name: Trigger daily snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Call snapshot endpoint until the deployment is ready
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          set -euo pipefail
+          SITE="${SITE_URL:-https://the-tech-ledger.vercel.app}"
+          if [ -z "${CRON_SECRET:-}" ]; then
+            echo "缺少仓库 secret CRON_SECRET" >&2
+            exit 1
+          fi
+          for attempt in 1 2 3 4 5 6; do
+            BODY="$(curl -sS -X POST "$SITE/api/reports/snapshot" \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              -w $'\n%{http_code}' || true)"
+            CODE="$(printf '%s' "$BODY" | tail -n1)"
+            JSON="$(printf '%s' "$BODY" | sed '$d')"
+            echo "attempt $attempt → HTTP $CODE $JSON"
+            if [ "$CODE" = "200" ] && printf '%s' "$JSON" | grep -q '"ok":true'; then
+              echo "日报快照已生成"
+              exit 0
+            fi
+            sleep 45
+          done
+          echo "快照未成功：部署可能还没就绪，或 CRON_SECRET 不匹配" >&2
+          exit 1

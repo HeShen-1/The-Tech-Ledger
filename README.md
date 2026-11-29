@@ -103,7 +103,7 @@ Browser
        └─ lib/reports.ts →  KV snapshots + DeepSeek  →  /reports, weekly, monthly
 ```
 
-Snapshot capture is a single daily cron (`0 6 * * *`) hitting `POST /api/reports/snapshot`. The Vercel Hobby plan permits one cron job, so everything periodic is folded into that request.
+Snapshot capture is triggered by publishing: when a digest PR merges, `report-on-publish.yml` calls `POST /api/reports/snapshot` with a bearer token. There is no cron — one publish, one report.
 
 ## Getting started
 
@@ -127,7 +127,8 @@ The site runs without any keys — you get a rendered page with zero signals rat
 | `TAVILY_API_KEY` | for search | Hacker News and blog search |
 | `EXA_API_KEY` | for semantic | Semantic discovery |
 | `DEEPSEEK_API_KEY` | for editorials | Editorial generation |
-| `REFRESH_TOKEN` | for cron | Guards cache refresh and snapshot routes |
+| `REFRESH_TOKEN` | for refresh | Guards the manual trending refresh |
+| `CRON_SECRET` | for reports | Bearer token for the publish-triggered snapshot |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | for caching | Auto-injected by Vercel KV; absent, the app runs uncached |
 
 ## Scripts
@@ -186,9 +187,9 @@ Tokens live in `app/globals.css` and `tailwind.config.ts`.
 1. Import the repo into Vercel — the Next.js framework preset is detected automatically.
 2. Add a KV store (Dashboard → Storage → KV) so `KV_*` variables are injected.
 3. Set `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY`, `DEEPSEEK_API_KEY` and `REFRESH_TOKEN`.
-4. Replace the placeholder token in `vercel.json` cron path before enabling the snapshot job.
+4. Add repository secrets: `CRON_SECRET` (matching the Vercel env var) and optionally `SITE_URL`.
 
-Every push to `main` builds and deploys; the daily cron captures the snapshot that feeds `/reports`.
+Every push to `main` builds and deploys; a digest merge also triggers the snapshot that feeds `/reports`.
 
 ## Contributing
 

@@ -24,11 +24,11 @@ npx tsc --noEmit             # type check — must pass before you call work don
 
 | Route | Rendering | Purpose |
 |---|---|---|
-| `/` | SSR | Trending signals + ticker + source breakdown |
+| `/` | Static, hourly revalidate | Daily trending edition + ticker + source desk |
 | `/news` | Static | All daily AI digest issues, newest first |
 | `/digest/[date]/[n]` | SSG (`dynamicParams = false`) | One digest item; unknown paths 404 rather than soft-404 |
 | `/feed/digest.xml` | Static | RSS for the digest |
-| `/reports` | SSR | Calendar of snapshots + latest editorial |
+| `/reports` | Static | Calendar of snapshots + latest editorial |
 | `/reports/[date]` | Dynamic | One day's snapshot report |
 | `/reports/weekly/[week]` | Dynamic | Weekly synthesis |
 | `/reports/monthly/[month]` | Dynamic | Monthly synthesis |
@@ -52,10 +52,12 @@ SSR page → getTrending() (lib/aggregator) → KV hit? → no → fetchAllSourc
 
 Four invariants that keep this cheap and resilient — do not break them:
 
-1. **Daily cache key** `trending:daily:YYYY-MM-DD`, TTL = seconds until midnight UTC. Manual refresh via `/api/trending?refresh=$REFRESH_TOKEN`.
-2. **In-flight dedup** (`dedupedFetchAllSources`): concurrent cold-cache requests must share one upstream fetch.
-3. **Stale-over-empty**: a single source failure never blocks the request; when all sources fail, serve stale cache. Return 503 only when everything fails *and* no cache exists.
-4. **`kvAvailable()` guard**: every KV call is guarded so placeholder `KV_URL` cannot hang SSR.
+1. **Daily cache key** `trending:daily:v2:YYYY-MM-DD`, TTL = seconds until UTC midnight (floored at 1s). Manual refresh via the `x-refresh-token` header (`?refresh=` still accepted).
+2. **In-flight dedup**: concurrent cold-cache requests share one upstream fetch and one build.
+3. **Never cache an empty result.** When every source fails, return the non-expiring `trending:last` payload with `stale: true`; only a total miss with no history may return an empty response.
+4. **Per-source normalisation**: each source is ranked 0–1 within itself before cross-source comparison, then multiplied by its half-life decay.
+5. **`kvAvailable()` guard**: one shared check accepting `KV_REST_API_*` or `KV_URL`; every KV call is guarded.
+6. **UTC everywhere**: day keys, TTLs and report dates use UTC, never server-local time.
 
 Per-source half-life used by the decay function (`score × exp(-ageHours / halfLife)`):
 
@@ -145,9 +147,9 @@ CI (`.github/workflows/ci.yml`) runs the same on Node 22, plus `npm audit` and a
 
 ## Automation you must not disturb
 
-- Digest commits arrive daily from `ai-news-agent`; treat `content/digest/**` as append-only data.
-- Reports are created by publishing, never by a cron (ADR-0001). Do not re-introduce a snapshot cron.
-- `.ai-news-github-token` and `.env.local` are gitignored secrets. Never commit, print, or inline them.
+- Digest commits arrive through a PR: `scripts/publish-digest.sh` pushes `digest/<date>`, `CI` validates schema and topics, and `digest-auto-merge` squash-merges it. Never push a digest straight to `main`.
+- A **Report** is created by `report-on-publish.yml`, which calls `POST /api/reports/snapshot` with `Authorization: Bearer $CRON_SECRET` after a digest lands on `main`. There is no Vercel cron.
+- `.ai-news-github-token`, `.env.local` and `CRON_SECRET` are secrets. Never commit, print, or inline them.
 
 ## Skills
 

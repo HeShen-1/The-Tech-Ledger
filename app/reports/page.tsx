@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Calendar, ArrowRight } from "lucide-react";
 import { getTrending } from "@/lib/aggregator";
 import { getSourceStatuses } from "@/lib/sources";
-import { getReportDates } from "@/lib/reports";
+import { getReportDates, isoWeekKey, utcDateString, weekStartUtc } from "@/lib/reports";
 
 export const metadata: Metadata = {
   title: "Reports — The Tech Ledger",
@@ -19,25 +19,18 @@ export default async function ReportsPage() {
     getTrending(),
     getSourceStatuses(),
   ]);
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const today = utcDateString();
   const hasToday = dates.includes(today);
 
-  // Week and month
-  const start = new Date(now.getFullYear(), 0, 1);
-  const weekNum = Math.ceil(
-    ((now.getTime() - start.getTime()) / 86400000 + start.getDay() + 1) / 7,
-  );
-  const weekStr = `${now.getFullYear()}-W${String(weekNum).padStart(2, "0")}`;
-  const monthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const weekStr = isoWeekKey();
+  const monthStr = today.slice(0, 7);
 
-  // Display names
-  const weekDaysOffset = (weekNum - 1) * 7;
-  const weekStart = new Date(start.getTime() + weekDaysOffset * 86400000);
-  const weekMonday = new Date(weekStart.getTime() - (weekStart.getDay() === 0 ? 6 : weekStart.getDay() - 1) * 86400000);
+  const weekMonday = weekStartUtc(weekStr);
   const weekSunday = new Date(weekMonday.getTime() + 6 * 86400000);
-  const weekLabel = `${weekMonday.toLocaleDateString("en-US", { month: "long", day: "numeric" })} – ${weekSunday.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
-  const monthLabel = new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const weekLabel = `${weekMonday.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })} – ${weekSunday.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}`;
+  const monthLabel = new Date(
+    Date.UTC(Number(monthStr.slice(0, 4)), Number(monthStr.slice(5, 7)) - 1, 1),
+  ).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
     <>
@@ -82,7 +75,11 @@ export default async function ReportsPage() {
         </div>
 
         {/* Calendar */}
-        <ReportCalendar year={now.getFullYear()} month={now.getMonth()} dates={dates} />
+        <ReportCalendar
+          year={Number(today.slice(0, 4))}
+          month={Number(today.slice(5, 7)) - 1}
+          dates={dates}
+        />
 
         {dates.length === 0 && (
           <p className="mt-4 font-body text-sm italic text-[#737373]">

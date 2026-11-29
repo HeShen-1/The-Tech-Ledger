@@ -1,58 +1,29 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
+import { ProseLinks } from "@/components/prose-links";
 import { WeekCalendar } from "@/components/week-calendar";
-import Link from "next/link";
-import { getWeeklyReport, getReportDates } from "@/lib/reports";
+import { getReportDates, getWeeklyReport, isValidWeek, weekStartUtc } from "@/lib/reports";
 
-export const metadata: Metadata = {
-  title: "Weekly Report — The Tech Ledger",
-};
+export const metadata: Metadata = { title: "Weekly Report — The Tech Ledger" };
 
-function weekDisplayName(weekStr: string): string {
-  const [year, w] = weekStr.split("-W");
-  const weekNum = parseInt(w);
-  const jan1 = new Date(parseInt(year), 0, 1);
-  const daysOffset = (weekNum - 1) * 7;
-  const start = new Date(jan1.getTime() + daysOffset * 86400000);
-  const dayOfWeek = start.getDay();
-  const monday = new Date(start.getTime() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1) * 86400000);
-  const sunday = new Date(monday.getTime() + 6 * 86400000);
-  const opts: Intl.DateTimeFormatOptions = { month: "long", day: "numeric" };
-  const monStr = monday.toLocaleDateString("en-US", opts);
-  const sunStr = sunday.toLocaleDateString("en-US", { ...opts, year: "numeric" });
-  return `${monStr} – ${sunStr}`;
+const MS_DAY = 86_400_000;
+
+function weekDisplayName(week: string): string {
+  const start = weekStartUtc(week);
+  const end = new Date(start.getTime() + 6 * MS_DAY);
+  const startText = start.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  const endText = end.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return `${startText} – ${endText}`;
 }
 
-export default async function WeeklyReportPage({
-  params,
-}: {
-  params: { week: string };
-}) {
-  const report = await getWeeklyReport(params.week);
+export default async function WeeklyReportPage({ params }: { params: { week: string } }) {
+  if (!isValidWeek(params.week)) notFound();
 
-  if (report) {
-    return (
-      <>
-        <Nav />
-        <main className="mx-auto max-w-screen-xl px-4 py-28">
-          <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">Weekly Digest</p>
-          <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{weekDisplayName(params.week)}</h1>
-          <p className="mb-10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-            {params.week} &middot; {report.days} days &middot; {report.signals.length} unique signals
-          </p>
-          <WeekCalendar week={params.week} dates={await getReportDates()} />
-          <Link href="/reports" className="mt-10 inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#F9F9F7] transition-all duration-200 hover:bg-[#F9F9F7] hover:text-[#111111] min-h-[44px]">
-            &larr; All Reports
-          </Link>
-        </main>
-        <Footer />
-      </>
-    );
-  }
-
-  // No stored report — show calendar with message
-  const dates = await getReportDates();
+  const [report, dates] = await Promise.all([getWeeklyReport(params.week), getReportDates()]);
+  if (!report) notFound();
 
   return (
     <>
@@ -60,12 +31,58 @@ export default async function WeeklyReportPage({
       <main className="mx-auto max-w-screen-xl px-4 py-28">
         <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">Weekly Digest</p>
         <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{weekDisplayName(params.week)}</h1>
-        <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">{params.week}</p>
-        <p className="mb-6 font-body text-sm italic text-[#737373]">
-          No stored weekly report yet. Weekly digests are generated on Sundays once snapshots accumulate.
+        <p className="mb-10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
+          {params.week} &middot; {report.days} days &middot; {report.signals.length} unique signals
         </p>
-        <div className="mb-12"><WeekCalendar week={params.week} dates={dates} /></div>
-        <Link href="/reports" className="mt-10 inline-flex items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#F9F9F7] transition-all duration-200 hover:bg-[#F9F9F7] hover:text-[#111111] min-h-[44px]">
+
+        {report.aiSummary ? (
+          <div className="mb-14 space-y-6 font-body text-base leading-relaxed text-[#525252]">
+            {report.aiSummary.split("\n\n").map((paragraph, index) => (
+              <p key={index}>
+                <ProseLinks text={paragraph} />
+              </p>
+            ))}
+          </div>
+        ) : (
+          <div className="mb-14 border border-[#111111] py-16 text-center">
+            <p className="font-serif text-lg italic text-[#737373]">Weekly editorial not generated yet.</p>
+          </div>
+        )}
+
+        {report.signals.length > 0 && (
+          <section className="mb-14 border-t-2 border-[#111111] pt-6">
+            <h2 className="mb-4 font-serif text-2xl font-black text-[#111111]">Signals of the week</h2>
+            <ol>
+              {report.signals.map((signal, index) => (
+                <li key={signal.id} className="flex items-baseline gap-3 border-b border-[#E5E5E0] py-3">
+                  <span className="min-w-[28px] font-serif text-lg font-black leading-none text-[#111111]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <a
+                      href={signal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-serif text-sm font-bold leading-snug text-[#111111] hover:text-[#CC0000]"
+                    >
+                      {signal.title}
+                    </a>
+                    <span className="ml-2 font-mono text-[10px] text-[#737373]">
+                      {signal.sourceLabel} · {signal.scoreLabel}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        <WeekCalendar week={params.week} dates={dates} />
+
+        <Link
+          href="/reports"
+          className="mt-10 inline-flex min-h-[44px] items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#F9F9F7] transition-all duration-200 hover:bg-[#F9F9F7] hover:text-[#111111]"
+        >
           &larr; All Reports
         </Link>
       </main>
