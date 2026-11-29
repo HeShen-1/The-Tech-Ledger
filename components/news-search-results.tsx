@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { digestItemHref } from "@/lib/digest";
+import type { Locale } from "@/lib/i18n";
 import { newsHref, type SearchGroup } from "@/lib/news";
+import { getPageCopy } from "@/lib/page-copy";
 
 interface NewsSearchResultsProps {
+  locale: Locale;
   q: string;
   groups: SearchGroup[];
   /** 应用来源筛选之前的命中数 */
@@ -16,6 +19,7 @@ interface NewsSearchResultsProps {
 
 /** 检索视图：命中按刊发日期分组，每组都能跳回那一期 */
 export function NewsSearchResults({
+  locale,
   q,
   groups,
   totalMatches,
@@ -23,40 +27,42 @@ export function NewsSearchResults({
   date,
   source,
 }: NewsSearchResultsProps) {
+  const copy = getPageCopy(locale).news.results;
+
   if (totalMatches === 0) {
     return (
       <div className="border border-[#111111] px-6 py-16 text-center">
         <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
-          No Matches
+          {copy.noMatchesEyebrow}
         </p>
         <h2 className="mb-3 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
-          没有找到与「{q}」匹配的条目。
+          {copy.noMatchesTitle(q)}
         </h2>
         <p className="mx-auto max-w-xl font-body text-sm leading-relaxed text-[#525252]">
-          关键词会匹配标题、摘要与来源名。
-          {date || source ? "当前还叠着筛选条件，可以逐个清除后再试。" : "换一个词试试。"}
+          {copy.noMatchesBody}
+          {date || source ? copy.noMatchesFiltered : copy.noMatchesRetry}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            href={newsHref({ date, source })}
+            href={newsHref({ date, source }, locale)}
             className="inline-flex min-h-[44px] items-center border border-[#111111] bg-[#111111] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#F9F9F7] transition-colors duration-200 hover:bg-[#F9F9F7] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           >
-            清除关键词
+            {copy.clearKeyword}
           </Link>
           {source && (
             <Link
-              href={newsHref({ date, q })}
+              href={newsHref({ date, q }, locale)}
               className="inline-flex min-h-[44px] items-center border border-[#111111] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             >
-              清除来源筛选
+              {copy.clearSource}
             </Link>
           )}
           {date && (
             <Link
-              href={newsHref({ source, q })}
+              href={newsHref({ source, q }, locale)}
               className="inline-flex min-h-[44px] items-center border border-[#111111] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             >
-              清除日期筛选
+              {copy.clearDate}
             </Link>
           )}
         </div>
@@ -72,34 +78,34 @@ export function NewsSearchResults({
             id="search-results-heading"
             className="font-serif text-2xl font-black tracking-tight text-[#111111] sm:text-3xl"
           >
-            「{q}」
+            {copy.heading(q)}
           </h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-            命中 {totalMatches} 条 &middot; 显示 {shownCount} 条 &middot; {groups.length} 期
+            {copy.summary(totalMatches, shownCount, groups.length)}
           </span>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">
-          <span className="font-bold text-[#CC0000]">Search Results</span>
+          <span className="font-bold text-[#CC0000]">{copy.label}</span>
           {date && (
             <Link
-              href={newsHref({ source, q })}
+              href={newsHref({ source, q }, locale)}
               className="border border-[#E5E5E0] px-2 py-1 text-[#525252] underline-offset-2 transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] hover:underline"
             >
-              限定 {date} ×
+              {copy.within(date)}
             </Link>
           )}
           {source && (
             <Link
-              href={newsHref({ date, q })}
+              href={newsHref({ date, q }, locale)}
               className="border border-[#E5E5E0] px-2 py-1 text-[#525252] underline-offset-2 transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] hover:underline"
             >
-              来源 {source} ×
+              {copy.source(source)}
             </Link>
           )}
         </div>
         {totalMatches > shownCount && (
           <p className="mt-2 font-body text-xs leading-relaxed text-[#737373]">
-            只渲染前 {shownCount} 条命中；用更具体的关键词或来源筛选缩小范围。
+            {copy.truncation(shownCount)}
           </p>
         )}
       </div>
@@ -109,7 +115,7 @@ export function NewsSearchResults({
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[#111111] pb-2">
             <h3 id={`group-${group.date}`} className="font-serif text-lg font-black text-[#111111]">
               <Link
-                href={newsHref({ date: group.date })}
+                href={newsHref({ date: group.date }, locale)}
                 className="underline-offset-4 transition-colors duration-200 hover:text-[#CC0000] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                 style={{ textDecorationColor: "#CC0000" }}
               >
@@ -117,7 +123,7 @@ export function NewsSearchResults({
               </Link>
             </h3>
             <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-              {group.results.length} 条命中 &middot; 打开这一期 &rarr;
+              {copy.groupSummary(group.results.length)}
             </span>
           </div>
 

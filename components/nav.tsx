@@ -1,32 +1,41 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { LiveIndicator } from "./live-indicator";
-import { SearchOverlay } from "./search-overlay";
 import { Github, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-
-// Front Page v2: the nav carries the destinations that exist now plus the
-// global search trigger (#6). /status and /search stay retired as pages
-// (301s in next.config.mjs); search is an overlay opened by ⌘K or this icon.
-const links = [
-  { href: "/news", label: "News" },
-  { href: "/reports", label: "Reports" },
-  { href: "/about", label: "About" },
-];
+import { getChrome } from "@/lib/chrome";
+import { localizedHref, type Locale } from "@/lib/i18n";
+import { LanguageToggle } from "./language-toggle";
+import { LiveIndicator } from "./live-indicator";
+import { SearchOverlay } from "./search-overlay";
 
 function isCurrent(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (pathname === href) return true;
+  // The English front page lives at /en, not /en/, so guard the prefix check.
+  return pathname.startsWith(`${href}/`);
 }
 
-export function Nav() {
+/**
+ * The nav is locale-aware twice over: labels come from the chrome dictionary, and
+ * every href is prefixed for the English edition. The language toggle sits with the
+ * other global controls; it renders on mirrored pages only.
+ */
+export function Nav({ locale }: { locale: Locale }) {
+  const copy = getChrome(locale);
   const { scrollY } = useScroll();
   const borderOpacity = useTransform(scrollY, [0, 50], [0, 1]);
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState("New York");
   const pathname = usePathname();
+
+  const links = [
+    { href: localizedHref(locale, "/news"), label: copy.nav.news },
+    { href: localizedHref(locale, "/reports"), label: copy.nav.reports },
+    { href: localizedHref(locale, "/about"), label: copy.nav.about },
+  ];
+  const homeHref = localizedHref(locale, "/");
 
   useEffect(() => {
     fetch("https://ipapi.co/json/")
@@ -52,12 +61,15 @@ export function Nav() {
         style={{ opacity: borderOpacity }}
       />
 
-      <nav className="mx-auto flex max-w-screen-xl items-center justify-between px-4 py-4" aria-label="Main navigation">
-        <div className="flex items-center gap-8">
+      <nav
+        className="mx-auto flex max-w-screen-xl items-center justify-between gap-3 px-4 py-4"
+        aria-label={copy.nav.mainAria}
+      >
+        <div className="flex min-w-0 items-center gap-3 lg:gap-8">
           <Link
-            href="/"
-            className="font-serif text-lg font-black tracking-tight text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
-            aria-label="The Tech Ledger — home"
+            href={homeHref}
+            className="font-serif text-base font-black tracking-tight text-[#111111] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] sm:text-lg"
+            aria-label={copy.nav.homeAria}
           >
             THE TECH LEDGER
           </Link>
@@ -85,14 +97,15 @@ export function Nav() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-4">
-          <SearchOverlay />
+        <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
+          <LanguageToggle />
+          <SearchOverlay locale={locale} />
           <a
             href="https://github.com/HeShen-1/The-Tech-Ledger"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden min-h-[44px] min-w-[44px] items-center justify-center text-[#111111] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] sm:flex"
-            aria-label="View source on GitHub"
+            aria-label={copy.nav.githubAria}
           >
             <Github className="h-5 w-5" />
           </a>
@@ -102,7 +115,7 @@ export function Nav() {
           <button
             onClick={() => setOpen(!open)}
             className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#111111] bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? copy.nav.menuClose : copy.nav.menuOpen}
             aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

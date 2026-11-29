@@ -1,13 +1,15 @@
 import { Newspaper } from "lucide-react";
+import { getChrome } from "@/lib/chrome";
+import { localizedHref, type Locale } from "@/lib/i18n";
 
-const sourceList = ["GitHub Trending", "Hacker News", "arXiv", "Engineering Blogs"];
-const infoLinks = [
-  { label: "About", href: "/about" },
-  { label: "API", href: "/api" },
-  { label: "Vercel ▲", href: "https://vercel.com" },
-];
+export function Footer({ locale }: { locale: Locale }) {
+  const { footer } = getChrome(locale);
+  const infoLinks = [
+    { label: footer.about, href: localizedHref(locale, "/about") },
+    { label: footer.api, href: localizedHref(locale, "/api") },
+    { label: footer.vercel, href: "https://vercel.com" },
+  ];
 
-export function Footer() {
   return (
     <footer id="about" className="border-t-4 border-[#111111] bg-[#111111]">
       <div className="mx-auto max-w-screen-xl px-4 py-14">
@@ -19,9 +21,9 @@ export function Footer() {
               <p className="font-serif text-lg font-black text-[#F9F9F7]">THE TECH LEDGER</p>
             </div>
             <p className="font-body text-sm leading-relaxed text-[#A3A3A3]">
-              Real-time tech intelligence. No noise. Just signal.
+              {footer.tagline}
               <br />
-              Powered by Firecrawl, Tavily &amp; Exa.
+              {footer.poweredBy}
             </p>
           </div>
 
@@ -29,19 +31,19 @@ export function Footer() {
           <div className="flex gap-12">
             <div>
               <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#CC0000]">
-                Data Sources
+                {footer.sourcesHeading}
               </p>
               <ul className="space-y-2">
-                {sourceList.map((s) => (
-                  <li key={s}>
-                    <span className="font-mono text-[11px] text-[#A3A3A3]">{s}</span>
+                {footer.sources.map((source) => (
+                  <li key={source}>
+                    <span className="font-mono text-[11px] text-[#A3A3A3]">{source}</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
               <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#CC0000]">
-                Info
+                {footer.infoHeading}
               </p>
               <ul className="space-y-2">
                 {infoLinks.map(({ label, href }) => (
@@ -60,7 +62,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 border-t border-[#404040] pt-6 text-center font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          &copy; {new Date().getFullYear()} The Tech Ledger &middot; Printed in Digital &middot; Edition Vol. I
+          {footer.copyright(new Date().getFullYear())}
         </div>
       </div>
     </footer>

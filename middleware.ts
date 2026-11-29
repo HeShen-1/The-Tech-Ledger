@@ -1,10 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_COOKIE, isLocale, preferenceTarget } from "@/lib/i18n";
 
 /**
- * 只做一件事：路径里的日期/周/月如果格式或日历上不合法，返回真正的 404。
+ * 两件事，都在渲染之前发生：
  *
- * 页面里的 notFound() 在流式渲染下会先flush文档头，状态码仍是 200（软 404），
- * 这里在渲染之前拦掉。合法的但尚无数据的日期仍交给页面处理。
+ * 1. 路径里的日期/周/月如果格式或日历上不合法，返回真正的 404。页面里的 notFound()
+ *    在流式渲染下会先 flush 文档头，状态码仍是 200（软 404），这里在渲染之前拦掉。
+ *    合法的但尚无数据的日期仍交给页面处理。
+ * 2. 有语言偏好 cookie 时，把镜像路由（见 lib/i18n 的 MIRRORED_BASES）送到对应语言的
+ *    版本；没有 cookie 的首访、以及只有中文的详情页一律不跳转，因此不会有首访语言
+ *    重定向，也不会出现重定向环。
  *
  * 不 import lib/reports：它拉进 KV 与 node:crypto，不能进 edge runtime。
  */
@@ -76,9 +81,29 @@ export function middleware(request: NextRequest) {
   const month = pathname.match(/^\/reports\/monthly\/([^/]+)$/)?.[1];
   if (month && !isValidMonth(month)) return notFound();
 
+  // 只在真的有偏好时跳转；307 不缓存，改偏好后立刻生效。
+  const preference = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (isLocale(preference)) {
+    const target = preferenceTarget(pathname, preference);
+    if (target !== null) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      return NextResponse.redirect(url);
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/reports/:path*"],
+  matcher: [
+    "/",
+    "/news",
+    "/about",
+    "/api",
+    "/reports",
+    "/reports/:path*",
+    "/en",
+    "/en/:path*",
+  ],
 };

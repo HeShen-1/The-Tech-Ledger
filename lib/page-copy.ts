@@ -1,0 +1,361 @@
+import type { Locale, MirroredBase } from "./i18n";
+
+/**
+ * Page copy for the mirrored pages that carry Chinese prose today (front page and
+ * the news archive). Reports, About and API are already written in English, so their
+ * body copy stays inline and only the chrome around them is localized.
+ */
+
+export interface InsideIndexCopy {
+  heading: string;
+  count: (sections: number) => string;
+  sections: ReadonlyArray<{
+    index: string;
+    label: string;
+    detail: string;
+    base: MirroredBase;
+  }>;
+}
+
+export interface FrontPageCopy {
+  emptyEyebrow: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyCta: string;
+  fallbackNotice: (date: string) => string;
+  leadHeading: string;
+  itemOf: (itemNo: string, total: number, date: string) => string;
+  filed: string;
+  readItem: string;
+  todaysIssue: string;
+  allStories: (count: number) => string;
+  secondaryFooter: (sourceName: string) => string;
+}
+
+export interface NewsCopy {
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  cadence: string;
+  issueSummary: (issues: number, items: number) => string;
+  latest: (date: string) => string;
+  rss: string;
+  /** Empty for Chinese; the English archive says why item pages stay Chinese. */
+  itemLanguageNote: string;
+  emptyArchive: string;
+  fallbackNotice: (date: string) => string;
+  missing: {
+    eyebrow: string;
+    titleNoIssue: (date: string) => string;
+    titleInvalidDate: string;
+    bodyNoIssue: string;
+    bodyInvalidDate: string;
+    backToday: string;
+    openLatest: (date: string) => string;
+    searchAll: (query: string) => string;
+  };
+  controls: {
+    aria: string;
+    eyebrow: string;
+    issuesOnFile: (issues: number) => string;
+    searchView: string;
+    dateLabel: string;
+    sourceLabel: string;
+    keywordLabel: string;
+    previousAria: string;
+    nextAria: string;
+    allDates: string;
+    missingDateOption: (date: string) => string;
+    itemCountSuffix: (count: number) => string;
+    allSources: string;
+    placeholder: string;
+    clearAria: string;
+    scopeDate: (date: string) => string;
+    scopeAll: string;
+    backToday: string;
+  };
+  issueList: {
+    issueLabel: (issueNo: number) => string;
+    archiveIssue: string;
+    itemCount: (count: number) => string;
+    filteredCount: (count: number) => string;
+    fullIssue: string;
+    filteredOutEyebrow: string;
+    filteredOutTitle: (source: string) => string;
+    filteredOutBody: (total: number, sources: number) => string;
+    viewAllItems: string;
+    originalDate: (date: string) => string;
+  };
+  results: {
+    noMatchesEyebrow: string;
+    noMatchesTitle: (query: string) => string;
+    noMatchesBody: string;
+    noMatchesFiltered: string;
+    noMatchesRetry: string;
+    clearKeyword: string;
+    clearSource: string;
+    clearDate: string;
+    heading: (query: string) => string;
+    summary: (matches: number, shown: number, issues: number) => string;
+    label: string;
+    within: (date: string) => string;
+    source: (source: string) => string;
+    truncation: (shown: number) => string;
+    groupSummary: (matches: number) => string;
+  };
+}
+
+export interface PageCopy {
+  insideIndex: InsideIndexCopy;
+  frontPage: FrontPageCopy;
+  news: NewsCopy;
+}
+
+const zh: PageCopy = {
+  insideIndex: {
+    heading: "Inside Index",
+    count: (sections) => `${sections} sections`,
+    sections: [
+      {
+        index: "01",
+        label: "News",
+        base: "/news",
+        detail: "今天的 AI 行业日报，以及全部已刊发的期数。每条都附原始来源。",
+      },
+      {
+        index: "02",
+        label: "Reports",
+        base: "/reports",
+        detail: "按天存下的采样快照，以及每周、每月的综述版。",
+      },
+      {
+        index: "03",
+        label: "About",
+        base: "/about",
+        detail: "这份报纸是什么、每天如何编辑，以及它由什么搭起来。",
+      },
+    ],
+  },
+  frontPage: {
+    emptyEyebrow: "The Presses Are Cold",
+    emptyTitle: "No issue has been published yet.",
+    emptyBody:
+      "头版在第一期 Digest Issue 刊发时才打开。在那之前这里保持空白——没有占位故事，也没有虚构的版面。",
+    emptyCta: "Visit the archive",
+    fallbackNotice: (date) => `今日尚未刊发，显示最近一期 ${date} 的头版`,
+    leadHeading: "Lead Story",
+    itemOf: (itemNo, total, date) => `Item ${itemNo} of ${total} · ${date}`,
+    filed: "Filed",
+    readItem: "Read the item",
+    todaysIssue: "Today's Issue",
+    allStories: (count) => `All ${count} stories →`,
+    secondaryFooter: (sourceName) => `${sourceName} · read item →`,
+  },
+  news: {
+    metaDescription:
+      "每日 AI 行业资讯日报：大模型、AI 芯片、Agent、应用落地、行业政策与投融资动态，每条附原始来源。",
+    eyebrow: "The News",
+    title: "AI 行业日报",
+    cadence: "每日 10:00 刊发",
+    issueSummary: (issues, items) => `${issues} 期 / ${items} 条`,
+    latest: (date) => `最新一期 ${date}`,
+    rss: "RSS 订阅 ↗",
+    itemLanguageNote: "",
+    emptyArchive: "尚未刊发任何日报。The presses are warming up.",
+    fallbackNotice: (date) => `今日尚未刊发，显示最近一期 ${date}`,
+    missing: {
+      eyebrow: "Not In The Archive",
+      titleNoIssue: (date) => `${date} 没有刊发日报`,
+      titleInvalidDate: "日期格式无效",
+      bodyNoIssue:
+        "存档里只有真正刊发过的期数，这一天没有 Digest Issue。选择其它日期，或回到今天这一期。",
+      bodyInvalidDate:
+        "日期需要是 YYYY-MM-DD 形式的真实日历日。从上方日期选择器里挑一期即可。",
+      backToday: "回到今天",
+      openLatest: (date) => `打开最近一期 ${date}`,
+      searchAll: (query) => `在全部期数中检索「${query}」`,
+    },
+    controls: {
+      aria: "期刊管理",
+      eyebrow: "Archive Desk",
+      issuesOnFile: (issues) => `共 ${issues} 期刊发`,
+      searchView: " · 检索视图",
+      dateLabel: "日期",
+      sourceLabel: "来源",
+      keywordLabel: "关键词",
+      previousAria: "上一期（更早）",
+      nextAria: "下一期（更新）",
+      allDates: "全部日期",
+      missingDateOption: (date) => `${date}（未刊发）`,
+      itemCountSuffix: (count) => (count > 0 ? `（${count} 条）` : ""),
+      allSources: "全部来源",
+      placeholder: "标题、摘要或来源",
+      clearAria: "清除关键词",
+      scopeDate: (date) => `检索范围：${date}`,
+      scopeAll: "检索全部已刊发期数",
+      backToday: "回到今天",
+    },
+    issueList: {
+      issueLabel: (issueNo) => `第 ${issueNo} 期`,
+      archiveIssue: "存档期",
+      itemCount: (count) => `共 ${count} 条`,
+      filteredCount: (count) => `筛选后 ${count} 条`,
+      fullIssue: "本期全目录",
+      filteredOutEyebrow: "Filtered Out",
+      filteredOutTitle: (source) => `本期没有来源「${source}」的条目。`,
+      filteredOutBody: (total, sources) =>
+        `这一期共刊发 ${total} 条，来自 ${sources} 个来源。清除来源筛选即可看到全部条目。`,
+      viewAllItems: "查看本期全部条目",
+      originalDate: (date) => `原文发布 ${date}`,
+    },
+    results: {
+      noMatchesEyebrow: "No Matches",
+      noMatchesTitle: (query) => `没有找到与「${query}」匹配的条目。`,
+      noMatchesBody: "关键词会匹配标题、摘要与来源名。",
+      noMatchesFiltered: "当前还叠着筛选条件，可以逐个清除后再试。",
+      noMatchesRetry: "换一个词试试。",
+      clearKeyword: "清除关键词",
+      clearSource: "清除来源筛选",
+      clearDate: "清除日期筛选",
+      heading: (query) => `「${query}」`,
+      summary: (matches, shown, issues) =>
+        `命中 ${matches} 条 · 显示 ${shown} 条 · ${issues} 期`,
+      label: "Search Results",
+      within: (date) => `限定 ${date} ×`,
+      source: (source) => `来源 ${source} ×`,
+      truncation: (shown) =>
+        `只渲染前 ${shown} 条命中；用更具体的关键词或来源筛选缩小范围。`,
+      groupSummary: (matches) => `${matches} 条命中 · 打开这一期 →`,
+    },
+  },
+};
+
+function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+const en: PageCopy = {
+  insideIndex: {
+    heading: "Inside Index",
+    count: (sections) => `${sections} sections`,
+    sections: [
+      {
+        index: "01",
+        label: "News",
+        base: "/news",
+        detail:
+          "Today's AI digest issue, plus every issue published so far — each with its original source.",
+      },
+      {
+        index: "02",
+        label: "Reports",
+        base: "/reports",
+        detail: "Daily sampling snapshots, with weekly and monthly synthesis editions.",
+      },
+      {
+        index: "03",
+        label: "About",
+        base: "/about",
+        detail: "What this paper is, how it is edited each day, and what it is built with.",
+      },
+    ],
+  },
+  frontPage: {
+    emptyEyebrow: "The Presses Are Cold",
+    emptyTitle: "No issue has been published yet.",
+    emptyBody:
+      "The front page opens with the first published Digest Issue. Until then it stays blank — no placeholder stories, no invented layout.",
+    emptyCta: "Visit the archive",
+    fallbackNotice: (date) =>
+      `Not published today — showing the front page of the most recent issue, ${date}.`,
+    leadHeading: "Lead Story",
+    itemOf: (itemNo, total, date) => `Item ${itemNo} of ${total} · ${date}`,
+    filed: "Filed",
+    readItem: "Read the item",
+    todaysIssue: "Today's Issue",
+    allStories: (count) => `All ${count} stories →`,
+    secondaryFooter: (sourceName) => `${sourceName} · read item →`,
+  },
+  news: {
+    metaDescription:
+      "A daily AI industry digest — model releases, AI chips, agents, product adoption, policy and funding. Every item links to its original source.",
+    eyebrow: "The News",
+    title: "The AI Daily Digest",
+    cadence: "Published daily at 10:00",
+    issueSummary: (issues, items) => `${plural(issues, "issue")} / ${plural(items, "item")}`,
+    latest: (date) => `Latest issue ${date}`,
+    rss: "RSS feed ↗",
+    itemLanguageNote: "Digest Item pages are published in Chinese.",
+    emptyArchive: "No issues have been published yet. The presses are warming up.",
+    fallbackNotice: (date) =>
+      `Not published today — showing the most recent issue, ${date}.`,
+    missing: {
+      eyebrow: "Not In The Archive",
+      titleNoIssue: (date) => `${date} has no issue`,
+      titleInvalidDate: "Invalid date",
+      bodyNoIssue:
+        "The archive only holds issues that were actually published. Pick another date, or go back to today's issue.",
+      bodyInvalidDate:
+        "Dates must be a real calendar day in YYYY-MM-DD form. Use the date picker above to choose an issue.",
+      backToday: "Back to today",
+      openLatest: (date) => `Open the latest issue ${date}`,
+      searchAll: (query) => `Search all issues for “${query}”`,
+    },
+    controls: {
+      aria: "Issue management",
+      eyebrow: "Archive Desk",
+      issuesOnFile: (issues) => `${plural(issues, "issue")} on file`,
+      searchView: " · search view",
+      dateLabel: "Date",
+      sourceLabel: "Source",
+      keywordLabel: "Keyword",
+      previousAria: "Previous issue (older)",
+      nextAria: "Next issue (newer)",
+      allDates: "All dates",
+      missingDateOption: (date) => `${date} (not published)`,
+      itemCountSuffix: (count) => (count > 0 ? ` (${count})` : ""),
+      allSources: "All sources",
+      placeholder: "Title, summary or source",
+      clearAria: "Clear keyword",
+      scopeDate: (date) => `Searching within ${date}`,
+      scopeAll: "Searching all published issues",
+      backToday: "Back to today",
+    },
+    issueList: {
+      issueLabel: (issueNo) => `Issue ${issueNo}`,
+      archiveIssue: "Archive issue",
+      itemCount: (count) => plural(count, "item"),
+      filteredCount: (count) => `${count} after filter`,
+      fullIssue: "Full issue",
+      filteredOutEyebrow: "Filtered Out",
+      filteredOutTitle: (source) => `No items from “${source}” in this issue.`,
+      filteredOutBody: (total, sources) =>
+        `This issue carries ${plural(total, "item")} from ${plural(sources, "source")}. Clear the source filter to see them all.`,
+      viewAllItems: "View all items in this issue",
+      originalDate: (date) => `Published ${date}`,
+    },
+    results: {
+      noMatchesEyebrow: "No Matches",
+      noMatchesTitle: (query) => `No items match “${query}”.`,
+      noMatchesBody: "Keywords match titles, summaries and source names.",
+      noMatchesFiltered: " Filters are still applied — clear them one at a time and try again.",
+      noMatchesRetry: " Try another word.",
+      clearKeyword: "Clear keyword",
+      clearSource: "Clear source filter",
+      clearDate: "Clear date filter",
+      heading: (query) => `“${query}”`,
+      summary: (matches, shown, issues) =>
+        `${plural(matches, "match", "matches")} · ${shown} shown · ${plural(issues, "issue")}`,
+      label: "Search Results",
+      within: (date) => `Within ${date} ×`,
+      source: (source) => `Source ${source} ×`,
+      truncation: (shown) =>
+        `Only the first ${shown} matches are rendered; narrow the search with a more specific keyword or a source filter.`,
+      groupSummary: (matches) => `${plural(matches, "match", "matches")} · open this issue →`,
+    },
+  },
+};
+
+export function getPageCopy(locale: Locale): PageCopy {
+  return locale === "en" ? en : zh;
+}

@@ -11,11 +11,10 @@ import {
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
+import { getChrome } from "@/lib/chrome";
+import type { Locale } from "@/lib/i18n";
 import { SEARCH_INDEX_PATH, type SearchIndexPayload } from "@/lib/search-types";
 import { searchItems } from "@/lib/search-query";
-
-/** 输入框里的示例检索词（只是入口提示，不改索引） */
-const SUGGESTIONS = ["模型", "芯片", "Agent", "开源"];
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
 
@@ -40,7 +39,8 @@ function loadIndex(): Promise<SearchIndexPayload> {
   return indexRequest;
 }
 
-export function SearchOverlay() {
+export function SearchOverlay({ locale }: { locale: Locale }) {
+  const copy = getChrome(locale).search;
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -188,9 +188,9 @@ export function SearchOverlay() {
         ref={triggerRef}
         type="button"
         onClick={openSearch}
-        aria-label="Search the archive"
+        aria-label={copy.triggerAria}
         aria-keyshortcuts="Control+K Meta+K"
-        title="Search the archive (Ctrl/⌘ K)"
+        title={copy.triggerTitle}
         className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] text-[#111111] transition-colors duration-200 hover:bg-[#F5F5F5] hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
       >
         <Search className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -208,7 +208,7 @@ export function SearchOverlay() {
               ref={panelRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Search the archive"
+              aria-label={copy.panelLabel}
               onClick={(event) => event.stopPropagation()}
               onKeyDown={onPanelKeyDown}
               className="flex h-full w-full flex-col border-2 border-[#111111] bg-[#F9F9F7] sm:mt-[8vh] sm:h-auto sm:max-h-[78vh] sm:w-[min(760px,92vw)] sm:shadow-[8px_8px_0_0_#111111]"
@@ -216,7 +216,7 @@ export function SearchOverlay() {
               {/* 面板头 */}
               <div className="flex items-center justify-between border-b-2 border-[#111111] px-4 py-2">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
-                  Search
+                  {copy.eyebrow}
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="hidden border border-[#E5E5E0] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#737373] sm:inline-block">
@@ -225,7 +225,7 @@ export function SearchOverlay() {
                   <button
                     type="button"
                     onClick={closeSearch}
-                    aria-label="Close search"
+                    aria-label={copy.closeAria}
                     className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[#111111] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                   >
                     <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -241,7 +241,7 @@ export function SearchOverlay() {
                   type="text"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search Digest Items — 标题、摘要或来源"
+                  placeholder={copy.placeholder}
                   role="combobox"
                   aria-expanded={results.length > 0}
                   aria-controls="search-results"
@@ -259,21 +259,21 @@ export function SearchOverlay() {
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {status === "loading" && (
                   <p className="px-4 py-10 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[#737373]">
-                    Loading index…
+                    {copy.loading}
                   </p>
                 )}
 
                 {status === "error" && (
                   <div className="px-4 py-10 text-center">
                     <p className="font-body text-sm text-[#525252]">
-                      Search index unavailable.
+                      {copy.error}
                     </p>
                     <button
                       type="button"
                       onClick={ensureIndex}
                       className="mt-4 inline-flex min-h-[44px] items-center border border-[#111111] px-5 py-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                     >
-                      Try again
+                      {copy.retry}
                     </button>
                   </div>
                 )}
@@ -281,13 +281,13 @@ export function SearchOverlay() {
                 {showEmptyHint && (
                   <div className="px-4 py-8">
                     <p className="text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[#737373]">
-                      {index?.items.length ?? 0} Digest Items indexed
+                      {copy.indexed(index?.items.length ?? 0)}
                     </p>
                     <p className="mt-2 text-center font-body text-sm text-[#525252]">
-                      输入关键词开始检索——标题、摘要与来源名都可匹配。
+                      {copy.emptyHint}
                     </p>
                     <div className="mt-5 flex flex-wrap justify-center gap-2">
-                      {SUGGESTIONS.map((suggestion) => (
+                      {copy.suggestions.map((suggestion) => (
                         <button
                           key={suggestion}
                           type="button"
@@ -303,14 +303,14 @@ export function SearchOverlay() {
 
                 {showNoResults && (
                   <p className="px-4 py-10 text-center font-body text-sm text-[#525252]">
-                    No Digest Items match &ldquo;{query}&rdquo;.
+                    {copy.noResults(query)}
                   </p>
                 )}
 
                 {status === "ready" && results.length > 0 && (
                   <>
                     <p className="border-b border-[#E5E5E0] bg-[#F5F5F5] px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]">
-                      Digest Items &middot; {results.length}
+                      {copy.resultsLabel} &middot; {results.length}
                     </p>
                     <ul id="search-results" ref={listRef} role="listbox" aria-label="Digest Items">
                       {results.map((result, index) => {
@@ -371,8 +371,8 @@ export function SearchOverlay() {
 
               {/* 面板脚 */}
               <div className="hidden items-center justify-between border-t border-[#E5E5E0] px-4 py-2 font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373] sm:flex">
-                <span>↑↓ navigate &middot; ↵ open &middot; esc close</span>
-                <span>{index ? `${index.items.length} items` : ""}</span>
+                <span>{copy.footerKeys}</span>
+                <span>{index ? copy.itemCount(index.items.length) : ""}</span>
               </div>
             </div>
           </div>,

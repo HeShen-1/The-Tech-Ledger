@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Search, X } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
 import { newsHref, type SourceOption } from "@/lib/news";
+import { getPageCopy } from "@/lib/page-copy";
 
 /**
  * /news 的管理栏：日期选择 + 上一期/下一期、来源筛选、关键词检索、回到今天。
@@ -28,6 +30,7 @@ const ARROW_BUTTON_CLASS =
   "flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:bg-[#F9F9F7] disabled:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]";
 
 interface NewsControlsProps {
+  locale: Locale;
   /** 全部已刊发期数，新 → 旧 */
   dates: string[];
   /** 各期的条目数，用于日期下拉的量词 */
@@ -49,6 +52,7 @@ interface NewsControlsProps {
 }
 
 export function NewsControls({
+  locale,
   dates,
   issueCounts,
   date,
@@ -61,6 +65,7 @@ export function NewsControls({
   older,
   newer,
 }: NewsControlsProps) {
+  const copy = getPageCopy(locale).news.controls;
   const router = useRouter();
   const [keyword, setKeyword] = useState(q);
   const composingRef = useRef(false);
@@ -92,9 +97,9 @@ export function NewsControls({
     (next: { date?: string | null; source?: string | null; q: string }) => {
       clearTimer();
       pushedQRef.current = next.q.trim();
-      router.push(newsHref(next), { scroll: false });
+      router.push(newsHref(next, locale), { scroll: false });
     },
-    [clearTimer, router],
+    [clearTimer, locale, router],
   );
 
   const scheduleSearch = useCallback(
@@ -105,12 +110,12 @@ export function NewsControls({
         const current = filtersRef.current;
         pushedQRef.current = nextQ;
         router.push(
-          newsHref({ date: current.date, source: current.source, q: nextQ }),
+          newsHref({ date: current.date, source: current.source, q: nextQ }, locale),
           { scroll: false },
         );
       }, SEARCH_DEBOUNCE_MS);
     },
-    [clearTimer, router],
+    [clearTimer, locale, router],
   );
 
   // 停止输入 300ms 即检索；中文输入法组合期间不打断
@@ -142,17 +147,17 @@ export function NewsControls({
 
   const dateValue = missingDate ?? (searchMode ? dateParam ?? "" : date ?? "");
   const sourceCount = sourceOptions.reduce((total, option) => total + option.count, 0);
-  const setLabel = (count: number) => (count > 0 ? `（${count} 条）` : "");
+  const setLabel = (count: number) => copy.itemCountSuffix(count);
 
   return (
-    <section aria-label="期刊管理" className="mb-10 border border-[#111111]">
+    <section aria-label={copy.aria} className="mb-10 border border-[#111111]">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[#111111] px-4 py-2">
         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
-          Archive Desk
+          {copy.eyebrow}
         </span>
         <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373]">
-          共 {dates.length} 期刊发
-          {searchMode ? " · 检索视图" : ""}
+          {copy.issuesOnFile(dates.length)}
+          {searchMode ? copy.searchView : ""}
         </span>
       </div>
 
@@ -163,14 +168,14 @@ export function NewsControls({
             htmlFor="news-date"
             className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
           >
-            日期
+            {copy.dateLabel}
           </label>
           <div className="mt-1 flex items-stretch gap-1">
             <button
               type="button"
               onClick={() => older && navigate({ date: older, source, q: keyword.trim() })}
               disabled={searchMode || older === null}
-              aria-label="上一期（更早）"
+              aria-label={copy.previousAria}
               className={ARROW_BUTTON_CLASS}
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -182,9 +187,9 @@ export function NewsControls({
                 onChange={(event) => onDateChange(event.target.value)}
                 className={SELECT_CLASS}
               >
-                {searchMode && <option value="">全部日期</option>}
+                {searchMode && <option value="">{copy.allDates}</option>}
                 {missingDate && !dates.includes(missingDate) && (
-                  <option value={missingDate}>{missingDate}（未刊发）</option>
+                  <option value={missingDate}>{copy.missingDateOption(missingDate)}</option>
                 )}
                 {dates.map((issueDate) => (
                   <option key={issueDate} value={issueDate}>
@@ -199,7 +204,7 @@ export function NewsControls({
               type="button"
               onClick={() => newer && navigate({ date: newer, source, q: keyword.trim() })}
               disabled={searchMode || newer === null}
-              aria-label="下一期（更新）"
+              aria-label={copy.nextAria}
               className={ARROW_BUTTON_CLASS}
             >
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -213,7 +218,7 @@ export function NewsControls({
             htmlFor="news-source"
             className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
           >
-            来源
+            {copy.sourceLabel}
           </label>
           <div className="relative mt-1">
             <select
@@ -222,7 +227,7 @@ export function NewsControls({
               onChange={(event) => onSourceChange(event.target.value)}
               className={SELECT_CLASS}
             >
-              <option value="">全部来源{setLabel(sourceCount)}</option>
+              <option value="">{copy.allSources}{setLabel(sourceCount)}</option>
               {sourceOptions.map((option) => (
                 <option key={option.name} value={option.name}>
                   {option.name}
@@ -240,7 +245,7 @@ export function NewsControls({
             htmlFor="news-q"
             className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
           >
-            关键词
+            {copy.keywordLabel}
           </label>
           <div className="mt-1 flex">
             <span className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-r-0 border-[#111111] bg-[#F5F5F5] text-[#737373]">
@@ -259,7 +264,7 @@ export function NewsControls({
                 const next = event.currentTarget.value.trim();
                 if (next !== q) scheduleSearch(next);
               }}
-              placeholder="标题、摘要或来源"
+              placeholder={copy.placeholder}
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="search"
@@ -269,7 +274,7 @@ export function NewsControls({
               <button
                 type="button"
                 onClick={clearKeyword}
-                aria-label="清除关键词"
+                aria-label={copy.clearAria}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-l-0 border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -277,17 +282,17 @@ export function NewsControls({
             )}
           </div>
           <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#737373]">
-            {searchMode && dateParam ? `检索范围：${dateParam}` : "检索全部已刊发期数"}
+            {searchMode && dateParam ? copy.scopeDate(dateParam) : copy.scopeAll}
           </p>
         </form>
 
         {/* 回到今天 */}
         <div className="flex items-center bg-[#F9F9F7] px-4 py-3">
           <Link
-            href="/news"
+            href={newsHref({}, locale)}
             className="inline-flex min-h-[44px] items-center justify-center border border-[#111111] bg-[#111111] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#F9F9F7] transition-colors duration-200 hover:bg-[#F9F9F7] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           >
-            回到今天
+            {copy.backToday}
           </Link>
         </div>
       </div>

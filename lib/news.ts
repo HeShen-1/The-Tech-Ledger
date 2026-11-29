@@ -1,8 +1,9 @@
+import { localizedHref, type Locale } from "./i18n";
 import type { SearchResult } from "./search-query";
 
 /**
  * /news 存档页的纯逻辑：参数解析、日期顺序、来源统计与检索结果分组。
- * 只允许 `import type`——这个文件会被客户端组件（管理栏）引用，
+ * 只允许运行时依赖纯模块——这个文件会被客户端组件（管理栏）引用，
  * 任何 fs 依赖都会把 Digest 读取打进浏览器 bundle。
  */
 
@@ -134,13 +135,17 @@ export interface NewsHrefInput {
   q?: string | null;
 }
 
-/** 由当前筛选条件生成可分享的 /news 链接 */
-export function newsHref({ date, source, q }: NewsHrefInput): string {
+/** 由当前筛选条件生成可分享的存档链接（英文版在 /en/news 下） */
+export function newsHref(
+  { date, source, q }: NewsHrefInput,
+  locale: Locale = "zh",
+): string {
   const params = new URLSearchParams();
   if (date) params.set("date", date);
   if (source) params.set("source", source);
   const query = q?.trim();
   if (query) params.set("q", query);
   const search = params.toString();
-  return search ? `/news?${search}` : "/news";
+  const base = localizedHref(locale, "/news");
+  return search ? `${base}?${search}` : base;
 }
