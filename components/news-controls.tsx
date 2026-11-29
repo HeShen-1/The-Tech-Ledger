@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Search, X } from "lucide-react";
 import { newsHref, type SourceOption } from "@/lib/news";
 
 /**
@@ -13,6 +13,19 @@ import { newsHref, type SourceOption } from "@/lib/news";
  */
 
 const SEARCH_DEBOUNCE_MS = 300;
+
+/**
+ * 日期与来源两个下拉共用一套皮肤：同样的高度、边框、内边距、悬停底色，
+ * 并统一用自绘的 ChevronDown 替换各浏览器默认箭头，避免两个下拉长得不一样。
+ */
+const SELECT_CLASS =
+  "min-h-[44px] w-full min-w-0 appearance-none rounded-none border border-[#111111] bg-[#F9F9F7] py-2 pl-3 pr-10 font-mono text-[11px] text-[#111111] transition-colors duration-200 hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]";
+
+const SELECT_CHEVRON_CLASS =
+  "pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111111]";
+
+const ARROW_BUTTON_CLASS =
+  "flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:bg-[#F9F9F7] disabled:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]";
 
 interface NewsControlsProps {
   /** 全部已刊发期数，新 → 旧 */
@@ -152,39 +165,42 @@ export function NewsControls({
           >
             日期
           </label>
-          <div className="mt-1 flex">
+          <div className="mt-1 flex items-stretch gap-1">
             <button
               type="button"
               onClick={() => older && navigate({ date: older, source, q: keyword.trim() })}
               disabled={searchMode || older === null}
               aria-label="上一期（更早）"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:bg-[#F9F9F7] disabled:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
+              className={ARROW_BUTTON_CLASS}
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
-            <select
-              id="news-date"
-              value={dateValue}
-              onChange={(event) => onDateChange(event.target.value)}
-              className="min-h-[44px] w-full min-w-0 rounded-none border-y border-[#111111] bg-[#F9F9F7] px-2 font-mono text-[11px] text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
-            >
-              {searchMode && <option value="">全部日期</option>}
-              {missingDate && !dates.includes(missingDate) && (
-                <option value={missingDate}>{missingDate}（未刊发）</option>
-              )}
-              {dates.map((issueDate) => (
-                <option key={issueDate} value={issueDate}>
-                  {issueDate}
-                  {setLabel(issueCounts[issueDate] ?? 0)}
-                </option>
-              ))}
-            </select>
+            <div className="relative min-w-0 flex-1">
+              <select
+                id="news-date"
+                value={dateValue}
+                onChange={(event) => onDateChange(event.target.value)}
+                className={SELECT_CLASS}
+              >
+                {searchMode && <option value="">全部日期</option>}
+                {missingDate && !dates.includes(missingDate) && (
+                  <option value={missingDate}>{missingDate}（未刊发）</option>
+                )}
+                {dates.map((issueDate) => (
+                  <option key={issueDate} value={issueDate}>
+                    {issueDate}
+                    {setLabel(issueCounts[issueDate] ?? 0)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className={SELECT_CHEVRON_CLASS} strokeWidth={1.5} aria-hidden="true" />
+            </div>
             <button
               type="button"
               onClick={() => newer && navigate({ date: newer, source, q: keyword.trim() })}
               disabled={searchMode || newer === null}
               aria-label="下一期（更新）"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:bg-[#F9F9F7] disabled:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
+              className={ARROW_BUTTON_CLASS}
             >
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -199,20 +215,23 @@ export function NewsControls({
           >
             来源
           </label>
-          <select
-            id="news-source"
-            value={source ?? ""}
-            onChange={(event) => onSourceChange(event.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-none border border-[#111111] bg-[#F9F9F7] px-2 font-mono text-[11px] text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
-          >
-            <option value="">全部来源{setLabel(sourceCount)}</option>
-            {sourceOptions.map((option) => (
-              <option key={option.name} value={option.name}>
-                {option.name}
-                {setLabel(option.count)}
-              </option>
-            ))}
-          </select>
+          <div className="relative mt-1">
+            <select
+              id="news-source"
+              value={source ?? ""}
+              onChange={(event) => onSourceChange(event.target.value)}
+              className={SELECT_CLASS}
+            >
+              <option value="">全部来源{setLabel(sourceCount)}</option>
+              {sourceOptions.map((option) => (
+                <option key={option.name} value={option.name}>
+                  {option.name}
+                  {setLabel(option.count)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className={SELECT_CHEVRON_CLASS} strokeWidth={1.5} aria-hidden="true" />
+          </div>
         </div>
 
         {/* 关键词 */}
