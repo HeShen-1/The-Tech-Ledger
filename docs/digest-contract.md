@@ -62,6 +62,12 @@ Rules the converter relies on:
 
 ## 4. Enforcement
 
+Run it locally before opening a PR (the publish script does this automatically when Node is present):
+
+```bash
+npm run validate:digest
+```
+
 CI validates every `content/digest/*.json` on every PR:
 
 - filename matches `\d{4}-\d{2}-\d{2}` and equals `date`;

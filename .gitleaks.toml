@@ -1,10 +1,13 @@
-[allowlist]
-description = "Placeholder API keys in example env file"
+[extend]
+useDefault = true
 
+[allowlist]
+description = "Placeholder API keys in the example env file, and the committed cron placeholder"
 paths = [
   ".env.example",
 ]
 
 regexes = [
   "(fc-xxx|tvly-xxx|sk-xxx|change-me-to-random-string|redis://xxx)",
+  "REPLACE_WITH_YOUR_REFRESH_TOKEN",
 ]

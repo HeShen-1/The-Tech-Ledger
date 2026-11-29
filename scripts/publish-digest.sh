@@ -1,34 +1,110 @@
 #!/usr/bin/env bash
-# 把一期日报 markdown 发布进仓库并推送到 origin/main（触发 CI + Vercel 自动部署）。
+# 把一期日报 markdown 变成 content/digest/<date>.json，并以 PR 形式提交（不直推 main）。
 #
-# 用法: bash scripts/publish-digest.sh <digest.md>
-# 成功 exit 0；任何失败 exit 1 —— 调用方（每日10点自动化任务）应降级发布到本机
-# 备用站点（bash /home/river/ai-news-digest/publish.sh）并在 issue 评论中告警。
+# 流程：转换到临时目录 → 阻止同日重复刊发 → 建 digest/<date> 分支 → 落盘 → 校验
+#       → 提交 → 推送 → 开 PR（CI 通过后由 digest-auto-merge 自动合并）。
+# 任一步失败都会回到原分支并清掉未提交的产物，不会在 main 上留下半提交。
+#
+# 用法: publish-digest.sh <digest.md>
+# 环境变量：
+#   GH_TOKEN          GitHub token（首选）
+#   GH_TOKEN_FILE     token 文件路径（默认 <repo>/.ai-news-github-token）
+#   FORCE_REPUBLISH   设为 1 才允许覆盖已刊发的同日 JSON（默认禁止）
+#
+# 成功 exit 0；失败 exit 1 —— 调用方应降级并告警。
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
 MD="${1:?用法: publish-digest.sh <digest.md>}"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$REPO"
 
-[ -f "$REPO/.ai-news-github-token" ] || { echo "错误：缺少 $REPO/.ai-news-github-token" >&2; exit 1; }
-git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "错误：$REPO 不是 git 仓库" >&2; exit 1; }
 [ -f "$MD" ] || { echo "错误：找不到 $MD" >&2; exit 1; }
 
-python3 "$REPO/scripts/md2digest.py" "$MD" "$REPO"
+PYTHON="$(command -v python3 || command -v python || true)"
+[ -n "$PYTHON" ] || { echo "错误：找不到 python3 或 python" >&2; exit 1; }
 
-DAY=$(grep -m1 -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' "$MD" | head -1)
-[ -n "$DAY" ] || { echo "错误：无法从 $MD 识别日期" >&2; exit 1; }
+# ---- 凭据：环境变量优先，其次 token 文件 ----
+TOKEN="${GH_TOKEN:-}"
+if [ -z "$TOKEN" ]; then
+  TOKEN_FILE="${GH_TOKEN_FILE:-$REPO/.ai-news-github-token}"
+  if [ -f "$TOKEN_FILE" ]; then
+    TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
+  else
+    echo "错误：需要环境变量 GH_TOKEN，或 $TOKEN_FILE" >&2
+    exit 1
+  fi
+fi
+export GH_TOKEN="$TOKEN"
+export GIT_ASKPASS="$REPO/scripts/git-askpass.sh"
+export GIT_TERMINAL_PROMPT=0
 
-git -C "$REPO" add "content/digest/$DAY.json"
-if git -C "$REPO" diff --cached --quiet -- "content/digest/$DAY.json"; then
-  echo "内容无变化，跳过提交与推送"
+WORK="$(mktemp -d)"
+ORIGINAL_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+JSON=""
+cleanup() {
+  rm -rf "$WORK"
+  if [ -n "$JSON" ] && ! git ls-files --error-unmatch "$JSON" >/dev/null 2>&1; then
+    rm -f "$JSON"
+  fi
+  git checkout -q "$ORIGINAL_BRANCH" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+echo "→ 同步 origin/main"
+git fetch -q origin main
+
+# ---- 先转到临时目录，避免污染当前工作区 ----
+DAY="$("$PYTHON" scripts/md2digest.py "$MD" "$WORK" --print-date)"
+[ -n "$DAY" ] || { echo "错误：无法从 $MD 识别期数日期" >&2; exit 1; }
+JSON="content/digest/$DAY.json"
+echo "→ 期数 $DAY"
+
+if git cat-file -e "origin/main:$JSON" 2>/dev/null; then
+  if [ "${FORCE_REPUBLISH:-0}" != "1" ]; then
+    echo "错误：$DAY 已刊发。若确需重刊，设 FORCE_REPUBLISH=1。" >&2
+    exit 1
+  fi
+  echo "警告：FORCE_REPUBLISH=1，将覆盖已刊发的 $DAY" >&2
+fi
+
+# ---- 切到发布分支后落盘，保证工作区与主线一致 ----
+git checkout -q -B "digest/$DAY" origin/main
+mkdir -p content/digest
+cp "$WORK/content/digest/$DAY.json" "$JSON"
+
+if command -v node >/dev/null 2>&1; then
+  echo "→ 本地校验"
+  if ! node scripts/validate-digests.mjs; then
+    echo "错误：校验未通过，未提交" >&2
+    exit 1
+  fi
+else
+  echo "→ 未安装 node，跳过本地校验（CI 仍会强制校验）" >&2
+fi
+
+git add "$JSON"
+if git diff --cached --quiet -- "$JSON"; then
+  echo "内容与 origin/main 一致，无需提交"
   exit 0
 fi
 
-git -C "$REPO" -c user.name="ai-news-agent" -c user.email="143700831+HeShen-1@users.noreply.github.com" \
-  commit -m "news: digest $DAY"
+git -c user.name="ai-news-agent" \
+    -c user.email="143700831+HeShen-1@users.noreply.github.com" \
+    commit -q -m "news: digest $DAY"
 
-export GIT_ASKPASS="$REPO/scripts/git-askpass.sh"
-export GIT_TERMINAL_PROMPT=0
-git -C "$REPO" push origin main
+git push -q -u origin "digest/$DAY"
+echo "→ 已推送分支 digest/$DAY"
 
-echo "已推送 $DAY → origin/main，CI 与 Vercel 将自动部署"
+# ---- 开 PR；CI 通过后由 digest-auto-merge 工作流合并 ----
+if command -v gh >/dev/null 2>&1; then
+  gh pr create --base main --head "digest/$DAY" \
+    --title "news: digest $DAY" \
+    --body "自动生成：$DAY 期。CI 校验 schema 与 topics，通过后自动合并。" \
+    || echo "提示：PR 可能已存在" >&2
+else
+  SLUG="$(git remote get-url origin | sed -E 's#.*github\.com[:/]([^/]+/[^/]+?)(\.git)?$#\1#')"
+  echo "→ 未安装 gh，请在浏览器打开："
+  echo "   https://github.com/$SLUG/compare/main...digest/$DAY"
+fi
+
+echo "完成：$DAY 已提交为 PR，等待 CI 自动合并"

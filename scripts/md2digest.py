@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """把标准日报 markdown 转成 content/digest/YYYY-MM-DD.json。
 
-输入格式（新闻摘要智能体的固定输出）：
+输入格式（新闻摘要智能体的固定输出，见 docs/digest-contract.md）：
 
     # AI行业资讯摘要（YYYY-MM-DD）
     > 汇总AI领域近期行业动态、技术进展与产业新闻
@@ -12,8 +12,12 @@
     **发布时间**：YYYY-MM-DD
     **摘要**：xxx
     **来源**：[来源名称](https://xxx)
+    **主题**：llm, agents
 
-用法: python3 scripts/md2digest.py <digest.md> [repo_root]
+用法:
+    python3 scripts/md2digest.py <digest.md> [repo_root] [--print-date]
+
+    --print-date  只把期数日期打到 stdout，供发布脚本捕获
 """
 import json
 import re
@@ -25,6 +29,7 @@ RE_TITLE = re.compile(r"^\*\*标题\*\*[：:]\s*(.+)$")
 RE_DATE = re.compile(r"^\*\*发布时间\*\*[：:]\s*(.+)$")
 RE_SUMMARY = re.compile(r"^\*\*摘要\*\*[：:]\s*(.+)$")
 RE_SOURCE = re.compile(r"^\*\*来源\*\*[：:]\s*\[([^\]]+)\]\((https?://[^)\s]+)\)")
+RE_TOPICS = re.compile(r"^\*\*主题\*\*[：:]\s*(.+)$")
 
 
 def convert(md_text: str) -> dict:
@@ -48,7 +53,15 @@ def convert(md_text: str) -> dict:
             continue
         if s.startswith("## "):
             flush()
-            cur = {"n": 0, "title": "", "date": "", "summary": "", "sourceName": "", "sourceUrl": ""}
+            cur = {
+                "n": 0,
+                "title": "",
+                "date": "",
+                "summary": "",
+                "sourceName": "",
+                "sourceUrl": "",
+                "topics": [],
+            }
             continue
         if cur is None:
             continue
@@ -60,6 +73,11 @@ def convert(md_text: str) -> dict:
         if m:
             cur["sourceName"] = m.group(1).strip()
             cur["sourceUrl"] = m.group(2).strip()
+        m = RE_TOPICS.match(s)
+        if m and not cur["topics"]:
+            cur["topics"] = [
+                t.strip().lower() for t in re.split(r"[,，]", m.group(1)) if t.strip()
+            ]
     flush()
 
     for i, it in enumerate(items, 1):
@@ -72,11 +90,13 @@ def convert(md_text: str) -> dict:
 
 
 def main() -> int:
-    if len(sys.argv) < 2:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    print_date_only = "--print-date" in sys.argv
+    if not args:
         print(__doc__, file=sys.stderr)
         return 1
-    md_path = Path(sys.argv[1])
-    repo_root = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent.parent
+    md_path = Path(args[0])
+    repo_root = Path(args[1]) if len(args) > 1 else Path(__file__).resolve().parent.parent
 
     data = convert(md_path.read_text(encoding="utf-8"))
 
@@ -94,6 +114,10 @@ def main() -> int:
             problems.append(f"条目{it['n']}缺少摘要")
         if not it["sourceUrl"]:
             problems.append(f"条目{it['n']}缺少来源URL")
+        if not it["topics"]:
+            problems.append(f"条目{it['n']}缺少主题（**主题**：llm, agents）")
+        elif len(it["topics"]) > 3:
+            problems.append(f"条目{it['n']}主题过多（最多 3 个）")
     if problems:
         for p in problems:
             print(f"错误：{p}", file=sys.stderr)
@@ -103,7 +127,10 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{data['date']}.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"已生成 {out}（{len(data['items'])} 条）")
+    if print_date_only:
+        print(data["date"])
+    else:
+        print(f"已生成 {out}（{len(data['items'])} 条）")
     return 0
 
 

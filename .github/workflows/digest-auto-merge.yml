@@ -1,0 +1,36 @@
+name: Digest auto-merge
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    name: Merge digest PR when CI is green
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      startsWith(github.event.workflow_run.head_branch, 'digest/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Find and squash-merge the digest PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          PR="$(gh pr list --state open --head "$HEAD_BRANCH" --json number --jq '.[0].number // empty')"
+          if [ -z "$PR" ]; then
+            echo "没有找到 $HEAD_BRANCH 对应的开放 PR，跳过"
+            exit 0
+          fi
+          echo "合并 PR #$PR"
+          gh pr merge "$PR" --squash --delete-branch

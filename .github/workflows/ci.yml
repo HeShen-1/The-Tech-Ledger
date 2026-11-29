@@ -31,6 +31,26 @@ jobs:
       - name: Build
         run: npm run build
 
+  digest:
+    name: Digest schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch main for append-only comparison
+        run: git fetch --no-tags origin main:refs/remotes/origin/main
+
+      - name: Validate digest issues and topics
+        run: node scripts/validate-digests.mjs
+
   audit:
     name: Security Audit
     runs-on: ubuntu-latest
