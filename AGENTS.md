@@ -193,6 +193,7 @@ Single-context: one `GLOSSARY.md` at the repo root plus decisions in `docs/adr/`
 
 ## Background reading
 
+- `docs/RUNBOOK.md` — the loops we run (change → deploy → verify) and pitfalls already paid for
 - `docs/ARCHITECTURE.md` — full system design and API contract
 - `docs/PRD.md` — product requirements and success criteria
 - `docs/digest-contract.md` — the markdown/JSON boundary the digest producer must honour
