@@ -11,6 +11,9 @@ import { getDigest } from "@/lib/digest";
 import { getDailyReport, getReportDates, isValidDate, utcDateString } from "@/lib/reports";
 import { getSourceStatuses } from "@/lib/sources";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export const metadata: Metadata = { title: "Daily Report — The Tech Ledger" };
 
 function NewsSection({ date }: { date: string }) {

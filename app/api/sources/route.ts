@@ -33,3 +33,5 @@ export async function GET() {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// KV 走 fetch，必须绕开 Next 的 Data Cache
+export const fetchCache = "force-no-store";

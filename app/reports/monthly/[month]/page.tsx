@@ -7,6 +7,9 @@ import { ProseLinks } from "@/components/prose-links";
 import { ReportCalendar } from "@/components/report-calendar";
 import { getMonthlyReport, getReportDates, isValidMonth } from "@/lib/reports";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export const metadata: Metadata = { title: "Monthly Report — The Tech Ledger" };
 
 function monthDisplayName(month: string): string {

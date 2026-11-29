@@ -13,3 +13,5 @@ export async function GET() {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// KV 读写走 fetch；不关掉 Data Cache 的话，早先缓存住的空结果会跨部署一直命中
+export const fetchCache = "force-no-store";

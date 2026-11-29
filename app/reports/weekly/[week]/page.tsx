@@ -7,6 +7,9 @@ import { ProseLinks } from "@/components/prose-links";
 import { WeekCalendar } from "@/components/week-calendar";
 import { getReportDates, getWeeklyReport, isValidWeek, weekStartUtc } from "@/lib/reports";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export const metadata: Metadata = { title: "Weekly Report — The Tech Ledger" };
 
 const MS_DAY = 86_400_000;

@@ -199,8 +199,14 @@ export async function getDailyReport(date: string): Promise<(StoredDailyReport &
 export async function getReportDates(): Promise<string[]> {
   if (!kvAvailable()) return [];
   try {
-    const dates = await kv.smembers(DATES_KEY);
-    return (dates as string[]).filter(isValidDate).sort().reverse();
+    const raw = (await kv.smembers(DATES_KEY)) as unknown;
+    // 兼容两种返回形态：数组，或某些版本返回的 Set
+    const list = Array.isArray(raw)
+      ? (raw as string[])
+      : raw && typeof raw === "object" && Symbol.iterator in raw
+        ? Array.from(raw as Iterable<string>)
+        : [];
+    return list.filter(isValidDate).sort().reverse();
   } catch (error) {
     console.error("[reports] KV getReportDates failed:", error);
     return [];
