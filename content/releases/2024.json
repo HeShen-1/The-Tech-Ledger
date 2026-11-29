@@ -1,0 +1,585 @@
+[
+  {
+    "slug": "2024-12-26-deepseek-deepseek-v3",
+    "date": "2024-12-26",
+    "lab": "deepseek",
+    "model": "DeepSeek-V3",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "671B (37B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news1226/",
+    "note": {
+      "zh": "DeepSeek 开源的 671B 总参数 MoE 语言模型，每次推理激活 37B 参数，训练语料约 14.8 万亿词元。",
+      "en": "DeepSeek's open-source 671B-parameter MoE language model activates 37B parameters per token and was trained on about 14.8 trillion tokens."
+    }
+  },
+  {
+    "slug": "2024-12-13-cohere-command-r7b",
+    "date": "2024-12-13",
+    "lab": "cohere",
+    "model": "Command R7B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B",
+    "officialUrl": "https://cohere.com/blog/command-r7b",
+    "note": {
+      "zh": "Cohere 推出的 7B 参数开源语言模型，面向企业检索增强与工具调用场景，权重可下载。",
+      "en": "Cohere's 7B-parameter open-weight language model targets enterprise retrieval-augmented generation and tool use."
+    }
+  },
+  {
+    "slug": "2024-12-12-microsoft-phi-4",
+    "date": "2024-12-12",
+    "lab": "microsoft",
+    "model": "Phi-4",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "14B",
+    "officialUrl": "https://www.microsoft.com/en-us/research/publication/phi-4-technical-report/",
+    "note": {
+      "zh": "微软研究院发布的 14B 参数小语言模型，训练中大量使用合成数据，重点提升数学与推理表现。",
+      "en": "Microsoft Research's 14B-parameter small language model uses synthetic data throughout training and targets math and reasoning performance."
+    }
+  },
+  {
+    "slug": "2024-12-11-google-gemini-2-0-flash",
+    "date": "2024-12-11",
+    "lab": "google",
+    "model": "Gemini 2.0 Flash",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/google-gemini-ai-update-december-2024/",
+    "note": {
+      "zh": "Google 发布的 Gemini 2.0 Flash 实验版多模态模型，支持原生工具调用与实时多模态输入。",
+      "en": "Google's experimental Gemini 2.0 Flash multimodal model supports native tool use and real-time multimodal input."
+    }
+  },
+  {
+    "slug": "2024-12-03-tencent-hunyuanvideo",
+    "date": "2024-12-03",
+    "lab": "tencent",
+    "model": "HunyuanVideo",
+    "type": "video",
+    "openWeights": true,
+    "parameters": "13B",
+    "officialUrl": "https://cloud.tencent.com/developer/article/2473543",
+    "note": {
+      "zh": "腾讯开源的 13B 参数文生视频模型，权重、推理代码与训练代码一并公开。",
+      "en": "Tencent's open-source 13B-parameter text-to-video model ships with weights, inference code and training code."
+    }
+  },
+  {
+    "slug": "2024-12-03-amazon-nova",
+    "date": "2024-12-03",
+    "lab": "amazon",
+    "model": "Amazon Nova",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://www.aboutamazon.com/news/aws/amazon-nova-artificial-intelligence-bedrock-aws",
+    "note": {
+      "zh": "亚马逊在 re:Invent 发布的 Nova 基础模型系列，包含文本、多模态与视频生成模型。",
+      "en": "Amazon's Nova foundation model family, announced at re:Invent, spans text, multimodal and video generation models."
+    }
+  },
+  {
+    "slug": "2024-11-28-alibaba-qwq-32b-preview",
+    "date": "2024-11-28",
+    "lab": "alibaba",
+    "model": "QwQ-32B-Preview",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "32B",
+    "officialUrl": "https://qwenlm.github.io/blog/qwq-32b-preview/",
+    "note": {
+      "zh": "阿里通义千问团队开源的 32B 参数推理模型预览版，专注数学与代码的多步推理。",
+      "en": "Alibaba's Qwen team released QwQ-32B-Preview, an open 32B-parameter reasoning model focused on math and code."
+    }
+  },
+  {
+    "slug": "2024-11-20-deepseek-deepseek-r1-lite-preview",
+    "date": "2024-11-20",
+    "lab": "deepseek",
+    "model": "DeepSeek-R1-Lite-Preview",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://api-docs.deepseek.com/news/news1120/",
+    "note": {
+      "zh": "DeepSeek 推出的推理模型预览版，在回答前展示完整思维链，仅通过网页与 API 提供。",
+      "en": "DeepSeek's reasoning preview shows its full chain of thought before answering and is available only via web and API."
+    }
+  },
+  {
+    "slug": "2024-11-12-alibaba-qwen2-5-coder",
+    "date": "2024-11-12",
+    "lab": "alibaba",
+    "model": "Qwen2.5-Coder",
+    "type": "code",
+    "openWeights": true,
+    "parameters": "32B",
+    "officialUrl": "https://qwenlm.github.io/blog/qwen2.5-coder-family/",
+    "note": {
+      "zh": "阿里开源的代码模型系列，覆盖 0.5B 至 32B 六种尺寸，旗舰 32B 版本支持 128K 上下文。",
+      "en": "Alibaba's open code model series spans six sizes from 0.5B to 32B, with the 32B flagship supporting 128K context."
+    }
+  },
+  {
+    "slug": "2024-11-05-tencent-hunyuan-large",
+    "date": "2024-11-05",
+    "lab": "tencent",
+    "model": "Hunyuan-Large",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "389B (52B active)",
+    "officialUrl": "https://cloud.tencent.com/developer/article/2493298",
+    "note": {
+      "zh": "腾讯开源的 MoE 语言模型，总参数 389B、激活参数 52B，支持 256K 上下文。",
+      "en": "Tencent's open-source MoE language model has 389B total and 52B activated parameters with 256K context support."
+    }
+  },
+  {
+    "slug": "2024-10-22-stability-stable-diffusion-3-5",
+    "date": "2024-10-22",
+    "lab": "stability",
+    "model": "Stable Diffusion 3.5",
+    "type": "image",
+    "openWeights": true,
+    "parameters": "8B",
+    "officialUrl": "https://stability.ai/news-updates/introducing-stable-diffusion-3-5",
+    "note": {
+      "zh": "Stability AI 开源的文生图模型系列，包含 Large、Large Turbo 与 Medium 三个版本，参数最高 8B。",
+      "en": "Stability AI's open text-to-image family includes Large, Large Turbo and Medium variants of up to 8B parameters."
+    }
+  },
+  {
+    "slug": "2024-10-22-anthropic-claude-3-5-sonnet-20241022",
+    "date": "2024-10-22",
+    "lab": "anthropic",
+    "model": "Claude 3.5 Sonnet (20241022)",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/3-5-models-and-computer-use",
+    "note": {
+      "zh": "Anthropic 升级版 Claude 3.5 Sonnet，首次在公测中提供可操作电脑界面的 computer use 能力。",
+      "en": "Anthropic's upgraded Claude 3.5 Sonnet introduced computer use in public beta, letting the model operate desktop interfaces."
+    }
+  },
+  {
+    "slug": "2024-09-25-meta-llama-3-2",
+    "date": "2024-09-25",
+    "lab": "meta",
+    "model": "Llama 3.2",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "90B",
+    "officialUrl": "https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/",
+    "note": {
+      "zh": "Meta 发布的 Llama 3.2 系列，首次为 Llama 引入 11B 与 90B 的视觉语言模型及 1B、3B 轻量文本模型。",
+      "en": "Meta's Llama 3.2 family added 11B and 90B vision-language models plus 1B and 3B lightweight text models."
+    }
+  },
+  {
+    "slug": "2024-09-19-alibaba-qwen2-5",
+    "date": "2024-09-19",
+    "lab": "alibaba",
+    "model": "Qwen2.5",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "72B",
+    "officialUrl": "https://qwenlm.github.io/blog/qwen2.5/",
+    "note": {
+      "zh": "阿里开源的 Qwen2.5 系列，覆盖 0.5B 至 72B 七种尺寸，支持 128K 上下文与结构化输出。",
+      "en": "Alibaba's open Qwen2.5 family covers seven sizes from 0.5B to 72B, with 128K context and structured output support."
+    }
+  },
+  {
+    "slug": "2024-09-12-openai-o1-preview",
+    "date": "2024-09-12",
+    "lab": "openai",
+    "model": "o1-preview",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-openai-o1-preview/",
+    "note": {
+      "zh": "OpenAI 推出的 o1 系列预览模型，通过延长思考时间提升数学、科学与编程推理表现。",
+      "en": "OpenAI's o1-preview reasoning model spends more time thinking before answering to improve math, science and coding tasks."
+    }
+  },
+  {
+    "slug": "2024-09-05-openbmb-minicpm3-4b",
+    "date": "2024-09-05",
+    "lab": "openbmb",
+    "model": "MiniCPM3-4B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "4B",
+    "officialUrl": "https://openbmb.cn/en/model/minicpm3-4b",
+    "note": {
+      "zh": "面壁智能开源的 4B 参数语言模型，为 MiniCPM 系列第三代，权重可下载。",
+      "en": "OpenBMB's 4B-parameter open language model is the third generation of the MiniCPM series, with downloadable weights."
+    }
+  },
+  {
+    "slug": "2024-09-05-deepseek-deepseek-v2-5",
+    "date": "2024-09-05",
+    "lab": "deepseek",
+    "model": "DeepSeek-V2.5",
+    "type": "llm",
+    "openWeights": true,
+    "officialUrl": "https://api-docs.deepseek.com/news/news0905/",
+    "note": {
+      "zh": "DeepSeek 将 V2-Chat 与 Coder-V2 合并而成的开源模型，同时覆盖通用对话与代码能力。",
+      "en": "DeepSeek merged V2-Chat and Coder-V2 into one open model covering both general chat and coding capabilities."
+    }
+  },
+  {
+    "slug": "2024-08-29-alibaba-qwen2-vl",
+    "date": "2024-08-29",
+    "lab": "alibaba",
+    "model": "Qwen2-VL",
+    "type": "multimodal",
+    "openWeights": true,
+    "officialUrl": "https://qwenlm.github.io/blog/qwen2-vl/",
+    "note": {
+      "zh": "阿里开源的视觉语言模型系列，含 2B、7B 开源版本与 72B API 版本，支持图像、视频与多语言文字识别。",
+      "en": "Alibaba's open vision-language model series ships 2B and 7B open variants plus a 72B API model, handling images, video and multilingual text."
+    }
+  },
+  {
+    "slug": "2024-08-20-microsoft-phi-3-5",
+    "date": "2024-08-20",
+    "lab": "microsoft",
+    "model": "Phi-3.5",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "3.8B",
+    "officialUrl": "https://azure.microsoft.com/en-us/blog/boost-your-ai-with-azures-new-phi-model-streamlined-rag-and-custom-generative-ai-models/",
+    "note": {
+      "zh": "微软发布的 Phi-3.5 系列小模型，包含 3.8B 的 mini 与 MoE 版本，权重开放下载。",
+      "en": "Microsoft's Phi-3.5 small model family includes a 3.8B mini and an MoE variant, released with open weights."
+    }
+  },
+  {
+    "slug": "2024-08-13-xai-grok-2",
+    "date": "2024-08-13",
+    "lab": "xai",
+    "model": "Grok-2",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://x.ai/news/grok-2",
+    "note": {
+      "zh": "xAI 发布的 Grok-2 与 Grok-2 mini 早期预览版，在 X 平台上线并增加视觉理解能力。",
+      "en": "xAI released Grok-2 and Grok-2 mini in beta on X, adding vision understanding to the Grok assistant."
+    }
+  },
+  {
+    "slug": "2024-07-24-mistral-mistral-large-2",
+    "date": "2024-07-24",
+    "lab": "mistral",
+    "model": "Mistral Large 2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "123B",
+    "officialUrl": "https://mistral.ai/news/mistral-large-2407/",
+    "note": {
+      "zh": "Mistral AI 发布的 123B 参数旗舰模型，支持 128K 上下文与多种编程语言。",
+      "en": "Mistral AI's 123B-parameter flagship model supports a 128K context window and dozens of programming languages."
+    }
+  },
+  {
+    "slug": "2024-07-23-meta-llama-3-1-405b",
+    "date": "2024-07-23",
+    "lab": "meta",
+    "model": "Llama 3.1 405B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "405B",
+    "officialUrl": "https://ai.meta.com/blog/meta-llama-3-1/",
+    "note": {
+      "zh": "Meta 发布的 Llama 3.1 系列，其中 405B 版本是首个公开权重的前沿规模模型。",
+      "en": "Meta's Llama 3.1 release includes a 405B model, the first openly available frontier-scale model."
+    }
+  },
+  {
+    "slug": "2024-07-18-openai-gpt-4o-mini",
+    "date": "2024-07-18",
+    "lab": "openai",
+    "model": "GPT-4o mini",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+    "note": {
+      "zh": "OpenAI 推出的小型多模态模型，支持文本与图像输入，定价低于此前的旗舰模型。",
+      "en": "OpenAI's small multimodal model accepts text and image input and was priced well below its frontier models."
+    }
+  },
+  {
+    "slug": "2024-07-04-shanghai-ai-lab-internlm2-5",
+    "date": "2024-07-04",
+    "lab": "shanghai-ai-lab",
+    "model": "InternLM2.5",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B",
+    "officialUrl": "https://www.shlab.org.cn/news/5443966",
+    "note": {
+      "zh": "上海人工智能实验室发布的书生·浦语2.5，支持一百万词元上下文并开源 7B 版本。",
+      "en": "Shanghai AI Lab's InternLM2.5 supports a one-million-token context window, with a 7B version released as open weights."
+    }
+  },
+  {
+    "slug": "2024-06-27-google-gemma-2",
+    "date": "2024-06-27",
+    "lab": "google",
+    "model": "Gemma 2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "27B",
+    "officialUrl": "https://blog.google/innovation-and-ai/technology/developers-tools/google-gemma-2/",
+    "note": {
+      "zh": "Google 开源的 Gemma 2 系列，提供 9B 与 27B 两种尺寸，采用与 Gemini 同源的技术。",
+      "en": "Google's open Gemma 2 family offers 9B and 27B sizes built with technology derived from Gemini."
+    }
+  },
+  {
+    "slug": "2024-06-20-anthropic-claude-3-5-sonnet",
+    "date": "2024-06-20",
+    "lab": "anthropic",
+    "model": "Claude 3.5 Sonnet",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-3-5-sonnet",
+    "note": {
+      "zh": "Anthropic 发布的 Claude 3.5 系列首个模型，在编程与视觉理解上超过前代 Claude 3 Opus。",
+      "en": "Anthropic's first Claude 3.5 model surpassed the prior Claude 3 Opus on coding and vision benchmarks."
+    }
+  },
+  {
+    "slug": "2024-06-14-nvidia-nemotron-4-340b",
+    "date": "2024-06-14",
+    "lab": "nvidia",
+    "model": "Nemotron-4 340B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "340B",
+    "officialUrl": "https://blogs.nvidia.com/blog/nemotron-4-synthetic-data-generation-llm-training/",
+    "note": {
+      "zh": "NVIDIA 开源的 340B 参数模型家族，包含基础模型、指令模型与奖励模型，用于合成数据生成。",
+      "en": "NVIDIA's open 340B-parameter model family includes base, instruct and reward models for synthetic data generation."
+    }
+  },
+  {
+    "slug": "2024-06-07-alibaba-qwen2",
+    "date": "2024-06-07",
+    "lab": "alibaba",
+    "model": "Qwen2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "72B",
+    "officialUrl": "https://qwenlm.github.io/blog/qwen2/",
+    "note": {
+      "zh": "阿里开源的 Qwen2 系列，覆盖 0.5B 至 72B 五种尺寸，其中 72B 版本支持 128K 上下文。",
+      "en": "Alibaba's open Qwen2 family spans five sizes from 0.5B to 72B, with the 72B model supporting 128K context."
+    }
+  },
+  {
+    "slug": "2024-05-15-bytedance-doubao",
+    "date": "2024-05-15",
+    "lab": "bytedance",
+    "model": "Doubao",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://docs.volcengine.com/docs/technical-analysis/byte-dance-doubao-foundation-model-released-volcano-engine-full-stack-ai",
+    "note": {
+      "zh": "字节跳动在火山引擎大会上发布的豆包大模型家族，包含通用 pro、lite 及语音、视觉等模型。",
+      "en": "ByteDance's Doubao model family, launched at a Volcano Engine event, includes general pro and lite models plus speech and vision variants."
+    }
+  },
+  {
+    "slug": "2024-05-14-google-veo",
+    "date": "2024-05-14",
+    "lab": "google",
+    "model": "Veo",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/products/google-generative-ai-veo-imagen-3/",
+    "note": {
+      "zh": "Google DeepMind 在 I/O 大会发布的文生视频模型，可生成 1080p 分辨率、超过一分钟的片段。",
+      "en": "Google DeepMind's Veo text-to-video model, unveiled at I/O, generates 1080p clips longer than a minute."
+    }
+  },
+  {
+    "slug": "2024-05-13-openai-gpt-4o",
+    "date": "2024-05-13",
+    "lab": "openai",
+    "model": "GPT-4o",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/hello-gpt-4o/",
+    "note": {
+      "zh": "OpenAI 发布的旗舰多模态模型，可端到端实时处理文本、音频与图像输入。",
+      "en": "OpenAI's flagship multimodal model processes text, audio and image input end to end in real time."
+    }
+  },
+  {
+    "slug": "2024-04-23-microsoft-phi-3",
+    "date": "2024-04-23",
+    "lab": "microsoft",
+    "model": "Phi-3",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "3.8B",
+    "officialUrl": "https://azure.microsoft.com/en-us/blog/introducing-phi-3-redefining-whats-possible-with-slms/",
+    "note": {
+      "zh": "微软开源的 Phi-3 小模型家族，其中 Phi-3-mini 为 3.8B 参数，可在手机等设备上运行。",
+      "en": "Microsoft's open Phi-3 family includes the 3.8B Phi-3-mini, small enough to run on phones and other devices."
+    }
+  },
+  {
+    "slug": "2024-04-18-meta-llama-3",
+    "date": "2024-04-18",
+    "lab": "meta",
+    "model": "Llama 3",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "70B",
+    "officialUrl": "https://ai.meta.com/blog/meta-llama-3/",
+    "note": {
+      "zh": "Meta 开源的 Llama 3 系列，首批提供 8B 与 70B 两种尺寸，采用新的分词器。",
+      "en": "Meta's open Llama 3 release offers 8B and 70B models and introduced a new tokenizer."
+    }
+  },
+  {
+    "slug": "2024-04-17-mistral-mixtral-8x22b",
+    "date": "2024-04-17",
+    "lab": "mistral",
+    "model": "Mixtral 8x22B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "8x22B MoE",
+    "officialUrl": "https://mistral.ai/news/mixtral-8x22b/",
+    "note": {
+      "zh": "Mistral AI 开源的稀疏专家混合模型，总参数 141B，每次推理激活约 39B。",
+      "en": "Mistral AI's open sparse mixture-of-experts model has 141B total parameters with about 39B active per token."
+    }
+  },
+  {
+    "slug": "2024-04-17-minimax-abab-6-5",
+    "date": "2024-04-17",
+    "lab": "minimax",
+    "model": "abab 6.5",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.minimax.cn/news/%E9%80%9A%E7%94%A8%E5%A4%A7%E6%A8%A1%E5%9E%8Babab65%E7%B3%BB%E5%88%97",
+    "note": {
+      "zh": "MiniMax 发布的 abab 6.5 系列，包含万亿参数的 abab 6.5t 与更高效的 abab 6.5s。",
+      "en": "MiniMax's abab 6.5 series includes the trillion-parameter abab 6.5t and the more efficient abab 6.5s."
+    }
+  },
+  {
+    "slug": "2024-04-04-cohere-command-r-plus",
+    "date": "2024-04-04",
+    "lab": "cohere",
+    "model": "Command R+",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "104B",
+    "officialUrl": "https://cohere.com/blog/command-r-plus-microsoft-azure",
+    "note": {
+      "zh": "Cohere 发布的 104B 参数开源模型，面向企业检索增强生成与多语言工具调用。",
+      "en": "Cohere's 104B-parameter open model targets enterprise retrieval-augmented generation and multilingual tool use."
+    }
+  },
+  {
+    "slug": "2024-03-17-xai-grok-1",
+    "date": "2024-03-17",
+    "lab": "xai",
+    "model": "Grok-1",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "314B",
+    "officialUrl": "https://x.ai/news/grok-os",
+    "note": {
+      "zh": "xAI 公开 Grok-1 的权重与网络架构，这是一个 314B 参数的专家混合基础模型。",
+      "en": "xAI released the weights and architecture of Grok-1, a 314B-parameter mixture-of-experts base model."
+    }
+  },
+  {
+    "slug": "2024-03-04-anthropic-claude-3-opus",
+    "date": "2024-03-04",
+    "lab": "anthropic",
+    "model": "Claude 3 Opus",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-3-family",
+    "note": {
+      "zh": "Anthropic 发布的 Claude 3 模型家族，包含 Haiku、Sonnet 与 Opus 三档，首次引入视觉能力。",
+      "en": "Anthropic's Claude 3 family spans Haiku, Sonnet and Opus tiers and introduced vision capabilities to Claude."
+    }
+  },
+  {
+    "slug": "2024-02-22-stability-stable-diffusion-3",
+    "date": "2024-02-22",
+    "lab": "stability",
+    "model": "Stable Diffusion 3",
+    "type": "image",
+    "openWeights": false,
+    "officialUrl": "https://stability.ai/news-updates/stable-diffusion-3",
+    "note": {
+      "zh": "Stability AI 公布 Stable Diffusion 3 早期预览，采用新架构改善多主体生成与文字拼写。",
+      "en": "Stability AI previewed Stable Diffusion 3, a new architecture with improved multi-subject generation and text spelling."
+    }
+  },
+  {
+    "slug": "2024-02-21-google-gemma",
+    "date": "2024-02-21",
+    "lab": "google",
+    "model": "Gemma",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B",
+    "officialUrl": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-open-models/",
+    "note": {
+      "zh": "Google 开源的 Gemma 模型，提供 2B 与 7B 两种尺寸，基于与 Gemini 相同的研究。",
+      "en": "Google's open Gemma models come in 2B and 7B sizes and are built from the same research as Gemini."
+    }
+  },
+  {
+    "slug": "2024-02-15-openai-sora",
+    "date": "2024-02-15",
+    "lab": "openai",
+    "model": "Sora",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/sora/",
+    "note": {
+      "zh": "OpenAI 公布文生视频模型 Sora 的早期预览，可根据文本提示生成最长一分钟的视频。",
+      "en": "OpenAI previewed Sora, a text-to-video model that generates videos up to one minute long from text prompts."
+    }
+  },
+  {
+    "slug": "2024-02-15-google-gemini-1-5-pro",
+    "date": "2024-02-15",
+    "lab": "google",
+    "model": "Gemini 1.5 Pro",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/",
+    "note": {
+      "zh": "Google 发布 Gemini 1.5 Pro，采用专家混合架构，具备一百万词元上下文窗口。",
+      "en": "Google's Gemini 1.5 Pro uses a mixture-of-experts architecture and supports a one-million-token context window."
+    }
+  },
+  {
+    "slug": "2024-01-16-zhipu-glm-4",
+    "date": "2024-01-16",
+    "lab": "zhipu",
+    "model": "GLM-4",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.zhipuai.cn/zh/news/8",
+    "note": {
+      "zh": "智谱 AI 在技术开放日发布的 GLM-4 基座模型，支持更长上下文并增强多模态与智能体能力。",
+      "en": "Zhipu AI's GLM-4 base model, unveiled at its DevDay, adds longer context, stronger multimodality and agent capabilities."
+    }
+  }
+]

@@ -146,6 +146,36 @@ test("no official link is a search page or an aggregator", () => {
   }
 });
 
+test("the backfill covers 2024-01 → 2026-11 and the whole archive holds 150–250 entries", () => {
+  const entries = loadReleases();
+  assert.ok(
+    entries.length >= 150 && entries.length <= 250,
+    `the full dataset must hold 150–250 entries (got ${entries.length})`,
+  );
+
+  const years = new Set(entries.map((entry) => releaseYear(entry.date)));
+  for (const year of [2022, 2023, 2024, 2025, 2026]) {
+    assert.ok(years.has(year), `the archive covers ${year}`);
+  }
+
+  const backfill = entries.filter((entry) => entry.date >= "2024-01-01");
+  assert.ok(
+    backfill.length >= 120,
+    `the 2024–2026 backfill carries the bulk of the archive (got ${backfill.length})`,
+  );
+  assert.ok(backfill[0].date >= "2026-10-01", "the backfill reaches the latest recorded month");
+  assert.ok(
+    entries.every((entry) => entry.date <= "2026-11-30"),
+    "no entry is dated past the declared end of the archive",
+  );
+
+  const labs = new Set(entries.map((entry) => entry.lab));
+  assert.ok(labs.size >= 24, `the archive covers at least 24 labs (got ${labs.size})`);
+  const regions = new Set([...labs].map((id) => getLab(id)?.region));
+  assert.ok(regions.has("global"), "the backfill keeps global labs");
+  assert.ok(regions.has("china"), "the backfill keeps Chinese labs");
+});
+
 test("grouping and filtering helpers preserve order and never mutate", () => {
   const entries = loadReleases();
   const groups = groupReleasesByYear(entries);

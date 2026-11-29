@@ -1,0 +1,583 @@
+[
+  {
+    "slug": "2026-11-18-google-gemini-4-neon",
+    "date": "2026-11-18",
+    "lab": "google",
+    "model": "Gemini 4 Neon",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    "note": {
+      "zh": "谷歌发布 Gemini 4 Neon，定位介于顶配 Argon 与高性价比 Hydrogen 之间的 Gemini 4 中型模型，面向软件工程、知识工作与科研的长程任务。",
+      "en": "Google released Gemini 4 Neon, a mid-sized Gemini 4 model between top-tier Argon and cheaper Hydrogen for long-horizon software engineering, knowledge work and science."
+    }
+  },
+  {
+    "slug": "2026-11-17-openai-gpt-6-2-astra",
+    "date": "2026-11-17",
+    "lab": "openai",
+    "model": "GPT-6.2 Astra",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "note": {
+      "zh": "OpenAI 发布 GPT-6.2 Astra 与 GPT-6.2 Sol，前者为面向高难推理与编程的前沿模型，后者主打速度与低成本，二者均支持文本与图像输入。",
+      "en": "OpenAI released GPT-6.2 Astra and GPT-6.2 Sol: Astra is the frontier model for advanced reasoning and coding, Sol the faster, cheaper option; both take text and images."
+    }
+  },
+  {
+    "slug": "2026-11-09-anthropic-claude-fable-5-2",
+    "date": "2026-11-09",
+    "lab": "anthropic",
+    "model": "Claude Fable 5.2",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+    "note": {
+      "zh": "Anthropic 升级推出 Claude Fable 5.2 与 Claude Mythos 5.2，官方称新版本在编码与网络安全等高难技术任务上更强，并下调了单位 token 价格。",
+      "en": "Anthropic released Claude Fable 5.2 and Claude Mythos 5.2, describing upgrades for hard technical work such as coding and cybersecurity while cutting per-token prices."
+    }
+  },
+  {
+    "slug": "2026-11-04-tencent-hy4",
+    "date": "2026-11-04",
+    "lab": "tencent",
+    "model": "Hy4",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "770B (49B active)",
+    "officialUrl": "https://www.tencent.com/zh-cn/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/",
+    "note": {
+      "zh": "腾讯混元发布 Hy4，采用 770B 总参数、49B 激活参数的 MoE 架构，首次加入视觉理解与电脑操作能力，并公开模型权重。",
+      "en": "Tencent released Hunyuan Hy4, a 770B-total / 49B-active MoE model that adds vision understanding and computer use, and published its open weights."
+    }
+  },
+  {
+    "slug": "2026-10-27-google-gemini-robotics-er-2",
+    "date": "2026-10-27",
+    "lab": "google",
+    "model": "Gemini Robotics ER 2",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/",
+    "note": {
+      "zh": "谷歌发布 Gemini Robotics ER 2，这是基于 Gemini 3.5 构建的具身推理视觉语言模型，面向机器人开发者开放 Gemini API 调用。",
+      "en": "Google released Gemini Robotics ER 2, an embodied-reasoning vision-language model built on Gemini 3.5 and made available to robotics developers through the Gemini API."
+    }
+  },
+  {
+    "slug": "2026-10-26-openai-gpt-6-1-terra",
+    "date": "2026-10-26",
+    "lab": "openai",
+    "model": "GPT-6.1 Terra",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-6-1-terra/",
+    "note": {
+      "zh": "OpenAI 在 API 与 ChatGPT Work、Codex 中上线 GPT-6.1 Terra，主打视觉推理、电脑使用与写作等通用任务，标准 API 价格低于前沿型号。",
+      "en": "OpenAI launched GPT-6.1 Terra in its API plus ChatGPT Work and Codex, covering visual reasoning, computer use and writing at a lower standard API price."
+    }
+  },
+  {
+    "slug": "2026-10-22-iflytek-spark-x2-6",
+    "date": "2026-10-22",
+    "lab": "iflytek",
+    "model": "Spark-X2.6",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "293B-A30B MoE",
+    "officialUrl": "https://edu.iflytek.com/about-us/news/company-news/2923.html",
+    "note": {
+      "zh": "科大讯飞发布并开源星火 X2.6，采用 293B 总参数、30B 激活参数的端云一体 MoE 架构，基于全国产算力训练。",
+      "en": "iFlytek released and open-sourced Spark X2.6, an end-cloud integrated 293B-total / 30B-active MoE model trained on fully domestic compute infrastructure."
+    }
+  },
+  {
+    "slug": "2026-10-17-deepseek-deepseek-v4-1-flash-1017",
+    "date": "2026-10-17",
+    "lab": "deepseek",
+    "model": "DeepSeek-V4.1-Flash-1017",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://api-docs.deepseek.com/news/news261017/",
+    "note": {
+      "zh": "DeepSeek 推出 V4.1-Flash 的 1017 快照版本，官方称该更新在基准测试上更强、运行更快且更省算力，API 调用方式保持不变。",
+      "en": "DeepSeek shipped the V4.1-Flash-1017 snapshot, which it says is stronger on benchmarks while running faster and leaner, with the API entry point unchanged."
+    }
+  },
+  {
+    "slug": "2026-10-15-nvidia-nemotron-3-5-super-vl",
+    "date": "2026-10-15",
+    "lab": "nvidia",
+    "model": "Nemotron 3.5 Super VL",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "120B MoE (12B active)",
+    "officialUrl": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning/",
+    "note": {
+      "zh": "英伟达发布 Nemotron 3.5 Super VL，一款 120B 总参数、12B 激活参数的开源多模态 MoE 模型，可处理文本、图像、文档与视频。",
+      "en": "NVIDIA released Nemotron 3.5 Super VL, an open 120B-total / 12B-active multimodal MoE model for text, image, document and video understanding."
+    }
+  },
+  {
+    "slug": "2026-10-14-google-gemini-4-carbon",
+    "date": "2026-10-14",
+    "lab": "google",
+    "model": "Gemini 4 Carbon",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/",
+    "note": {
+      "zh": "谷歌开放 Gemini 4 Carbon，此前仅面向部分网络防御者，官方称其在物理、数学与生命科学推理上明显增强。",
+      "en": "Google made Gemini 4 Carbon generally available after a limited cyber-defender release, citing stronger reasoning in physics, math and life sciences."
+    }
+  },
+  {
+    "slug": "2026-10-12-openbmb-minicpm-v-4-7",
+    "date": "2026-10-12",
+    "lab": "openbmb",
+    "model": "MiniCPM-V 4.7",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "35B-A3B MoE",
+    "officialUrl": "https://openbmb.cn/docs/en/guides/minicpm-v/minicpm-v-4.7",
+    "note": {
+      "zh": "面壁智能与 OpenBMB 开源 MiniCPM-V 4.7，提供 35B-A3B 的 MoE 版和 1B 版两款端侧多模态模型，可在端侧本地流畅运行。",
+      "en": "OpenBMB and ModelBest open-sourced MiniCPM-V 4.7 in 35B-A3B MoE and 1B variants, targeting fluent on-device multimodal inference."
+    }
+  },
+  {
+    "slug": "2026-10-07-anthropic-claude-haiku-5-5",
+    "date": "2026-10-07",
+    "lab": "anthropic",
+    "model": "Claude Haiku 5.5",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/claude-haiku-5-5",
+    "note": {
+      "zh": "Anthropic 推出 Claude Haiku 5.5，称其是迄今最快、最便宜的小型模型，面向高并发、成本敏感任务，并支持可调推理强度。",
+      "en": "Anthropic launched Claude Haiku 5.5, its fastest and cheapest small model yet, aimed at high-volume cost-sensitive tasks with an adjustable effort setting."
+    }
+  },
+  {
+    "slug": "2026-10-07-openai-gpt-6",
+    "date": "2026-10-07",
+    "lab": "openai",
+    "model": "GPT-6",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/gpt-6-for-everyone/",
+    "note": {
+      "zh": "OpenAI 向所有 ChatGPT 用户开放 GPT-6，并同步上线可交互图表与工具的 Intelligent UI 智能界面。",
+      "en": "OpenAI opened GPT-6 to every ChatGPT tier and launched Intelligent UI, which extends answers into interactive charts and tools."
+    }
+  },
+  {
+    "slug": "2026-10-06-mistral-mistral-large-4",
+    "date": "2026-10-06",
+    "lab": "mistral",
+    "model": "Mistral Large 4",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "1000B MoE (52B active)",
+    "officialUrl": "https://mistral.ai/news/mistral-large-4/",
+    "note": {
+      "zh": "Mistral AI 发布 Mistral Large 4（代号 Le Chonk），一款总参数超 1 万亿的多模态 MoE 模型，并于当月月底公开模型权重。",
+      "en": "Mistral AI released Mistral Large 4, codenamed Le Chonk, a multimodal MoE model with over one trillion total parameters, publishing its weights later in October."
+    }
+  },
+  {
+    "slug": "2026-09-30-google-gemini-4-argon",
+    "date": "2026-09-30",
+    "lab": "google",
+    "model": "Gemini 4 Argon",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/",
+    "note": {
+      "zh": "谷歌发布 Gemini 4 系列首款模型 Gemini 4 Argon，定位为面向最难推理与工程任务的前沿模型，当日上线并公布优惠价格。",
+      "en": "Google introduced Gemini 4 Argon, the first model in the Gemini 4 family, positioned as its frontier model for the hardest reasoning and engineering tasks."
+    }
+  },
+  {
+    "slug": "2026-09-13-shanghai-ai-lab-shusheng-s2",
+    "date": "2026-09-13",
+    "lab": "shanghai-ai-lab",
+    "model": "书生-S2",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://www.shlab.org.cn/news/5444298",
+    "note": {
+      "zh": "上海人工智能实验室在浦江创新论坛发布并开源书生-S2，重点提升长程科研与智能体能力，通用性能居开源第一梯队。",
+      "en": "Shanghai AI Lab released and open-sourced Shusheng-S2, an open scientific model focused on long-horizon research and agent capabilities."
+    }
+  },
+  {
+    "slug": "2026-09-10-deepseek-deepseek-v4-1-flash",
+    "date": "2026-09-10",
+    "lab": "deepseek",
+    "model": "DeepSeek-V4.1-Flash",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://api-docs.deepseek.com/news/news260910/",
+    "note": {
+      "zh": "DeepSeek 发布 V4.1-Flash，官方称其更聪明、更快、更省，并宣布 deepseek-v4-pro 的请求将按 V4.1-Flash 费率路由。",
+      "en": "DeepSeek released V4.1-Flash, describing it as smarter, faster and more efficient, and routed deepseek-v4-pro requests to it at V4.1-Flash rates."
+    }
+  },
+  {
+    "slug": "2026-09-02-google-gemini-3-8-flash",
+    "date": "2026-09-02",
+    "lab": "google",
+    "model": "Gemini 3.8 Flash",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/",
+    "note": {
+      "zh": "谷歌发布 Gemini 3.8 Flash 与面向网络安全的 Gemini 3.8 Flash Cyber，主打低延迟与高性价比的多模态推理。",
+      "en": "Google released Gemini 3.8 Flash alongside a cyber-focused Gemini 3.8 Flash Cyber variant, emphasizing low latency and cost-efficient multimodal reasoning."
+    }
+  },
+  {
+    "slug": "2026-08-21-deepseek-deepseek-v4-flash-vision-exp",
+    "date": "2026-08-21",
+    "lab": "deepseek",
+    "model": "DeepSeek-V4-Flash-Vision-Exp",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://api-docs.deepseek.com/news/news260821/",
+    "note": {
+      "zh": "DeepSeek 推出 V4-Flash 的视觉扩展版本 V4-Flash-Vision-Exp，为轻量级模型补充图像理解能力。",
+      "en": "DeepSeek released V4-Flash-Vision-Exp, a vision-expanded variant that adds image understanding to its lightweight V4-Flash model."
+    }
+  },
+  {
+    "slug": "2026-08-13-deepseek-deepseek-v4-pro",
+    "date": "2026-08-13",
+    "lab": "deepseek",
+    "model": "DeepSeek-V4-Pro",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "1.6T (49B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news260813/",
+    "note": {
+      "zh": "DeepSeek 将 V4-Pro 转为正式版（GA），该模型为 1.6T 总参数、49B 激活参数的开源 MoE 模型，支持 100 万 token 上下文。",
+      "en": "DeepSeek moved V4-Pro to general availability, an open 1.6T-total / 49B-active MoE model with a one-million-token context window."
+    }
+  },
+  {
+    "slug": "2026-08-03-alibaba-qwen3-8-max",
+    "date": "2026-08-03",
+    "lab": "alibaba",
+    "model": "Qwen3.8-Max",
+    "type": "multimodal",
+    "openWeights": false,
+    "parameters": "2.4T (95B active)",
+    "officialUrl": "https://qwen.ai/blog?id=qwen3.8",
+    "note": {
+      "zh": "阿里发布 Qwen3.8-Max，采用 2.4T 总参数、95B 激活参数的 MoE 架构，重点提升编程、办公、多模态智能体与长程任务能力。",
+      "en": "Alibaba released Qwen3.8-Max, a 2.4T-total / 95B-active MoE model focused on coding, office work, multimodal agents and long-horizon tasks."
+    }
+  },
+  {
+    "slug": "2026-07-17-moonshot-kimi-k3",
+    "date": "2026-07-17",
+    "lab": "moonshot",
+    "model": "Kimi K3",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://www.kimi.com/news/kimi-k3",
+    "note": {
+      "zh": "月之暗面发布并开源 Kimi K3，参数量 2.8 万亿，采用 KDA 混合线性注意力，支持原生视觉理解与 100 万 token 上下文。",
+      "en": "Moonshot AI released and open-sourced Kimi K3, a 2.8-trillion-parameter model with hybrid linear attention, native vision and a one-million-token context."
+    }
+  },
+  {
+    "slug": "2026-07-09-meta-muse-spark-1-1",
+    "date": "2026-07-09",
+    "lab": "meta",
+    "model": "Muse Spark 1.1",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/",
+    "note": {
+      "zh": "Meta 推出 Muse Spark 1.1，称其为 Spark 系列首个提供 API 的版本，重点提升智能体工具调用与电脑操作能力。",
+      "en": "Meta released Muse Spark 1.1, the first Spark model offered through an API, with improvements in agentic tool calling and computer use."
+    }
+  },
+  {
+    "slug": "2026-06-26-openai-gpt-5-6-sol",
+    "date": "2026-06-26",
+    "lab": "openai",
+    "model": "GPT-5.6 Sol",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/previewing-gpt-5-6-sol/",
+    "note": {
+      "zh": "OpenAI 以有限预览形式发布 GPT-5.6 Sol，该模型与 Terra、Luna 组成三级 GPT-5.6 家族，7 月 9 日起向公众开放。",
+      "en": "OpenAI began a limited preview of GPT-5.6 Sol, flagship of a three-tier GPT-5.6 family that also includes Terra and Luna, ahead of public access on July 9."
+    }
+  },
+  {
+    "slug": "2026-06-23-bytedance-seed2-1",
+    "date": "2026-06-23",
+    "lab": "bytedance",
+    "model": "Seed2.1",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://seed.bytedance.com/zh/blog/seed2-1-officially-released-advancing-ai-productivity",
+    "note": {
+      "zh": "字节跳动发布豆包 Seed2.1 系列模型，包含 Pro 与 Turbo 版本，已上线豆包、TRAE 及火山引擎 API。",
+      "en": "ByteDance released the Doubao Seed2.1 family in Pro and Turbo variants, deployed across Doubao, TRAE and the Volcengine API."
+    }
+  },
+  {
+    "slug": "2026-06-10-anthropic-claude-fable-5",
+    "date": "2026-06-10",
+    "lab": "anthropic",
+    "model": "Claude Fable 5",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+    "note": {
+      "zh": "Anthropic 发布 Claude Fable 5 与面向防御者的 Claude Mythos 5，二者为同一底层模型，Fable 5 带有网络安全与生物化学分类器。",
+      "en": "Anthropic released Claude Fable 5, a safeguarded Mythos-class model for general use, alongside Claude Mythos 5 for vetted cyber defenders."
+    }
+  },
+  {
+    "slug": "2026-06-02-microsoft-mai-thinking-1",
+    "date": "2026-06-02",
+    "lab": "microsoft",
+    "model": "MAI Thinking 1",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://microsoft.ai/news/building-a-hillclimbing-machine-launching-seven-new-mai-models/",
+    "note": {
+      "zh": "微软在 Build 2026 发布七款自研 MAI 模型，其中旗舰推理模型 MAI Thinking 1 采用稀疏 MoE 架构，约 35B 激活参数。",
+      "en": "Microsoft launched seven in-house MAI models at Build 2026, led by the flagship reasoning model MAI Thinking 1, a sparse MoE with roughly 35B active parameters."
+    }
+  },
+  {
+    "slug": "2026-06-01-minimax-minimax-m3",
+    "date": "2026-06-01",
+    "lab": "minimax",
+    "model": "MiniMax M3",
+    "type": "multimodal",
+    "openWeights": true,
+    "officialUrl": "https://www.minimax.io/blog/minimax-m3",
+    "note": {
+      "zh": "MiniMax 发布并开源 M3，这是首个同时具备前沿编程能力、100 万上下文与原生多模态输入的开源权重模型。",
+      "en": "MiniMax released M3, which it calls the first open-weight model to combine frontier coding, a one-million-token context and native multimodal input."
+    }
+  },
+  {
+    "slug": "2026-05-28-anthropic-claude-opus-4-8",
+    "date": "2026-05-28",
+    "lab": "anthropic",
+    "model": "Claude Opus 4.8",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-opus-4-8",
+    "note": {
+      "zh": "Anthropic 将 Opus 升级至 Claude Opus 4.8，在编码、智能体与知识工作上较 4.7 提升，并提高对不确定性的诚实标注。",
+      "en": "Anthropic upgraded its Opus line to Claude Opus 4.8, improving coding, agentic work and knowledge tasks over 4.7 and flagging uncertainty more honestly."
+    }
+  },
+  {
+    "slug": "2026-05-20-cohere-command-a-plus",
+    "date": "2026-05-20",
+    "lab": "cohere",
+    "model": "Command A+",
+    "type": "llm",
+    "openWeights": true,
+    "officialUrl": "https://cohere.com/blog/command-a-plus",
+    "note": {
+      "zh": "Cohere 发布 Command A+，这是其首个 MoE 模型，支持多语言与多模态智能体任务，可运行在两块 H100 上。",
+      "en": "Cohere released Command A+ as its first mixture-of-experts model, an open enterprise workhorse for multilingual and multimodal agent tasks that runs on two H100 GPUs."
+    }
+  },
+  {
+    "slug": "2026-05-20-stability-stable-audio-3-0",
+    "date": "2026-05-20",
+    "lab": "stability",
+    "model": "Stable Audio 3.0",
+    "type": "audio",
+    "openWeights": true,
+    "officialUrl": "https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models",
+    "note": {
+      "zh": "Stability AI 发布 Stable Audio 3.0 开源权重音频模型家族，可生成长达 6 分 20 秒的完整音乐。",
+      "en": "Stability AI released Stable Audio 3.0, a family of open-weight audio models that can generate complete songs of up to about six minutes and twenty seconds."
+    }
+  },
+  {
+    "slug": "2026-04-24-deepseek-deepseek-v4-preview",
+    "date": "2026-04-24",
+    "lab": "deepseek",
+    "model": "DeepSeek-V4 Preview",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "1.6T (49B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news260424/",
+    "note": {
+      "zh": "DeepSeek 发布并开源 V4 预览版，含 1.6T 参数的 V4-Pro 与 284B 参数的 V4-Flash，默认支持 100 万 token 上下文。",
+      "en": "DeepSeek released and open-sourced V4 Preview with the 1.6T-parameter V4-Pro and 284B-parameter V4-Flash, both defaulting to a one-million-token context."
+    }
+  },
+  {
+    "slug": "2026-04-23-openai-gpt-5-5",
+    "date": "2026-04-23",
+    "lab": "openai",
+    "model": "GPT-5.5",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-5-5/",
+    "note": {
+      "zh": "OpenAI 发布 GPT-5.5，并同步提供 GPT-5.5 Thinking 与 GPT-5.5 Pro 两个变体，定位为面向科研与专业工作的前沿模型。",
+      "en": "OpenAI released GPT-5.5 with Thinking and Pro variants, positioned as its frontier model for scientific research and professional work."
+    }
+  },
+  {
+    "slug": "2026-04-16-anthropic-claude-opus-4-7",
+    "date": "2026-04-16",
+    "lab": "anthropic",
+    "model": "Claude Opus 4.7",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-opus-4-7",
+    "note": {
+      "zh": "Anthropic 发布 Claude Opus 4.7，侧重软件工程能力，并提升金融分析、图像视觉与写作方面的表现。",
+      "en": "Anthropic released Claude Opus 4.7, focused on software engineering with gains in financial analysis, vision and writing quality."
+    }
+  },
+  {
+    "slug": "2026-04-08-meta-muse-spark",
+    "date": "2026-04-08",
+    "lab": "meta",
+    "model": "Muse Spark",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://ai.meta.com/blog/introducing-muse-spark-msl/",
+    "note": {
+      "zh": "Meta 超级智能实验室发布首个模型 Muse Spark，原生支持多模态推理，并提供可编排多个智能体的“沉思模式”。",
+      "en": "Meta Superintelligence Labs released Muse Spark, its first model, a native multimodal model with a contemplating mode that orchestrates multiple agents."
+    }
+  },
+  {
+    "slug": "2026-04-02-alibaba-qwen3-6-plus",
+    "date": "2026-04-02",
+    "lab": "alibaba",
+    "model": "Qwen3.6-Plus",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://qwen.ai/blog?id=qwen3.6",
+    "note": {
+      "zh": "阿里云发布 Qwen3.6-Plus，在智能体编码、多模态感知与推理方面显著提升，主打企业级智能体部署。",
+      "en": "Alibaba Cloud released Qwen3.6-Plus with notable gains in agentic coding, multimodal perception and reasoning, aimed at enterprise agent deployments."
+    }
+  },
+  {
+    "slug": "2026-03-18-openai-gpt-5-4-mini",
+    "date": "2026-03-18",
+    "lab": "openai",
+    "model": "GPT-5.4 mini",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+    "note": {
+      "zh": "OpenAI 发布 GPT-5.4 mini，作为 GPT-5.4 Thinking 的限流回退与免费用户的低成本推理入口。",
+      "en": "OpenAI released GPT-5.4 mini as a low-cost reasoning option and rate-limit fallback for GPT-5.4 Thinking in ChatGPT."
+    }
+  },
+  {
+    "slug": "2026-03-05-openai-gpt-5-4",
+    "date": "2026-03-05",
+    "lab": "openai",
+    "model": "GPT-5.4",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-5-4/",
+    "note": {
+      "zh": "OpenAI 发布 GPT-5.4，整合 GPT-5.3-Codex 的编码能力，并改进工具调用、软件环境与专业文档任务的表现。",
+      "en": "OpenAI released GPT-5.4, folding in GPT-5.3-Codex coding strength and improving tool use, software environments and professional document tasks."
+    }
+  },
+  {
+    "slug": "2026-02-17-anthropic-claude-sonnet-4-6",
+    "date": "2026-02-17",
+    "lab": "anthropic",
+    "model": "Claude Sonnet 4.6",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-sonnet-4-6",
+    "note": {
+      "zh": "Anthropic 发布 Claude Sonnet 4.6，全面提升编码、电脑操作、长上下文推理与智能体规划能力，并提供 100 万 token 上下文测试版。",
+      "en": "Anthropic released Claude Sonnet 4.6 with broad gains in coding, computer use, long-context reasoning and agent planning, plus a one-million-token context beta."
+    }
+  },
+  {
+    "slug": "2026-02-12-google-gemini-3-deep-think",
+    "date": "2026-02-12",
+    "lab": "google",
+    "model": "Gemini 3 Deep Think",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-deep-think/",
+    "note": {
+      "zh": "谷歌升级 Gemini 3 Deep Think 推理模式，面向科学、研究与工程难题，官方称其 Codeforces 评分达到 3455 分。",
+      "en": "Google upgraded its Gemini 3 Deep Think reasoning mode for science, research and engineering problems, reporting a Codeforces score of 3455."
+    }
+  },
+  {
+    "slug": "2026-02-11-zhipu-glm-5",
+    "date": "2026-02-11",
+    "lab": "zhipu",
+    "model": "GLM-5",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "744B",
+    "officialUrl": "https://z.ai/blog/glm-5",
+    "note": {
+      "zh": "智谱发布并开源新一代基座模型 GLM-5，采用 744B 参数，主打从“氛围编程”转向“智能体工程”。",
+      "en": "Zhipu AI released and open-sourced GLM-5, a 744B-parameter foundation model aimed at shifting from vibe coding to agentic engineering."
+    }
+  },
+  {
+    "slug": "2026-02-05-openai-gpt-5-3-codex",
+    "date": "2026-02-05",
+    "lab": "openai",
+    "model": "GPT-5.3-Codex",
+    "type": "code",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-5-3-codex/",
+    "note": {
+      "zh": "OpenAI 发布 GPT-5.3-Codex，首次合并 Codex 与 GPT-5 训练栈，成为统一的通用编码智能体模型。",
+      "en": "OpenAI released GPT-5.3-Codex, the first model to merge its Codex and GPT-5 training stacks into a unified general-purpose coding agent."
+    }
+  },
+  {
+    "slug": "2026-02-05-anthropic-claude-opus-4-6",
+    "date": "2026-02-05",
+    "lab": "anthropic",
+    "model": "Claude Opus 4.6",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-opus-4-6",
+    "note": {
+      "zh": "Anthropic 发布 Claude Opus 4.6，强化编码与智能体能力，并首次在 Opus 系列中提供 100 万 token 上下文。",
+      "en": "Anthropic released Claude Opus 4.6 with stronger coding and agentic skills, the first Opus-class model to offer a one-million-token context."
+    }
+  },
+  {
+    "slug": "2026-01-27-moonshot-kimi-k2-5",
+    "date": "2026-01-27",
+    "lab": "moonshot",
+    "model": "Kimi K2.5",
+    "type": "multimodal",
+    "openWeights": true,
+    "officialUrl": "https://www.kimi.com/blog/kimi-k2-5",
+    "note": {
+      "zh": "月之暗面发布并开源 Kimi K2.5，原生支持多模态，可自主编排最多 100 个子智能体的 Agent 集群。",
+      "en": "Moonshot AI released and open-sourced Kimi K2.5, a natively multimodal model that can self-direct an agent swarm of up to 100 sub-agents."
+    }
+  }
+]

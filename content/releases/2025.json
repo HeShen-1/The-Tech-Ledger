@@ -1,0 +1,780 @@
+[
+  {
+    "slug": "2025-12-15-nvidia-nvidia-nemotron-3-nano",
+    "date": "2025-12-15",
+    "lab": "nvidia",
+    "model": "NVIDIA Nemotron 3 Nano",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "30B (3B active)",
+    "officialUrl": "https://nvidianews.nvidia.com/news/nvidia-debuts-nemotron-3-family-of-open-models",
+    "note": {
+      "zh": "英伟达发布的30B混合MoE开源推理模型，每次激活约3B参数，支持百万token上下文。",
+      "en": "An open 30B hybrid-MoE reasoning model from NVIDIA that activates about 3B parameters and supports a 1M-token context."
+    }
+  },
+  {
+    "slug": "2025-11-24-anthropic-claude-opus-4-5",
+    "date": "2025-11-24",
+    "lab": "anthropic",
+    "model": "Claude Opus 4.5",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-opus-4-5",
+    "note": {
+      "zh": "Anthropic的旗舰模型，主打编码与长时程智能体任务，通过API与订阅计划提供。",
+      "en": "Anthropic's flagship model focused on coding and long-horizon agentic work, offered through its API and subscription plans."
+    }
+  },
+  {
+    "slug": "2025-11-18-google-gemini-3",
+    "date": "2025-11-18",
+    "lab": "google",
+    "model": "Gemini 3",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/products-and-platforms/products/gemini/gemini-3/",
+    "note": {
+      "zh": "谷歌原生多模态旗舰模型，同步接入Gemini应用、AI Studio与Vertex AI。",
+      "en": "Google's flagship natively multimodal model, shipped in the Gemini app, AI Studio and Vertex AI at launch."
+    }
+  },
+  {
+    "slug": "2025-11-12-openai-gpt-5-1",
+    "date": "2025-11-12",
+    "lab": "openai",
+    "model": "GPT-5.1",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/gpt-5-1/",
+    "note": {
+      "zh": "OpenAI对GPT-5的升级版本，分为即时与思考两种模式并支持更细的对话风格调节。",
+      "en": "An upgrade to GPT-5 that splits into Instant and Thinking modes with finer control over conversational style."
+    }
+  },
+  {
+    "slug": "2025-11-06-moonshot-kimi-k2-thinking",
+    "date": "2025-11-06",
+    "lab": "moonshot",
+    "model": "Kimi K2 Thinking",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "1T (32B active)",
+    "officialUrl": "https://www.kimi.com/en/blog/kimi-k2-thinking",
+    "note": {
+      "zh": "月之暗面开源的万亿参数思考模型，可在推理过程中持续调用工具完成长程任务。",
+      "en": "Moonshot's open trillion-parameter thinking model, which calls tools while reasoning across long-horizon tasks."
+    }
+  },
+  {
+    "slug": "2025-10-27-minimax-minimax-m2",
+    "date": "2025-10-27",
+    "lab": "minimax",
+    "model": "MiniMax M2",
+    "type": "llm",
+    "openWeights": true,
+    "officialUrl": "https://www.minimax.cn/news/minimax-m2",
+    "note": {
+      "zh": "MiniMax为智能体与代码场景开源的小参数模型，主打低成本与高吞吐。",
+      "en": "MiniMax's open model built for agent and coding workloads, tuned for low cost and high throughput."
+    }
+  },
+  {
+    "slug": "2025-10-15-anthropic-claude-haiku-4-5",
+    "date": "2025-10-15",
+    "lab": "anthropic",
+    "model": "Claude Haiku 4.5",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-haiku-4-5",
+    "note": {
+      "zh": "Anthropic最小的4.5代模型，面向低延迟与低成本场景，通过API提供。",
+      "en": "Anthropic's smallest 4.5-generation model, aimed at low-latency and low-cost API workloads."
+    }
+  },
+  {
+    "slug": "2025-09-30-openai-sora-2",
+    "date": "2025-09-30",
+    "lab": "openai",
+    "model": "Sora 2",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/sora-2/",
+    "note": {
+      "zh": "OpenAI新一代视频生成模型，首次支持同步对白与音效，并配套推出Sora社交应用。",
+      "en": "OpenAI's next video generation model, adding synchronized dialogue and sound effects alongside a new Sora app."
+    }
+  },
+  {
+    "slug": "2025-09-30-zhipu-glm-4-6",
+    "date": "2025-09-30",
+    "lab": "zhipu",
+    "model": "GLM-4.6",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://z.ai/blog/glm-4.6",
+    "note": {
+      "zh": "智谱开源的GLM新版本，重点提升智能体编码与长上下文工具调用能力。",
+      "en": "Zhipu's open GLM release that strengthens agentic coding and long-context tool use."
+    }
+  },
+  {
+    "slug": "2025-09-29-anthropic-claude-sonnet-4-5",
+    "date": "2025-09-29",
+    "lab": "anthropic",
+    "model": "Claude Sonnet 4.5",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-sonnet-4-5",
+    "note": {
+      "zh": "Anthropic定位编码与智能体能力的主力模型，同时开放给免费用户使用。",
+      "en": "Anthropic's main model positioned for coding and agents, made available to free users as well."
+    }
+  },
+  {
+    "slug": "2025-09-29-deepseek-deepseek-v3-2-exp",
+    "date": "2025-09-29",
+    "lab": "deepseek",
+    "model": "DeepSeek-V3.2-Exp",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "671B (37B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news250929/",
+    "note": {
+      "zh": "DeepSeek引入稀疏注意力机制的开源实验版本，用于降低长文本训练与推理成本。",
+      "en": "DeepSeek's open experimental release that adds sparse attention to cut long-context training and inference cost."
+    }
+  },
+  {
+    "slug": "2025-09-24-alibaba-qwen3-max",
+    "date": "2025-09-24",
+    "lab": "alibaba",
+    "model": "Qwen3-Max",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.alibabacloud.com/blog/qwen3-max-just-scale-it_602621",
+    "note": {
+      "zh": "阿里通义千问参数量超过一万亿的旗舰模型，提供指令与推理两个版本。",
+      "en": "Alibaba's flagship Qwen model with over a trillion parameters, offered in instruct and thinking versions."
+    }
+  },
+  {
+    "slug": "2025-09-19-xai-grok-4-fast",
+    "date": "2025-09-19",
+    "lab": "xai",
+    "model": "Grok 4 Fast",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://x.ai/news/grok-4-fast",
+    "note": {
+      "zh": "xAI面向高吞吐场景的推理模型，在接近Grok 4表现的同时大幅降低思考token消耗。",
+      "en": "xAI's high-throughput reasoning model that approaches Grok 4 while cutting thinking-token consumption."
+    }
+  },
+  {
+    "slug": "2025-09-10-stability-stable-audio-2-5",
+    "date": "2025-09-10",
+    "lab": "stability",
+    "model": "Stable Audio 2.5",
+    "type": "audio",
+    "openWeights": false,
+    "officialUrl": "https://stability.ai/news-updates/stability-ai-introduces-stable-audio-25-the-first-audio-model-built-for-enterprise-sound-production-at-scale",
+    "note": {
+      "zh": "Stability AI面向企业音效生产的音频生成模型，可输出可商用的完整音乐片段。",
+      "en": "Stability AI's audio generation model for enterprise sound production, producing commercially usable music segments."
+    }
+  },
+  {
+    "slug": "2025-08-28-microsoft-mai-1-preview",
+    "date": "2025-08-28",
+    "lab": "microsoft",
+    "model": "MAI-1-preview",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://microsoft.ai/news/two-new-in-house-models/",
+    "note": {
+      "zh": "微软AI自研的MoE基础模型预览版，用约1.5万块H100训练，先用于Copilot文本场景。",
+      "en": "Microsoft AI's in-house MoE foundation model preview, trained on about 15,000 H100s for Copilot text use."
+    }
+  },
+  {
+    "slug": "2025-08-21-deepseek-deepseek-v3-1",
+    "date": "2025-08-21",
+    "lab": "deepseek",
+    "model": "DeepSeek-V3.1",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "671B (37B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news250821/",
+    "note": {
+      "zh": "DeepSeek开源的混合推理版本，统一思考与非思考模式并增强智能体能力。",
+      "en": "DeepSeek's open hybrid-reasoning release that unifies thinking and non-thinking modes with stronger agent skills."
+    }
+  },
+  {
+    "slug": "2025-08-07-openai-gpt-5",
+    "date": "2025-08-07",
+    "lab": "openai",
+    "model": "GPT-5",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-gpt-5/",
+    "note": {
+      "zh": "OpenAI的旗舰模型，把快速回答与深度思考合并到同一系统中向所有用户开放。",
+      "en": "OpenAI's flagship model that folds fast replies and deeper reasoning into one system open to all users."
+    }
+  },
+  {
+    "slug": "2025-08-05-openai-gpt-oss-120b",
+    "date": "2025-08-05",
+    "lab": "openai",
+    "model": "gpt-oss-120b",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "117B (5.1B active)",
+    "officialUrl": "https://openai.com/index/introducing-gpt-oss/",
+    "note": {
+      "zh": "OpenAI发布的首批开放权重推理模型之一，可在用户自有的基础设施上部署运行。",
+      "en": "One of OpenAI's first open-weight reasoning models, deployable on infrastructure that the user controls."
+    }
+  },
+  {
+    "slug": "2025-07-28-zhipu-glm-4-5",
+    "date": "2025-07-28",
+    "lab": "zhipu",
+    "model": "GLM-4.5",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "355B (32B active)",
+    "officialUrl": "https://z.ai/blog/glm-4.5",
+    "note": {
+      "zh": "智谱开源的原生融合推理、编码与智能体能力的MoE模型系列。",
+      "en": "Zhipu's open MoE model family that natively fuses reasoning, coding and agentic abilities."
+    }
+  },
+  {
+    "slug": "2025-07-25-stepfun-step-3",
+    "date": "2025-07-25",
+    "lab": "stepfun",
+    "model": "Step 3",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "321B (38B active)",
+    "officialUrl": "https://www.stepfun.com/research/zh/step3",
+    "note": {
+      "zh": "阶跃星辰开源的321B多模态基础模型，主打推理效率与长上下文处理。",
+      "en": "StepFun's open 321B multimodal foundation model, built around inference efficiency and long-context handling."
+    }
+  },
+  {
+    "slug": "2025-07-22-alibaba-qwen3-coder",
+    "date": "2025-07-22",
+    "lab": "alibaba",
+    "model": "Qwen3-Coder",
+    "type": "code",
+    "openWeights": true,
+    "parameters": "480B (35B active)",
+    "officialUrl": "https://qwenlm.github.io/blog/qwen3-coder/",
+    "note": {
+      "zh": "阿里开源的480B MoE代码模型，原生支持256K上下文并强化智能体编程。",
+      "en": "Alibaba's open 480B MoE coding model with native 256K context and stronger agentic programming."
+    }
+  },
+  {
+    "slug": "2025-07-11-moonshot-kimi-k2",
+    "date": "2025-07-11",
+    "lab": "moonshot",
+    "model": "Kimi K2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "1T (32B active)",
+    "officialUrl": "https://www.kimi.com/en/blog/kimi-k2",
+    "note": {
+      "zh": "月之暗面开源的万亿参数MoE模型，训练聚焦工具调用与智能体任务。",
+      "en": "Moonshot's open trillion-parameter MoE model, trained with a focus on tool use and agentic tasks."
+    }
+  },
+  {
+    "slug": "2025-07-09-xai-grok-4",
+    "date": "2025-07-09",
+    "lab": "xai",
+    "model": "Grok 4",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://x.ai/news/grok-4",
+    "note": {
+      "zh": "xAI的旗舰推理模型，支持多步推理与工具调用，先向付费用户开放。",
+      "en": "xAI's flagship reasoning model with multi-step reasoning and tool use, rolled out to paid users first."
+    }
+  },
+  {
+    "slug": "2025-06-30-baidu-ernie-4-5",
+    "date": "2025-06-30",
+    "lab": "baidu",
+    "model": "ERNIE 4.5",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "424B (47B active)",
+    "officialUrl": "https://ernie.baidu.com/research/posts/ernie4.5/",
+    "note": {
+      "zh": "百度开源的多模态模型家族，包含47B激活的MoE与多个视觉语言变体。",
+      "en": "Baidu's open multimodal model family, spanning MoE variants with 47B active parameters and vision-language models."
+    }
+  },
+  {
+    "slug": "2025-06-30-huawei-pangu-pro-moe",
+    "date": "2025-06-30",
+    "lab": "huawei",
+    "model": "Pangu Pro MoE",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "72B MoE",
+    "officialUrl": "https://www.huawei.com/cn/news/2025/7/pangu-opensource",
+    "note": {
+      "zh": "华为开源的两个盘古模型之一，72B混合专家模型，基于昇腾平台训练。",
+      "en": "One of two Pangu models Huawei open-sourced, a 72B mixture-of-experts model trained on Ascend hardware."
+    }
+  },
+  {
+    "slug": "2025-06-16-minimax-minimax-m1",
+    "date": "2025-06-16",
+    "lab": "minimax",
+    "model": "MiniMax-M1",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "456B (45.9B active)",
+    "officialUrl": "https://www.minimax.io/news/minimaxm1",
+    "note": {
+      "zh": "MiniMax开源的混合注意力推理模型，支持百万token上下文与长推理输出。",
+      "en": "MiniMax's open hybrid-attention reasoning model with a million-token context and long reasoning output."
+    }
+  },
+  {
+    "slug": "2025-06-11-bytedance-doubao-seed-1-6",
+    "date": "2025-06-11",
+    "lab": "bytedance",
+    "model": "Doubao-Seed-1.6",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://seed.bytedance.com/zh/seed1_6",
+    "note": {
+      "zh": "字节跳动的多模态深度思考模型，支持多种思考强度与256K长上下文。",
+      "en": "ByteDance's multimodal thinking model, offering several reasoning effort levels and a 256K context."
+    }
+  },
+  {
+    "slug": "2025-06-10-mistral-magistral-small",
+    "date": "2025-06-10",
+    "lab": "mistral",
+    "model": "Magistral Small",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "24B",
+    "officialUrl": "https://mistral.ai/news/magistral",
+    "note": {
+      "zh": "Mistral首款推理模型的开源小版本，面向逐步推理与多语言场景。",
+      "en": "The open small variant of Mistral's first reasoning model, aimed at step-by-step reasoning and multilingual work."
+    }
+  },
+  {
+    "slug": "2025-06-06-openbmb-minicpm4",
+    "date": "2025-06-06",
+    "lab": "openbmb",
+    "model": "MiniCPM4",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "8B",
+    "officialUrl": "https://openbmb.cn/model/minicpm4",
+    "note": {
+      "zh": "OpenBMB面向端侧的高效模型系列，通过稀疏注意力与量化实现推理加速。",
+      "en": "OpenBMB's efficiency-focused on-device model family, speeding inference through sparse attention and quantization."
+    }
+  },
+  {
+    "slug": "2025-05-28-deepseek-deepseek-r1-0528",
+    "date": "2025-05-28",
+    "lab": "deepseek",
+    "model": "DeepSeek-R1-0528",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "671B (37B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news250528/",
+    "note": {
+      "zh": "DeepSeek-R1的小版本升级，加大后训练算力以提升思维深度与推理表现。",
+      "en": "A point upgrade to DeepSeek-R1 that spends more post-training compute on deeper thinking and reasoning."
+    }
+  },
+  {
+    "slug": "2025-05-22-anthropic-claude-opus-4",
+    "date": "2025-05-22",
+    "lab": "anthropic",
+    "model": "Claude Opus 4",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-4",
+    "note": {
+      "zh": "Anthropic第四代旗舰模型，可在快速回答与扩展思考之间切换，主打编码与智能体。",
+      "en": "Anthropic's fourth-generation flagship that switches between fast replies and extended thinking for coding and agents."
+    }
+  },
+  {
+    "slug": "2025-05-20-google-veo-3",
+    "date": "2025-05-20",
+    "lab": "google",
+    "model": "Veo 3",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/products/generative-media-models-io-2025/",
+    "note": {
+      "zh": "谷歌视频生成模型，首次在生成视频的同时产出匹配的音效与对白。",
+      "en": "Google's video generation model, the first in the line to produce matching audio and dialogue with the video."
+    }
+  },
+  {
+    "slug": "2025-05-20-google-imagen-4",
+    "date": "2025-05-20",
+    "lab": "google",
+    "model": "Imagen 4",
+    "type": "image",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/products/generative-media-models-io-2025/",
+    "note": {
+      "zh": "谷歌文生图模型，提升文字渲染与画面细节表现。",
+      "en": "Google's text-to-image model, improving text rendering and fine detail in generated images."
+    }
+  },
+  {
+    "slug": "2025-05-07-mistral-mistral-medium-3",
+    "date": "2025-05-07",
+    "lab": "mistral",
+    "model": "Mistral Medium 3",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://mistral.ai/news/mistral-medium-3",
+    "note": {
+      "zh": "Mistral的中端多模态模型，面向企业部署并强调成本与性能平衡。",
+      "en": "Mistral's mid-sized multimodal model, aimed at enterprise deployment with a balance of cost and capability."
+    }
+  },
+  {
+    "slug": "2025-04-30-amazon-amazon-nova-premier",
+    "date": "2025-04-30",
+    "lab": "amazon",
+    "model": "Amazon Nova Premier",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://aws.amazon.com/about-aws/whats-new/2025/04/amazon-nova-premier-complex-tasks-model-distillation/",
+    "note": {
+      "zh": "亚马逊Nova系列最强的多模态模型，同时用作蒸馏定制模型的教师模型。",
+      "en": "The most capable model in Amazon's Nova line, also used as the teacher model for distilling custom models."
+    }
+  },
+  {
+    "slug": "2025-04-30-microsoft-phi-4-reasoning",
+    "date": "2025-04-30",
+    "lab": "microsoft",
+    "model": "Phi-4-reasoning",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "14B",
+    "officialUrl": "https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/",
+    "note": {
+      "zh": "微软的小参数推理模型，以14B规模在复杂推理任务上对标更大模型。",
+      "en": "Microsoft's small reasoning model, matching much larger models on complex reasoning at 14B parameters."
+    }
+  },
+  {
+    "slug": "2025-04-29-alibaba-qwen3",
+    "date": "2025-04-29",
+    "lab": "alibaba",
+    "model": "Qwen3",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "235B (22B active)",
+    "officialUrl": "https://qwenlm.github.io/blog/qwen3/",
+    "note": {
+      "zh": "阿里开源的新一代模型系列，支持思考与非思考两种模式及119种语言。",
+      "en": "Alibaba's open model family supporting both thinking and non-thinking modes across 119 languages."
+    }
+  },
+  {
+    "slug": "2025-04-17-google-gemini-2-5-flash",
+    "date": "2025-04-17",
+    "lab": "google",
+    "model": "Gemini 2.5 Flash",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://developers.googleblog.com/en/start-building-with-gemini-25-flash/",
+    "note": {
+      "zh": "谷歌面向成本与延迟优化的推理模型，可调节思考预算。",
+      "en": "Google's reasoning model tuned for cost and latency, with an adjustable thinking budget."
+    }
+  },
+  {
+    "slug": "2025-04-16-openai-o3",
+    "date": "2025-04-16",
+    "lab": "openai",
+    "model": "o3",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/introducing-o3-and-o4-mini/",
+    "note": {
+      "zh": "OpenAI的推理模型，可在回答前长时间思考并调用搜索、代码等工具。",
+      "en": "OpenAI's reasoning model that thinks at length before answering and can call tools such as search and code."
+    }
+  },
+  {
+    "slug": "2025-04-16-shanghai-ai-lab-internvl3",
+    "date": "2025-04-16",
+    "lab": "shanghai-ai-lab",
+    "model": "InternVL3",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "78B",
+    "officialUrl": "https://www.shlab.org.cn/news/5444073",
+    "note": {
+      "zh": "上海AI实验室开源的多模态模型，采用原生多模态预训练并覆盖10亿至780亿参数。",
+      "en": "Shanghai AI Lab's open multimodal model, using native multimodal pretraining across 1B to 78B parameters."
+    }
+  },
+  {
+    "slug": "2025-04-15-cohere-embed-4",
+    "date": "2025-04-15",
+    "lab": "cohere",
+    "model": "Embed 4",
+    "type": "embedding",
+    "openWeights": false,
+    "officialUrl": "https://cohere.com/blog/embed-4",
+    "note": {
+      "zh": "Cohere的多模态嵌入模型，支持对文本、图像与文档的统一检索。",
+      "en": "Cohere's multimodal embedding model for unified retrieval over text, images and documents."
+    }
+  },
+  {
+    "slug": "2025-04-15-kuaishou-kling-2-0",
+    "date": "2025-04-15",
+    "lab": "kuaishou",
+    "model": "Kling 2.0",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-advances-20-era-empowering-everyone-tell-great-stories",
+    "note": {
+      "zh": "快手可灵的视频生成模型升级版，引入多模态视觉语言以提升生成可控性。",
+      "en": "Kuaishou's upgraded Kling video generation model, adding multimodal visual language for more control."
+    }
+  },
+  {
+    "slug": "2025-04-14-openai-gpt-4-1",
+    "date": "2025-04-14",
+    "lab": "openai",
+    "model": "GPT-4.1",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/gpt-4-1/",
+    "note": {
+      "zh": "OpenAI面向API推出的模型系列，支持百万token上下文并提升编码与指令遵循。",
+      "en": "OpenAI's API model series with a million-token context and gains in coding and instruction following."
+    }
+  },
+  {
+    "slug": "2025-04-08-amazon-amazon-nova-sonic",
+    "date": "2025-04-08",
+    "lab": "amazon",
+    "model": "Amazon Nova Sonic",
+    "type": "audio",
+    "openWeights": false,
+    "officialUrl": "https://www.aboutamazon.com/news/innovation-at-amazon/nova-sonic-voice-speech-foundation-model",
+    "note": {
+      "zh": "亚马逊的语音到语音模型，把语音理解与生成合并到单一模型中。",
+      "en": "Amazon's speech-to-speech model that unifies speech understanding and generation in a single model."
+    }
+  },
+  {
+    "slug": "2025-04-05-meta-llama-4-scout",
+    "date": "2025-04-05",
+    "lab": "meta",
+    "model": "Llama 4 Scout",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "109B (17B active)",
+    "officialUrl": "https://ai.meta.com/blog/llama-4-multimodal-intelligence/",
+    "note": {
+      "zh": "Meta开源的多模态MoE模型，采用早期融合架构并支持超长上下文。",
+      "en": "Meta's open multimodal MoE model, built on an early-fusion architecture with a very long context."
+    }
+  },
+  {
+    "slug": "2025-03-25-google-gemini-2-5-pro",
+    "date": "2025-03-25",
+    "lab": "google",
+    "model": "Gemini 2.5 Pro",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-model-thinking-updates-march-2025/",
+    "note": {
+      "zh": "谷歌首个带思考能力的Gemini模型，面向复杂推理与代码任务。",
+      "en": "Google's first Gemini model with built-in thinking, aimed at complex reasoning and coding tasks."
+    }
+  },
+  {
+    "slug": "2025-03-25-deepseek-deepseek-v3-0324",
+    "date": "2025-03-25",
+    "lab": "deepseek",
+    "model": "DeepSeek-V3-0324",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "685B",
+    "officialUrl": "https://api-docs.deepseek.com/news/news250325/",
+    "note": {
+      "zh": "DeepSeek-V3的更新版本，提升推理与前端开发能力并以MIT协议开源。",
+      "en": "An update to DeepSeek-V3 that improves reasoning and front-end coding, released under the MIT license."
+    }
+  },
+  {
+    "slug": "2025-03-21-tencent-hunyuan-t1",
+    "date": "2025-03-21",
+    "lab": "tencent",
+    "model": "Hunyuan T1",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://cloud.tencent.com/developer/article/2508216",
+    "note": {
+      "zh": "腾讯混元的深度思考模型，基于Turbo S基座扩展推理能力并经API提供。",
+      "en": "Tencent's deep-thinking Hunyuan model, extending the Turbo S base with reasoning and served through its API."
+    }
+  },
+  {
+    "slug": "2025-03-18-nvidia-llama-nemotron-nano",
+    "date": "2025-03-18",
+    "lab": "nvidia",
+    "model": "Llama Nemotron Nano",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "8B",
+    "officialUrl": "https://nvidianews.nvidia.com/news/nvidia-launches-family-of-open-reasoning-ai-models-for-developers-and-enterprises-to-build-agentic-ai-platforms",
+    "note": {
+      "zh": "英伟达基于Llama开放权重的推理模型，面向企业与开发者的智能体构建。",
+      "en": "NVIDIA's open-weight reasoning model built on Llama, aimed at enterprise and developer agent building."
+    }
+  },
+  {
+    "slug": "2025-03-16-baidu-ernie-x1",
+    "date": "2025-03-16",
+    "lab": "baidu",
+    "model": "ERNIE X1",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://home.baidu.com/home/index/news_detail/id/18020",
+    "note": {
+      "zh": "百度的深度思考推理模型，与文心4.5同日发布并免费开放给个人用户。",
+      "en": "Baidu's deep-thinking reasoning model, launched alongside ERNIE 4.5 and free for individual users."
+    }
+  },
+  {
+    "slug": "2025-03-13-cohere-command-a",
+    "date": "2025-03-13",
+    "lab": "cohere",
+    "model": "Command A",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://cohere.com/blog/command-a",
+    "note": {
+      "zh": "Cohere面向企业的生成模型，强调低算力部署与长上下文处理。",
+      "en": "Cohere's enterprise generative model, emphasising low-compute deployment and long-context handling."
+    }
+  },
+  {
+    "slug": "2025-03-12-google-gemma-3",
+    "date": "2025-03-12",
+    "lab": "google",
+    "model": "Gemma 3",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "27B",
+    "officialUrl": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-3/",
+    "note": {
+      "zh": "谷歌开源的轻量模型系列，首次原生支持多模态与更长上下文。",
+      "en": "Google's open lightweight model family, adding native multimodality and longer context for the first time."
+    }
+  },
+  {
+    "slug": "2025-02-24-anthropic-claude-3-7-sonnet",
+    "date": "2025-02-24",
+    "lab": "anthropic",
+    "model": "Claude 3.7 Sonnet",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-3-7-sonnet",
+    "note": {
+      "zh": "Anthropic首个混合推理模型，可在即时回答与扩展思考之间切换。",
+      "en": "Anthropic's first hybrid reasoning model, able to switch between instant answers and extended thinking."
+    }
+  },
+  {
+    "slug": "2025-02-17-xai-grok-3",
+    "date": "2025-02-17",
+    "lab": "xai",
+    "model": "Grok 3",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://x.ai/news/grok-3",
+    "note": {
+      "zh": "xAI的推理模型，支持百万token上下文并提供思考模式开关。",
+      "en": "xAI's reasoning model with a million-token context and a switch for its thinking mode."
+    }
+  },
+  {
+    "slug": "2025-01-30-mistral-mistral-small-3",
+    "date": "2025-01-30",
+    "lab": "mistral",
+    "model": "Mistral Small 3",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "24B",
+    "officialUrl": "https://mistral.ai/news/mistral-small-3",
+    "note": {
+      "zh": "Mistral以Apache 2.0开源的24B模型，主打低延迟与本地部署。",
+      "en": "Mistral's 24B model released under Apache 2.0, aimed at low latency and local deployment."
+    }
+  },
+  {
+    "slug": "2025-01-28-alibaba-qwen2-5-max",
+    "date": "2025-01-28",
+    "lab": "alibaba",
+    "model": "Qwen2.5-Max",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://qwenlm.github.io/blog/qwen2.5-max/",
+    "note": {
+      "zh": "阿里通义千问的旗舰MoE模型，使用超过20万亿token进行预训练。",
+      "en": "Alibaba's flagship Qwen MoE model, pretrained on more than 20 trillion tokens."
+    }
+  },
+  {
+    "slug": "2025-01-22-bytedance-doubao-1-5-pro",
+    "date": "2025-01-22",
+    "lab": "bytedance",
+    "model": "Doubao-1.5-pro",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://team.doubao.com/doubao_1_5_pro",
+    "note": {
+      "zh": "字节跳动的豆包大模型升级版，降低训练与推理成本并强化多模态能力。",
+      "en": "ByteDance's upgraded Doubao model, cutting training and inference cost while strengthening multimodal ability."
+    }
+  },
+  {
+    "slug": "2025-01-20-deepseek-deepseek-r1",
+    "date": "2025-01-20",
+    "lab": "deepseek",
+    "model": "DeepSeek-R1",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "671B (37B active)",
+    "officialUrl": "https://api-docs.deepseek.com/news/news250120",
+    "note": {
+      "zh": "DeepSeek开源的首代推理模型，以MIT协议发布权重并提供蒸馏小模型。",
+      "en": "DeepSeek's first-generation open reasoning model, released under MIT with distilled smaller models."
+    }
+  }
+]
