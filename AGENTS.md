@@ -60,6 +60,7 @@ Four invariants that keep this cheap and resilient — do not break them:
 4. **Per-source normalisation**: each source is ranked 0–1 within itself before cross-source comparison, then multiplied by its half-life decay.
 5. **`kvAvailable()` guard**: one shared check accepting `KV_REST_API_*` or `KV_URL`; every KV call is guarded.
 6. **UTC everywhere**: day keys, TTLs and report dates use UTC, never server-local time.
+7. **KV reads bypass the Data Cache.** `@vercel/kv` issues its REST calls through `fetch` with `cache: "default"`, and Next's Data Cache survives a deployment, so an early empty read can stick forever. Every route or page that reads KV sets `fetchCache = "force-no-store"`.
 
 Per-source half-life used by the decay function (`score × exp(-ageHours / halfLife)`):
 
