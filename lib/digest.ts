@@ -10,6 +10,8 @@ export interface DigestItem {
   summary: string;
   sourceName: string;
   sourceUrl: string;
+  /** 受控词汇表里的 Topic key，见 content/topics.json（旧期数可能没有） */
+  topics?: string[];
 }
 
 export interface Digest {

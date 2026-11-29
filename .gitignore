@@ -32,3 +32,6 @@ pic/
 .DS_Store
 Thumbs.db
 .vercel
+
+# Local-only notes (machine-specific, never published)
+.local-notes/

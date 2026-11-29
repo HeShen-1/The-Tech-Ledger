@@ -26,6 +26,8 @@ npx tsc --noEmit             # type check — must pass before you call work don
 |---|---|---|
 | `/` | Static, hourly revalidate | Daily trending edition + ticker + source desk |
 | `/news` | Static | All daily AI digest issues, newest first |
+| `/search` | Static | Build-time index over every published **Digest Item** |
+| `/status` | Dynamic | Live state: latest issue, trending edition, source health, storage |
 | `/digest/[date]/[n]` | SSG (`dynamicParams = false`) | One digest item; unknown paths 404 rather than soft-404 |
 | `/feed/digest.xml` | Static | RSS for the digest |
 | `/reports` | Static | Calendar of snapshots + latest editorial |
@@ -98,6 +100,7 @@ lib/
   ai-summary.ts      DeepSeek editorial generation
   reports.ts         Snapshot capture, weekly/monthly synthesis
   digest.ts          Digest JSON reader
+  search.ts          Build-time search index over Digest Items (ADR-0002)
   types.ts           Shared interfaces
   startup.ts         Startup validation for placeholder keys
 content/digest/      Published digest issues (append-only)
