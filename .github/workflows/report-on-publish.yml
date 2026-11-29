@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths:
       - "content/digest/**"
+  # 手动补跑：合并由 GITHUB_TOKEN 完成时不触发 push 事件，
+  # 主要路径是 digest-auto-merge 里的同名步骤；这里留作人推或补跑。
+  workflow_dispatch:
 
 permissions:
   contents: read

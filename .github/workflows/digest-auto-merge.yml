@@ -34,3 +34,32 @@ jobs:
           fi
           echo "合并 PR #$PR"
           gh pr merge "$PR" --squash --delete-branch
+
+      # 合并由 GITHUB_TOKEN 完成，而 GITHUB_TOKEN 的 push 不会触发其他工作流
+      # （GitHub 防递归），所以「刊发即快照」必须在这里主动调用，不能靠 push 事件。
+      - name: Trigger the report snapshot
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          set -euo pipefail
+          SITE="${SITE_URL:-https://the-tech-ledger.vercel.app}"
+          if [ -z "${CRON_SECRET:-}" ]; then
+            echo "缺少仓库 secret CRON_SECRET" >&2
+            exit 1
+          fi
+          for attempt in 1 2 3 4 5 6; do
+            BODY="$(curl -sS -X POST "$SITE/api/reports/snapshot" \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              -w $'\n%{http_code}' || true)"
+            CODE="$(printf '%s' "$BODY" | tail -n1)"
+            JSON="$(printf '%s' "$BODY" | sed '$d')"
+            echo "attempt $attempt → HTTP $CODE $JSON"
+            if [ "$CODE" = "200" ] && printf '%s' "$JSON" | grep -q '"ok":true'; then
+              echo "日报快照已生成"
+              exit 0
+            fi
+            sleep 45
+          done
+          echo "快照未成功：部署可能还没就绪，或 CRON_SECRET 不匹配" >&2
+          exit 1
