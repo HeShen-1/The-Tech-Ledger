@@ -105,16 +105,21 @@ function uniqueSignals(signals: Signal[]): Signal[] {
  */
 export async function snapshotDaily(
   date = utcDateString(),
-): Promise<{ ok: boolean; key: string; digestFound: boolean }> {
-  if (!kvAvailable()) return { ok: false, key: date, digestFound: false };
-  if (!isValidDate(date)) return { ok: false, key: date, digestFound: false };
+): Promise<{
+  ok: boolean;
+  key: string;
+  digestFound: boolean;
+  editorial: "stored" | "skipped" | "failed" | "unset";
+}> {
+  if (!kvAvailable()) return { ok: false, key: date, digestFound: false, editorial: "unset" };
+  if (!isValidDate(date)) return { ok: false, key: date, digestFound: false, editorial: "unset" };
 
   const trending = await getTrending();
   const digest = getDigest(date);
   const digestFound = Boolean(digest);
 
   if (trending.signals.length === 0) {
-    return { ok: false, key: date, digestFound };
+    return { ok: false, key: date, digestFound, editorial: "skipped" };
   }
 
   const newsRefs: NewsRef[] | undefined = digest?.items.map((item) => ({
@@ -127,6 +132,11 @@ export async function snapshotDaily(
   const previous = await kv.get<StoredDailyReport>(REPORT_PREFIX + date);
   const existingAi = await kv.get<string>(REPORT_PREFIX + date + ":ai");
   const lastAiAt = await kv.get<string>(REPORT_PREFIX + date + ":ai:time");
+
+  // 社论结果如实回报：ok:true 不代表社论生成成功
+  let editorial: "stored" | "skipped" | "failed" | "unset" = !process.env.DEEPSEEK_API_KEY
+    ? "unset"
+    : "skipped";
 
   try {
     const stored: StoredDailyReport = {
@@ -149,17 +159,19 @@ export async function snapshotDaily(
     }
 
     if (shouldGenerate) {
+      editorial = "failed";
       const aiSummary = await generateAiSummary(stored.signals, "daily", newsRefs);
       if (aiSummary) {
         await kv.set(REPORT_PREFIX + date + ":ai", aiSummary, { ex: TTL_DAILY });
         await kv.set(REPORT_PREFIX + date + ":ai:time", new Date().toISOString(), { ex: 86_400 });
+        editorial = "stored";
       }
     }
 
     await kv.sadd(DATES_KEY, date);
   } catch (error) {
     console.error("[reports] 写入日报快照失败:", error);
-    return { ok: false, key: date, digestFound };
+    return { ok: false, key: date, digestFound, editorial: "failed" };
   }
 
   // 周一补上周周报；月末补当月月报（由每日刊发自然触发，无 cron）
@@ -176,7 +188,7 @@ export async function snapshotDaily(
     console.error("[reports] 周报/月报生成失败:", error);
   }
 
-  return { ok: true, key: date, digestFound };
+  return { ok: true, key: date, digestFound, editorial };
 }
 
 /* --------------------------------- readers -------------------------------- */
