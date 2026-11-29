@@ -14,7 +14,7 @@ The Tech Ledger is a daily technology ledger presented as a print broadsheet. Ea
 | Motion | Framer Motion 11 |
 | Cache | Redis-compatible KV via the deprecated `@vercel/kv` client |
 | Sources | Firecrawl (GitHub Trending), Tavily (Hacker News, engineering blogs), Exa (arXiv) |
-| Editorial | DeepSeek `deepseek-v4-flash` |
+| Editorial | DeepSeek `deepseek-flash` |
 | Hosting | Vercel Hobby; no platform cron |
 
 The system has three independent storage planes:
@@ -183,7 +183,7 @@ Weekly rollups cover the previous ISO week, because the trigger is the Monday Sn
 
 Readers are `getDailyReport`, `getReportDates`, `getWeeklyReport`, and `getMonthlyReport`. The single-Report readers return `null` when KV is unavailable, the key is missing, or the date/week/month is invalid; `getReportDates` returns an empty array in those conditions, rejects malformed set members, and sorts newest first. The Report pages render the stored Editorial, then the stored Signals, then the Digest Items for that day.
 
-`lib/ai-summary.ts` calls `https://api.deepseek.com/chat/completions` with `deepseek-v4-flash`. Daily Editorials receive up to 15 ranked Signals plus the day's Digest Items; weekly and monthly Editorials receive only the summaries beneath them (summary-of-summaries). A missing key or a failed call yields no Editorial; the Report page states that it has not been generated yet.
+`lib/ai-summary.ts` calls `https://api.deepseek.com/chat/completions` with `deepseek-flash`. Daily Editorials receive up to 15 ranked Signals plus the day's Digest Items; weekly and monthly Editorials receive only the summaries beneath them (summary-of-summaries). A missing key or a failed call yields no Editorial; the Report page states that it has not been generated yet.
 
 ## 4. Caching and resilience invariants
 

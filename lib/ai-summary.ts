@@ -1,6 +1,11 @@
 import type { Signal } from "./types";
 
 const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
+/**
+ * 模型 id 由账号可用列表决定（deepseek-flash / deepseek-v4-pro）。
+ * 允许用 DEEPSEEK_MODEL 覆盖，免得下次改名又要改代码。
+ */
+const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL ?? "deepseek-flash";
 
 /** 传给 AI 社论的日报条目引用（url 为站内阅读页路径） */
 export interface NewsRef {
@@ -62,7 +67,7 @@ export async function generateAiSummary(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "deepseek-v4-flash",
+        model: DEEPSEEK_MODEL,
         messages: [
           {
             role: "system",
@@ -115,7 +120,7 @@ export async function generateAiSummaryFromSummaries(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "deepseek-v4-flash",
+        model: DEEPSEEK_MODEL,
         messages: [
           {
             role: "system",

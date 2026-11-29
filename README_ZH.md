@@ -86,7 +86,7 @@
 | 抓取 | [Firecrawl](https://firecrawl.dev) |
 | 搜索 | [Tavily](https://tavily.com) |
 | 语义 | [Exa](https://exa.ai) |
-| 社论 | [DeepSeek](https://api-docs.deepseek.com)（`deepseek-v4-flash`） |
+| 社论 | [DeepSeek](https://api-docs.deepseek.com)（`deepseek-flash`） |
 | 图标 | [Lucide](https://lucide.dev) |
 | 托管 | Vercel |
 

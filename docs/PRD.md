@@ -62,7 +62,7 @@ Tech recruiters increasingly value candidates who can point to live, deployed pr
 | **Scroll Progress** | Thin progress bar at the top of the page | P1 |
 | **Reports Archive** | Calendar of days with stored Snapshots, quick links to the current week and month, and a today's-edition panel | P1 |
 | **Daily, Weekly, Monthly Reports** | A Report for a day is created when that day's Digest Issue is Published. Weekly Reports cover the previous ISO week; monthly Reports cover the month that just ended. | P1 |
-| **AI Editorial** | DeepSeek `deepseek-v4-flash` writes newspaper-prose Editorials. Daily Editorials summarise the day's Signals and Digest Items; weekly and monthly Editorials synthesise the Editorials beneath them. Regeneration is throttled: the top-3 Signals must change and six hours must pass. | P2 |
+| **AI Editorial** | DeepSeek `deepseek-flash` writes newspaper-prose Editorials. Daily Editorials summarise the day's Signals and Digest Items; weekly and monthly Editorials synthesise the Editorials beneath them. Regeneration is throttled: the top-3 Signals must change and six hours must pass. | P2 |
 | **Daily AI Digest** | One curated Digest Issue per day, each Digest Item with its own reading page and link to the original source | P0 |
 | **Digest RSS** | A feed of every Digest Item at `/feed/digest.xml` | P1 |
 | **Controlled Topics** | Every new Digest Item carries 1-3 Topic keys from a fixed vocabulary of 12. Topics are reviewed; they are never invented per item. | P1 |

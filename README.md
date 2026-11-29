@@ -86,7 +86,7 @@ Signals are decayed by source-specific half-lives so a 6-hour-old GitHub spike o
 | Scraping | [Firecrawl](https://firecrawl.dev) |
 | Search | [Tavily](https://tavily.com) |
 | Semantic | [Exa](https://exa.ai) |
-| Editorials | [DeepSeek](https://api-docs.deepseek.com) (`deepseek-v4-flash`) |
+| Editorials | [DeepSeek](https://api-docs.deepseek.com) (`deepseek-flash`) |
 | Icons | [Lucide](https://lucide.dev) |
 | Hosting | Vercel |
 
