@@ -2,14 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import InsideIndex, { type InsideIndexSection } from "@/components/inside-index";
+import MarketTicker from "@/components/market-ticker";
+import MarketsStrip from "@/components/markets-strip";
 import Masthead from "@/components/masthead";
+import { WireRail, type WireRailCopy, type WireRow } from "@/components/wire-rail";
+import { getTrending } from "@/lib/aggregator";
 import { digestItemHref, getAllDigests, getDigestDates } from "@/lib/digest";
+import { formatAge } from "@/lib/format";
 import { bilingualAlternates } from "@/lib/hreflang";
 import { localizedHref, type Locale } from "@/lib/i18n";
+import { getMarkets } from "@/lib/markets";
 import { getPageCopy } from "@/lib/page-copy";
+import { selectEditionSignals } from "@/lib/wire";
 
 /** 头条之后展示的次条数量（票面要求 3–4 条） */
 const SECONDARY_COUNT = 4;
+/** The Wire rail shows the ten highest-ranked Signals. */
+const WIRE_ROWS = 10;
 
 function loadIssue() {
   const digests = getAllDigests(); // 新 → 旧，且已剔除无法解析的期数
@@ -42,9 +51,11 @@ export function frontPageMetadata(locale: Locale): Metadata {
   };
 }
 
-export default function FrontPage({ locale }: { locale: Locale }) {
+export default async function FrontPage({ locale }: { locale: Locale }) {
   const copy = getPageCopy(locale);
   const { latest, issueNo, issueCount } = loadIssue();
+  // 头版每小时重新验证；Wire 与 Markets 各自读 KV 的 UTC 小时窗口。
+  const [trending, markets] = await Promise.all([getTrending(), getMarkets()]);
   // 全站统一用 UTC 判断「今天」，不读服务器本地时区
   const today = new Date().toISOString().slice(0, 10);
 
@@ -55,9 +66,34 @@ export default function FrontPage({ locale }: { locale: Locale }) {
     href: localizedHref(locale, section.base),
   }));
 
+  // Ages are resolved here so the client tabs cannot cause a hydration drift.
+  const now = Date.now();
+  const wireRows: WireRow[] = selectEditionSignals(trending.signals, WIRE_ROWS).map(
+    (signal) => ({ signal, age: formatAge(signal.timestamp, now) }),
+  );
+  const signalsHref = localizedHref(locale, "/signals");
+
+  // Client components cannot receive functions; resolve the copy to strings.
+  const wireCopy: WireRailCopy = {
+    heading: copy.wire.heading,
+    note: copy.wire.note(wireRows.length, trending.total),
+    stale: copy.wire.stale,
+    viewAll: copy.wire.viewAll,
+    empty: copy.wire.empty,
+    tabs: copy.wire.tabs,
+    filteredEmpty: {
+      all: copy.wire.filteredEmpty(copy.wire.tabs.all),
+      github: copy.wire.filteredEmpty(copy.wire.tabs.github),
+      arxiv: copy.wire.filteredEmpty(copy.wire.tabs.arxiv),
+      huggingface: copy.wire.filteredEmpty(copy.wire.tabs.huggingface),
+    },
+  };
+
   return (
     <main>
       <Masthead issueDate={latest?.date ?? null} issueNo={issueNo} issueCount={issueCount} />
+
+      <MarketTicker markets={markets} label={copy.markets.tickerLabel} />
 
       {latest === null ? (
         // 无任何已刊发期数：宁可空着，也不摆占位故事
@@ -88,6 +124,19 @@ export default function FrontPage({ locale }: { locale: Locale }) {
           isToday={latest.date === today}
         />
       )}
+
+      <WireRail
+        rows={wireRows}
+        stale={trending.stale}
+        viewAllHref={signalsHref}
+        copy={wireCopy}
+      />
+
+      <MarketsStrip
+        markets={markets}
+        copy={copy.markets}
+        viewAllHref={`${signalsHref}#markets`}
+      />
 
       <InsideIndex sections={sections} />
     </main>

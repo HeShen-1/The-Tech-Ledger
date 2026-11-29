@@ -105,9 +105,31 @@ export interface NewsCopy {
   };
 }
 
+export interface WireCopy {
+  heading: string;
+  note: (shown: number, total: number) => string;
+  stale: string;
+  viewAll: string;
+  empty: string;
+  filteredEmpty: (label: string) => string;
+  tabs: Record<"all" | "github" | "arxiv" | "huggingface", string>;
+}
+
+export interface MarketsCopy {
+  heading: string;
+  indicesHeading: string;
+  hotHeading: string;
+  viewAll: string;
+  empty: string;
+  tickerLabel: string;
+  conceptsLabel: string;
+}
+
 export interface PageCopy {
   insideIndex: InsideIndexCopy;
   frontPage: FrontPageCopy;
+  wire: WireCopy;
+  markets: MarketsCopy;
   news: NewsCopy;
 }
 
@@ -124,12 +146,18 @@ const zh: PageCopy = {
       },
       {
         index: "02",
+        label: "Signals",
+        base: "/signals",
+        detail: "完整的 Wire：GitHub Trending、arXiv 与 Hugging Face 的全部信号，外加 AI 产业链行情表。",
+      },
+      {
+        index: "03",
         label: "Reports",
         base: "/reports",
         detail: "按天存下的采样快照，以及每周、每月的综述版。",
       },
       {
-        index: "03",
+        index: "04",
         label: "About",
         base: "/about",
         detail: "这份报纸是什么、每天如何编辑，以及它由什么搭起来。",
@@ -150,6 +178,29 @@ const zh: PageCopy = {
     todaysIssue: "Today's Issue",
     allStories: (count) => `All ${count} stories →`,
     secondaryFooter: (sourceName) => `${sourceName} · read item →`,
+  },
+  wire: {
+    heading: "The Wire",
+    note: (shown, total) => `${shown} / ${total} 条信号`,
+    stale: "上游刚刚失联，显示最近一次成功的信号。",
+    viewAll: "查看完整 Signals →",
+    empty: "三个来源这次都没有返回内容。The Wire is quiet.",
+    filteredEmpty: (label) => `${label} 这一轮没有返回可用信号。`,
+    tabs: {
+      all: "全部",
+      github: "GitHub",
+      arxiv: "arXiv",
+      huggingface: "Hugging Face",
+    },
+  },
+  markets: {
+    heading: "Markets",
+    indicesHeading: "指数",
+    hotHeading: "AI 产业链热门",
+    viewAll: "完整行情表 →",
+    empty: "行情数据暂不可用。",
+    tickerLabel: "Markets",
+    conceptsLabel: "概念",
   },
   news: {
     metaDescription:
@@ -248,12 +299,19 @@ const en: PageCopy = {
       },
       {
         index: "02",
+        label: "Signals",
+        base: "/signals",
+        detail:
+          "The complete Wire — every GitHub Trending, arXiv and Hugging Face signal, plus the AI-chain markets table.",
+      },
+      {
+        index: "03",
         label: "Reports",
         base: "/reports",
         detail: "Daily sampling snapshots, with weekly and monthly synthesis editions.",
       },
       {
-        index: "03",
+        index: "04",
         label: "About",
         base: "/about",
         detail: "What this paper is, how it is edited each day, and what it is built with.",
@@ -275,6 +333,29 @@ const en: PageCopy = {
     todaysIssue: "Today's Issue",
     allStories: (count) => `All ${count} stories →`,
     secondaryFooter: (sourceName) => `${sourceName} · read item →`,
+  },
+  wire: {
+    heading: "The Wire",
+    note: (shown, total) => `${shown} of ${total} signals`,
+    stale: "An upstream just dropped out — showing the last good signals.",
+    viewAll: "View all Signals →",
+    empty: "All three Sources returned nothing this hour. The Wire is quiet.",
+    filteredEmpty: (label) => `${label} returned no usable signals this hour.`,
+    tabs: {
+      all: "All",
+      github: "GitHub",
+      arxiv: "arXiv",
+      huggingface: "Hugging Face",
+    },
+  },
+  markets: {
+    heading: "Markets",
+    indicesHeading: "Indices",
+    hotHeading: "AI-chain heat",
+    viewAll: "Full markets table →",
+    empty: "Market data is unavailable right now.",
+    tickerLabel: "Markets",
+    conceptsLabel: "Concepts",
   },
   news: {
     metaDescription:

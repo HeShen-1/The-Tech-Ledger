@@ -17,7 +17,7 @@ export type Locale = (typeof LOCALES)[number];
 export const LOCALE_COOKIE = "ledger-lang";
 
 /** Route bases that exist in both editions. `/` is the front page. */
-export const MIRRORED_BASES = ["/", "/news", "/reports", "/about", "/api"] as const;
+export const MIRRORED_BASES = ["/", "/news", "/signals", "/reports", "/about", "/api"] as const;
 export type MirroredBase = (typeof MIRRORED_BASES)[number];
 
 export function otherLocale(locale: Locale): Locale {
