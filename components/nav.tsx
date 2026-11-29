@@ -2,14 +2,15 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { LiveIndicator } from "./live-indicator";
+import { SearchOverlay } from "./search-overlay";
 import { Github, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Front Page v2 (#5): the nav carries only the destinations that exist now.
-// /status and /search are retired (301s in next.config.mjs); the API page moved
-// to the footer. Search returns as a global overlay in a later ticket.
+// Front Page v2: the nav carries the destinations that exist now plus the
+// global search trigger (#6). /status and /search stay retired as pages
+// (301s in next.config.mjs); search is an overlay opened by ⌘K or this icon.
 const links = [
   { href: "/news", label: "News" },
   { href: "/reports", label: "Reports" },
@@ -84,17 +85,20 @@ export function Nav() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <SearchOverlay />
           <a
             href="https://github.com/HeShen-1/The-Tech-Ledger"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#111111] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            className="hidden min-h-[44px] min-w-[44px] items-center justify-center text-[#111111] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] sm:flex"
             aria-label="View source on GitHub"
           >
             <Github className="h-5 w-5" />
           </a>
-          <LiveIndicator />
+          <span className="hidden sm:block">
+            <LiveIndicator />
+          </span>
           <button
             onClick={() => setOpen(!open)}
             className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#111111] bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"

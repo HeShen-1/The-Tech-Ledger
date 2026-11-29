@@ -1,28 +1,31 @@
 import { getAllDigests } from "./digest";
-
-export interface SearchDoc {
-  date: string;
-  n: number;
-  title: string;
-  excerpt: string;
-  sourceName: string;
-  topics: string[];
-}
+import {
+  SEARCH_INDEX_VERSION,
+  type DigestSearchItem,
+  type SearchIndexPayload,
+} from "./search-types";
 
 /**
- * 构建期生成的搜索索引（ADR-0002）：只来自已刊发的 **Digest Issue**，
- * 因此索引与内容永远同源，不需要运行时检索服务。
- * 摘录截断到 160 字，让整份索引保持在可随页面下发的体积。
+ * 每条摘要保留的字符数。索引与页面同源（ADR-0002）：构建期从 content/digest
+ * 生成，整个 JSON 现在约 280 KB，远低于 1 MB 的上限。
  */
-export function getSearchDocs(): SearchDoc[] {
-  return getAllDigests().flatMap((issue) =>
+const EXCERPT_CHARS = 140;
+
+/**
+ * 构建期搜索索引：只来自已刊发的 Digest Issues，因此索引与页面永远同版本，
+ * 不需要运行时检索服务，也不会出现「索引里有、页面上没有」的条目。
+ */
+export function buildSearchIndex(): SearchIndexPayload {
+  const items: DigestSearchItem[] = getAllDigests().flatMap((issue) =>
     issue.items.map((item) => ({
+      kind: "digest" as const,
       date: issue.date,
       n: item.n,
       title: item.title,
-      excerpt: item.summary.slice(0, 160),
+      summary: item.summary.slice(0, EXCERPT_CHARS),
       sourceName: item.sourceName,
-      topics: item.topics ?? [],
     })),
   );
+
+  return { version: SEARCH_INDEX_VERSION, items };
 }
