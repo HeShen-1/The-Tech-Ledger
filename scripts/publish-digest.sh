@@ -72,14 +72,16 @@ git checkout -q -B "digest/$DAY" origin/main
 mkdir -p content/digest
 cp "$WORK/content/digest/$DAY.json" "$JSON"
 
-if command -v node >/dev/null 2>&1; then
+# 探测 node 是否真的能执行：snap 版在受限运行时里 command -v 成功但启动失败
+# （snap-confine 缺 capability），必须按"不可用"处理，交给 CI 校验。
+if node -e '' >/dev/null 2>&1; then
   echo "→ 本地校验"
   if ! node scripts/validate-digests.mjs; then
     echo "错误：校验未通过，未提交" >&2
     exit 1
   fi
 else
-  echo "→ 未安装 node，跳过本地校验（CI 仍会强制校验）" >&2
+  echo "→ node 不可用（未安装或无法执行），跳过本地校验（CI 仍会强制校验）" >&2
 fi
 
 git add "$JSON"
