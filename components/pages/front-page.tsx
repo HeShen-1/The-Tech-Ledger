@@ -77,7 +77,7 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
   // Ages are resolved here so the client tabs cannot cause a hydration drift.
   const now = Date.now();
   const wireRows: WireRow[] = selectEditionSignals(trending.signals, WIRE_ROWS).map(
-    (signal) => ({ signal, age: formatAge(signal.timestamp, now) }),
+    (signal) => ({ signal, age: formatAge(signal.timestamp, now, locale) }),
   );
   const signalsHref = localizedHref(locale, "/signals");
 
@@ -147,7 +147,11 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
         locale={locale}
       />
 
-      <InsideIndex sections={sections} />
+      <InsideIndex
+        sections={sections}
+        heading={copy.insideIndex.heading}
+        count={copy.insideIndex.count(sections.length)}
+      />
     </main>
   );
 }

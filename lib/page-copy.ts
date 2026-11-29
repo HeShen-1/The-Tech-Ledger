@@ -1,12 +1,13 @@
-import type { Locale, MirroredBase } from "./i18n";
-import type { ReleaseType } from "./releases/schema";
+import type { Locale, MirroredBase } from "./i18n.ts";
+import type { ReleaseType } from "./releases/schema.ts";
 
 /**
- * Page copy for the mirrored pages that carry Chinese prose today (front page and
- * the news archive). Reports, About and API are already written in English, so their
- * body copy stays inline and only the chrome around them is localized. Their
- * metadata still has to say the right thing on each edition, so a `MetaCopy` per
- * page lives here even though the body copy does not.
+ * Page copy for the mirrored pages that carry localised prose (front page and
+ * the news archive). Reports, About and API are English-only prose on both
+ * editions by design — see AGENTS.md, "Bilingual chrome". Their chrome is
+ * localised and their metadata still has to say the right thing on each
+ * edition, so a `MetaCopy` per page lives here even though the body copy does
+ * not.
  */
 
 /** Localized `<title>` and description for a mirrored page. */

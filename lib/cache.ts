@@ -1,5 +1,5 @@
 import { kv } from "@vercel/kv";
-import type { MarketsResponse, TrendingResponse, SourcesResponse } from "./types";
+import type { MarketsResponse, TrendingResponse, SourcesResponse } from "./types.ts";
 
 const SOURCES_KEY = "sources:latest";
 /** 最近一次成功抓取，无过期时间：上游全挂时用它兜底 */

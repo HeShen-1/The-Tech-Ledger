@@ -69,11 +69,9 @@ export default async function DailyReportPage({ params }: { params: { date: stri
   // 没有快照的历史日期是软 404：直接 404，而不是拿今天的数据冒充那一天
   if (!report && !isToday) notFound();
 
-  const [trending, sources, dates] = await Promise.all([
-    getTrending(),
-    getSourceStatuses(),
-    getReportDates(),
-  ]);
+  const [trending, dates] = await Promise.all([getTrending(), getReportDates()]);
+  // 用本轮真实 runs 映射 Source Desk，避开冷启动时读未写入缓存的竞态。
+  const sources = await getSourceStatuses(trending.sources);
   const live = report ? null : trending;
 
   return (

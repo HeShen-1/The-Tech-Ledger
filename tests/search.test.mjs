@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
   MAX_INDEX_BYTES,
+  buildDigestSearchItems,
   buildSearchIndex,
   toReleaseSearchItems,
   toSearchItems,
@@ -146,12 +147,20 @@ test("Model Release search matches both language fields but shows one per locale
   assert.equal(rankSearchItems(items, "nothing-here").length, 0);
 });
 
-test("the News inline search only ever sees Digest Items", () => {
-  const digestItems = toSearchItems(getAllDigests());
+test("the News inline search reads the shared index and only ever sees Digest Items", () => {
+  // /news 用的是 /search-index.json 同一个构建函数产出的 Digest 切片。
+  const digestItems = buildDigestSearchItems();
   assert.ok(digestItems.length > 0);
   assert.ok(digestItems.every((item) => item.kind === "digest"));
+  assert.equal(digestItems.length, countSearchItems(index.items).digests);
 
-  // 即使把整份索引交给它，News 的入口也只从 Digest 记录构建结果。
+  // 逐项一致（顺序、标题、摘要、日期、来源），不是只比数量。
+  assert.deepEqual(
+    index.items.filter((item) => item.kind === "digest"),
+    digestItems,
+  );
+  assert.deepEqual(digestItems, toSearchItems(getAllDigests()));
+
   const results = rankSearchItems(digestItems, "AI");
   assert.ok(results.every((hit) => hit.item.kind === "digest"));
 

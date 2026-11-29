@@ -11,9 +11,17 @@ export interface InsideIndexSection {
 
 /**
  * Inside Index：头版底部的版块索引，只列出当前真实存在的路由。
- * 后续票（Signals / Releases）落地时再往 sections 里加，不预埋死链。
+ * 标题与版块计数由 `lib/page-copy.ts` 提供，两种语言各自取自己的文案。
  */
-export default function InsideIndex({ sections }: { sections: InsideIndexSection[] }) {
+export default function InsideIndex({
+  sections,
+  heading,
+  count,
+}: {
+  sections: InsideIndexSection[];
+  heading: string;
+  count: string;
+}) {
   return (
     <nav aria-labelledby="inside-index-heading" className="mx-auto max-w-screen-xl px-4 pb-20 pt-14">
       <div className="mb-4 flex items-baseline justify-between gap-3 border-b-2 border-[#111111] pb-2">
@@ -21,10 +29,10 @@ export default function InsideIndex({ sections }: { sections: InsideIndexSection
           id="inside-index-heading"
           className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#737373]"
         >
-          Inside Index
+          {heading}
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {sections.length} sections
+          {count}
         </span>
       </div>
 
@@ -33,7 +41,7 @@ export default function InsideIndex({ sections }: { sections: InsideIndexSection
           <Link
             key={section.href}
             href={section.href}
-            className="group flex flex-col border-b border-r border-[#111111] p-5 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0_0_#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            className="group flex flex-col border-b border-r border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0_0_#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           >
             <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-[#CC0000]">
               {section.index}

@@ -21,7 +21,7 @@ import {
   withSelectedSource,
 } from "@/lib/news";
 import { getPageCopy } from "@/lib/page-copy";
-import { toSearchItems } from "@/lib/search";
+import { buildDigestSearchItems } from "@/lib/search";
 import { rankSearchItems } from "@/lib/search-query";
 
 export interface NewsPageProps {
@@ -185,10 +185,10 @@ export default function NewsArchivePage({
 
   const searchMode = filters.q.length > 0 && missingDate === null;
 
-  // 检索视图：先按日期收窄索引，再打分；来源选项来自来源筛选之前的命中
+  // 检索视图：共享索引的 Digest 切片先按日期收窄，再打分；来源选项来自来源筛选之前的命中
   const search = searchMode
     ? (() => {
-        const indexItems = toSearchItems(digests);
+        const indexItems = buildDigestSearchItems(digests);
         const scoped = explicitDate
           ? indexItems.filter((item) => item.date === explicitDate)
           : indexItems;

@@ -1,7 +1,5 @@
-import type { Signal, SourceKey } from "./types";
-
-/** Round-robin order for the front-page edition. */
-const SOURCE_ORDER: SourceKey[] = ["github", "arxiv", "huggingface"];
+import type { Signal, SourceKey } from "./types.ts";
+import { SOURCE_ORDER } from "./sources/definitions.ts";
 
 /**
  * The front page is an *edited* edition, not a raw top-30 slice. GitHub and

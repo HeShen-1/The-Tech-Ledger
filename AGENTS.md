@@ -85,7 +85,7 @@ Per-Source half-life used by the decay function (`score × exp(-ageHours / halfL
 | arXiv | `export.arxiv.org/api/query` (Atom) | 168 h |
 | Hugging Face | `huggingface.co/api/models?sort=trendingScore` | 24 h |
 
-Sources: `github`, `arxiv`, `huggingface` (`lib/sources.ts`). Each has a pure parser in `lib/sources/parsers.ts` with a checked-in fixture under `tests/fixtures/`; a parser change that breaks upstream shape must fail `npm test`. Firecrawl, Tavily and Exa are no longer called by any code path — their keys stay provisioned as reserved (see `.env.example`).
+Sources: `github`, `arxiv`, `huggingface` (`lib/sources/definitions.ts`). Each has a pure parser in `lib/sources/parsers.ts` with a checked-in fixture under `tests/fixtures/`; a parser change that breaks upstream shape must fail `npm test`. Firecrawl, Tavily and Exa are no longer called by any code path — their keys stay provisioned as reserved (see `.env.example`).
 
 The Front Page does not show the raw top 30: `selectEditionSignals()` interleaves each Source's own order so research is not crowded out, then re-sorts by `rankScore`. `/signals` shows the unedited, globally ranked Wire.
 
@@ -120,7 +120,7 @@ A **Report** is created by the **Publish** of that day's digest, not by a platfo
 
 ### Bilingual chrome
 
-Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `middleware.ts` validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are.
+Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `middleware.ts` validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are. The Reports, About and API prose bodies stay English on both editions by design; only their chrome and metadata are localized.
 
 ## Repository map
 
@@ -137,9 +137,12 @@ components/          Presentational components (nav, masthead, wire-rail, market
 lib/
   aggregator.ts      getTrending / refreshTrending — fetch → dedup → rank → cache
   sources.ts         The three zero-key Source clients + source health
+  sources/definitions.ts Source keys, names, hosts, half-lives and render order (pure)
   sources/parsers.ts Pure GitHub/arXiv/Hugging Face parsers (fixture-tested)
   markets.ts         THS + Eastmoney feed, allow-list filter, hourly cache
   markets/parsers.ts Pure market parsers (fixture-tested)
+  http.ts            Shared upstream User-Agent, timeout and fetch helpers
+  single-flight.ts   One cold-path build per feed, shared by concurrent requests
   cache.ts           Vercel KV wrappers, all kvAvailable-guarded
   dedup.ts           URL normalisation + title similarity
   wire.ts            Front-page Signal interleaving
@@ -177,10 +180,11 @@ middleware.ts        Report-path 404s + remembered-locale redirects
 - TypeScript strict; `import type` for type-only imports; no `any`.
 - Components: PascalCase file, default export. Lib utilities: camelCase file, named exports.
 - No `console.log` in production paths — `console.error` only.
-- `process.env` reads only in server code. Route handlers export `runtime = "nodejs"` and `dynamic = "force-dynamic"`.
+- `process.env` reads only in server code. KV-reading route handlers export `runtime = "nodejs"`, `dynamic = "force-dynamic"` and `fetchCache = "force-no-store"`; build-time artefact handlers (`/search-index.json`, `/feed/digest.xml`) export `runtime = "nodejs"` + `dynamic = "force-static"`.
+- Relative imports inside `lib/` carry the `.ts` extension (`allowImportingTsExtensions`): Node's test runner loads those modules directly, and a bare specifier would not resolve there.
 - Data flows one way: SSR props → components. The single exception is the nav's city label (`ipapi.co`), which must stay non-essential; do not add data fetching to components. Client state is limited to `useScroll`/`useInView`, menus, tabs, filters and the search overlay.
 - Only animate `transform`/`opacity`; respect `prefers-reduced-motion`.
-- Pure modules stay pure: `search-types.ts`, `search-query.ts`, `releases/schema.ts`, `i18n.ts` and `news.ts` may be imported by client components — no `node:*`, no `fs`, no KV.
+- Pure modules stay pure: `search-types.ts`, `search-query.ts`, `releases/schema.ts`, `i18n.ts`, `news.ts` and `sources/definitions.ts` may be imported by client components — no `node:*`, no `fs`, no KV.
 - New UI copy goes into `lib/chrome.ts` or `lib/page-copy.ts` for both locales; a new mirrored route needs an `/en` counterpart, `bilingualAlternates`, and the toggle mapping test updated.
 - A new numeric formatter that carries a unit (e.g. heat `万/亿`) takes the `Locale` and returns English units on `/en`.
 

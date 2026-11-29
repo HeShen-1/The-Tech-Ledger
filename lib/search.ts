@@ -60,6 +60,17 @@ export function toReleaseSearchItems(
 }
 
 /**
+ * 共享索引的 Digest 切片。`/search-index.json` 与 `/news` 的内联检索都从这里
+ * 取日报记录，后者不必读 Model Releases，也可以把页面已经读到的期数传进来避免
+ * 重复 I/O；测试会钉住它与整份索引里的 Digest 条目逐项一致。
+ */
+export function buildDigestSearchItems(
+  digests: Digest[] = getAllDigests(),
+): DigestSearchItem[] {
+  return toSearchItems(digests);
+}
+
+/**
  * 构建期搜索索引：只来自已刊发的 Digest Issues 与已校订的 Model Releases，
  * 因此索引与页面永远同版本，不需要运行时检索服务，也不会出现「索引里有、
  * 页面上没有」的条目。
@@ -67,7 +78,7 @@ export function toReleaseSearchItems(
 export function buildSearchIndex(): SearchIndexPayload {
   const payload: SearchIndexPayload = {
     version: SEARCH_INDEX_VERSION,
-    items: [...toSearchItems(getAllDigests()), ...toReleaseSearchItems(getReleases())],
+    items: [...buildDigestSearchItems(), ...toReleaseSearchItems(getReleases())],
   };
 
   const bytes = Buffer.byteLength(JSON.stringify(payload), "utf8");

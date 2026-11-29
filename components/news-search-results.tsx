@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { digestItemHref } from "@/lib/digest";
 import type { Locale } from "@/lib/i18n";
-import { newsHref, type SearchGroup } from "@/lib/news";
+import { newsHref, type NewsSearchGroup } from "@/lib/news";
 import { getPageCopy } from "@/lib/page-copy";
 
 interface NewsSearchResultsProps {
   locale: Locale;
   q: string;
-  groups: SearchGroup[];
+  groups: NewsSearchGroup[];
   /** 应用来源筛选之前的命中数 */
   totalMatches: number;
   /** 实际渲染的命中数（超过上限时截断） */

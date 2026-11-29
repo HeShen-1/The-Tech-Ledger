@@ -1,4 +1,4 @@
-import type { RawSignal } from "./types";
+import type { RawSignal } from "./types.ts";
 
 /** 只剥追踪参数；保留 `id=` 这类有语义的 query（HN 的全部内容是 item?id=…） */
 const TRACKING_PARAMS = new Set([

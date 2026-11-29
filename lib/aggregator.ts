@@ -1,32 +1,22 @@
 import { createHash } from "node:crypto";
-import type { Signal, RawSignal, SourceKey, TrendingResponse } from "./types";
-import { fetchAllSources, SOURCE_DEFINITIONS } from "./sources";
-import { deduplicateSignals } from "./dedup";
+import type { Signal, RawSignal, SourceKey, TrendingResponse } from "./types.ts";
+import { fetchAllSources } from "./sources.ts";
+import { SOURCE_DEFINITIONS } from "./sources/definitions.ts";
+import { deduplicateSignals } from "./dedup.ts";
+import { createSingleFlight } from "./single-flight.ts";
 import {
   getCachedTrending,
   getLastGoodTrending,
   setCachedTrending,
   setLastGoodTrending,
-} from "./cache";
+} from "./cache.ts";
 
 /** Enough for the 10-row Wire plus the complete `/signals` lists. */
 const MAX_SIGNALS = 30;
 
-// 冷缓存并发请求共享同一次抓取 + 计算，避免 N 个实例各打一遍上游
-const inFlight = new Map<string, Promise<TrendingResponse>>();
-
-const SOURCE_LABELS: Record<SourceKey, string> = {
-  github: "github.com",
-  arxiv: "arxiv.org",
-  huggingface: "huggingface.co",
-};
-
-function scoreLabel(signal: RawSignal): string {
-  if (signal.metricLabel) return signal.metricLabel;
-  if (signal.source === "github") return `⭐ ${signal.score.toLocaleString("en-US")} today`;
-  if (signal.source === "huggingface") return `🔥 ${signal.score} trending`;
-  return `#${signal.score} newest`;
-}
+const SOURCE_LABELS: Record<SourceKey, string> = Object.fromEntries(
+  SOURCE_DEFINITIONS.map((definition) => [definition.key, definition.host]),
+) as Record<SourceKey, string>;
 
 function estimateReadTime(summary: string | null): number | null {
   if (!summary) return null;
@@ -79,7 +69,7 @@ function transformToSignals(raw: RawSignal[]): Signal[] {
     source: signal.source,
     sourceLabel: SOURCE_LABELS[signal.source] ?? signal.source,
     score: signal.score,
-    scoreLabel: scoreLabel(signal),
+    scoreLabel: signal.metricLabel,
     rankScore: ranks.get(signal) ?? 0,
     timestamp: signal.timestamp ?? new Date().toISOString(),
     summary: signal.summary ?? null,
@@ -123,23 +113,17 @@ async function buildTrending(): Promise<TrendingResponse> {
   return response;
 }
 
-function coldPath(): Promise<TrendingResponse> {
-  const key = "trending";
-  const existing = inFlight.get(key);
-  if (existing) return existing;
-  const promise = buildTrending().finally(() => inFlight.delete(key));
-  inFlight.set(key, promise);
-  return promise;
-}
+// 冷缓存并发请求共享同一次抓取 + 计算，避免 N 个实例各打一遍上游
+const coldPath = createSingleFlight<TrendingResponse>();
 
 export async function getTrending(): Promise<TrendingResponse> {
   const cached = await getCachedTrending();
   if (cached && cached.signals.length > 0) {
     return { ...cached, cached: true, stale: false };
   }
-  return coldPath();
+  return coldPath(buildTrending);
 }
 
 export async function refreshTrending(): Promise<TrendingResponse> {
-  return coldPath();
+  return coldPath(buildTrending);
 }

@@ -1,4 +1,4 @@
-import type { Signal } from "./types";
+import type { Signal } from "./types.ts";
 
 const DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY;
 /**

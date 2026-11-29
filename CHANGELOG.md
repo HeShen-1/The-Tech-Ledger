@@ -30,12 +30,19 @@ A rebuild of the site around a broadsheet **Front Page** built from the day's Di
 - **About and API pages** — rewritten for the current stack and the five public endpoints; the three paid API keys are documented as reserved.
 - **Markets legal copy** — attribution and disclaimer are `{ zh, en }` objects, and heat units follow the edition (`万/亿` vs `K/M/B`).
 - **Search metadata** — the index advertises its version (`?v=2`) so a long-cached payload cannot be read by a mismatched client.
+- **One upstream budget, one cold-path gate, one Source order** — the User-Agent, request timeout, AbortController and in-flight dedup now live once (`lib/http.ts`, `lib/single-flight.ts`), and every Wire view derives Source order, names, hosts and half-lives from `lib/sources/definitions.ts`; a new Source starts from that one definition, with a typed fetcher map and a parser as the only other touchpoints.
+- **Relative ages follow the edition** — `formatAge` takes the `Locale`: Chinese pages say 刚刚 / N 分钟前 instead of "5m ago".
+- **`/news` inline search reads the shared index builder** — it scores `buildDigestSearchItems()`, the same function behind the Digest slice of `/search-index.json`, instead of rebuilding its own slice from the page's already-loaded digests. A test pins the two to be item-for-item identical.
+- **Hover transitions** — surfaces that move their hard shadow (Wire rows, Signal cards, Inside Index, Reports quick links) now animate `transform`/`box-shadow` only, not every property through `transition-all`; the About stack links keep the same rule instead of transitioning their background colour.
+- **Library imports** — relative imports inside `lib/` carry the `.ts` extension, matching the modules the Node test runner loads directly.
+- **Bilingual boundary documented** — the Reports, About and API English prose bodies are recorded in AGENTS.md as an intentional exception; only their chrome and metadata are localized.
 
 ### Removed
 - **Firecrawl, Tavily and Exa** — no longer called by any code path; their keys stay provisioned as reserved for later evaluation.
 - **Hacker News and engineering-blog Sources** — they produced listing pages, aggregators and years-old threads through a general search API.
 - **`/status` and `/search` pages** — retired with 301 redirects to `/` and `/news`; search is now an overlay, and Source health lives on `/signals`.
 - **Dead components** — the unused report-preview component.
+- **Dead key and metric helpers** — `RetiredSourceKey` / `AnySourceKey`, the unused `sourceName()`, and the aggregator's unreachable `scoreLabel()` fallback (parsers always set `RawSignal.metricLabel`, now required).
 
 ### Fixed
 - **Empty hourly cache** — a failed fetch no longer blanks the Wire until the next hour; the last good payload is served with a stale flag and nothing unhealthy is written to KV.
@@ -43,6 +50,11 @@ A rebuild of the site around a broadsheet **Front Page** built from the day's Di
 - **Search index drift** — index and pages are generated from the same build, and the payload size is a build-time failure instead of a silent regression.
 - **Ticker legal line** — the market-index ticker is a Markets surface, so it now carries the attribution and the not-investment-advice disclaimer instead of only the index rows.
 - **Localized metadata on Reports, About and API** — the three pages keep their English body copy but no longer serve the same English title and description on both sides of the `/en` mirror.
+- **Source Desk counts** — `/reports/[date]` reads the Source run's `SourceStatus.count` instead of recounting the capped Signal list, so a truncated Wire no longer under-reports a Source.
+- **Signals Source health** — `/signals` calls `getSourceStatuses()` instead of rebuilding the same statuses from `trending.sources`.
+- **Inside Index copy** — its heading and section count come from `lib/page-copy.ts` instead of duplicated literals in the component.
+- **Two `SearchGroup` types** — the `/news` grouping type is now `NewsSearchGroup`, so it cannot be confused with the overlay's `SearchGroup`.
+- **Static route handlers** — `/search-index.json` and `/feed/digest.xml` declare `runtime = "nodejs"`; AGENTS.md now spells out the `force-static` exception.
 
 ---
 

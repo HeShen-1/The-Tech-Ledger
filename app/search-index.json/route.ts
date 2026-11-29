@@ -1,6 +1,7 @@
 import { buildSearchIndex } from "@/lib/search";
 
-// 索引在构建时从 content/digest 生成，随部署冻结；没有运行时依赖。
+// 索引在构建时从 content/digest 与 content/releases 生成，随部署冻结；没有运行时依赖。
+export const runtime = "nodejs";
 export const dynamic = "force-static";
 
 export function GET() {

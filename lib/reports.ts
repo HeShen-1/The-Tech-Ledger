@@ -1,9 +1,9 @@
 import { kv } from "@vercel/kv";
-import type { Signal } from "./types";
-import { getTrending } from "./aggregator";
-import { generateAiSummary, generateAiSummaryFromSummaries, type NewsRef } from "./ai-summary";
-import { getDigest } from "./digest";
-import { kvAvailable } from "./cache";
+import type { Signal } from "./types.ts";
+import { getTrending } from "./aggregator.ts";
+import { generateAiSummary, generateAiSummaryFromSummaries, type NewsRef } from "./ai-summary.ts";
+import { getDigest } from "./digest.ts";
+import { kvAvailable } from "./cache.ts";
 
 const REPORT_PREFIX = "report:daily:";
 const WEEKLY_PREFIX = "report:weekly:";

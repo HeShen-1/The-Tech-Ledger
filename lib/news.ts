@@ -1,6 +1,6 @@
-import { localizedHref, type Locale } from "./i18n";
-import type { SearchResult } from "./search-query";
-import type { DigestSearchItem } from "./search-types";
+import { localizedHref, type Locale } from "./i18n.ts";
+import type { SearchResult } from "./search-query.ts";
+import type { DigestSearchItem } from "./search-types.ts";
 
 /**
  * /news 存档页的纯逻辑：参数解析、日期顺序、来源统计与检索结果分组。
@@ -27,7 +27,7 @@ export interface SourceOption {
   count: number;
 }
 
-export interface SearchGroup {
+export interface NewsSearchGroup {
   /** 所属 Digest Issue 的刊发日期 */
   date: string;
   results: SearchResult<DigestSearchItem>[];
@@ -119,7 +119,7 @@ export function withSelectedSource(
 /** 检索结果按刊发日期分组，新期在前；组内保持相关度顺序 */
 export function groupSearchResults(
   results: SearchResult<DigestSearchItem>[],
-): SearchGroup[] {
+): NewsSearchGroup[] {
   const groups = new Map<string, SearchResult<DigestSearchItem>[]>();
   for (const result of results) {
     const date = result.item.date;

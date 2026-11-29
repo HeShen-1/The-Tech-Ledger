@@ -1,4 +1,4 @@
-import type { RawSignal } from "../types";
+import type { RawSignal } from "../types.ts";
 
 /**
  * Pure adapters: third-party payload → RawSignal. Every function here is

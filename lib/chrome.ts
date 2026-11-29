@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import type { Locale } from "./i18n.ts";
 
 /**
  * Chrome copy: everything that renders around a page (nav, footer, search overlay,

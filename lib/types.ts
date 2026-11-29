@@ -1,16 +1,8 @@
 /**
  * Primary Sources fetched by the Wire. A Source is a platform endpoint with one
- * adapter, one metric and one half-life (see `docs/adr` once #19 lands).
+ * adapter, one metric and one half-life (see `lib/sources/definitions.ts`).
  */
 export type SourceKey = "github" | "arxiv" | "huggingface";
-
-/**
- * Source keys that no longer exist in the pipeline but may still sit inside
- * stored Report snapshots. Renderers must tolerate them; nothing fetches them.
- */
-export type RetiredSourceKey = "hackernews" | "blog";
-
-export type AnySourceKey = SourceKey | RetiredSourceKey;
 
 /** 单个信号在投递到 UI 之前的原始形态 */
 export interface RawSignal {
@@ -19,7 +11,7 @@ export interface RawSignal {
   source: SourceKey;
   score: number;
   /** Source-specific, human-readable metric ("⭐ 1,219 today"). */
-  metricLabel?: string;
+  metricLabel: string;
   summary?: string;
   timestamp?: string;
   category?: string;

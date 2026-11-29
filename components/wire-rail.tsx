@@ -114,7 +114,7 @@ export function WireRail({
                   href={row.signal.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/row grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 px-2 py-3 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0_0_#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
+                  className="group/row grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 px-2 py-3 transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0_0_#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
                 >
                   <span className="font-serif text-xl font-black leading-none text-[#111111]">
                     {String(index + 1).padStart(2, "0")}

@@ -27,7 +27,7 @@ export function SignalCard({ signal, index }: { signal: Signal; index: number })
 
   return (
     <article
-      className="group relative cursor-pointer border-b border-[#E5E5E0] py-5 transition-all duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111] hover:-translate-x-0.5 hover:-translate-y-0.5"
+      className="group relative cursor-pointer border-b border-[#E5E5E0] py-5 transition-[transform,box-shadow] duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111] hover:-translate-x-0.5 hover:-translate-y-0.5"
       aria-labelledby={`signal-${signal.id}`}
     >
       <div className="flex items-baseline gap-3 pl-2">

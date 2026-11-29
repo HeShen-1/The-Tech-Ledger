@@ -1,17 +1,32 @@
 /** Pure formatting helpers shared by the Wire, Markets and the ticker. */
 
-import type { Locale } from "./i18n";
+import type { Locale } from "./i18n.ts";
 
-/** Relative age for a Signal row. Server-rendered so hydration cannot drift. */
-export function formatAge(timestamp: string, now: number = Date.now()): string {
+/**
+ * Relative age for a Signal row. Server-rendered so hydration cannot drift.
+ * The unit follows the edition, like `formatHeat` — Chinese pages do not say
+ * "5m ago".
+ */
+export function formatAge(
+  timestamp: string,
+  now: number = Date.now(),
+  locale: Locale = "zh",
+): string {
   const time = new Date(timestamp).getTime();
   if (!Number.isFinite(time)) return "—";
   const minutes = Math.max(0, Math.floor((now - time) / 60_000));
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (locale === "en") {
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    return `${Math.floor(hours / 24)}d ago`;
+  }
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return `${hours} 小时前`;
+  return `${Math.floor(hours / 24)} 天前`;
 }
 
 /** Prices always show two decimals with thousands separators. */

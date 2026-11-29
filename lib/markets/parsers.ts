@@ -1,4 +1,4 @@
-import type { MarketHotName, MarketIndexQuote } from "../types";
+import type { MarketHotName, MarketIndexQuote } from "../types.ts";
 
 /**
  * Pure adapters for the Markets feed. Like the Wire parsers, they are the

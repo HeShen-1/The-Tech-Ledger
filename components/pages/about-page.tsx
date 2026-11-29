@@ -188,7 +188,7 @@ export default function AboutPage({ locale }: { locale: Locale }) {
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group border-[#111111] p-5 transition-all duration-200 hover:bg-[#F5F5F5]
+              className={`group border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:bg-[#F5F5F5]
                 ${i % 2 === 0 ? "sm:border-r" : ""}
                 ${i % 4 !== 3 ? "lg:border-r" : ""}
                 border-b border-t border-l

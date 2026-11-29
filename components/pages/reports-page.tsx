@@ -20,11 +20,8 @@ export function reportsMetadata(locale: Locale): Metadata {
 }
 
 export default async function ReportsPage() {
-  const [dates, trending, sources] = await Promise.all([
-    getReportDates(),
-    getTrending(),
-    getSourceStatuses(),
-  ]);
+  const [dates, trending] = await Promise.all([getReportDates(), getTrending()]);
+  const sources = await getSourceStatuses(trending.sources);
   const today = utcDateString();
   const hasToday = dates.includes(today);
 
@@ -54,7 +51,7 @@ export default async function ReportsPage() {
       <div className="mb-12 grid gap-4 sm:grid-cols-3">
         <Link
           href={hasToday ? `/reports/${today}` : "#"}
-          className={`border border-[#111111] p-5 transition-all duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111] ${!hasToday ? "pointer-events-none opacity-40" : ""}`}
+          className={`border border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111] ${!hasToday ? "pointer-events-none opacity-40" : ""}`}
         >
           <Calendar className="mb-3 h-6 w-6 text-[#CC0000]" strokeWidth={1.5} />
           <h3 className="font-serif text-lg font-black text-[#111111]">Today&apos;s Report</h3>
@@ -62,7 +59,7 @@ export default async function ReportsPage() {
         </Link>
         <Link
           href={`/reports/weekly/${weekStr}`}
-          className="border border-[#111111] p-5 transition-all duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111]"
+          className="border border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111]"
         >
           <ArrowRight className="mb-3 h-6 w-6 text-[#111111]" strokeWidth={1.5} />
           <h3 className="font-serif text-lg font-black text-[#111111]">Weekly Digest</h3>
@@ -70,7 +67,7 @@ export default async function ReportsPage() {
         </Link>
         <Link
           href={`/reports/monthly/${monthStr}`}
-          className="border border-[#111111] p-5 transition-all duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111]"
+          className="border border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111]"
         >
           <ArrowRight className="mb-3 h-6 w-6 text-[#111111]" strokeWidth={1.5} />
           <h3 className="font-serif text-lg font-black text-[#111111]">Monthly Digest</h3>

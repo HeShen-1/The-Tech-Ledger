@@ -2,7 +2,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import type { SourceStatus, Signal } from "@/lib/types";
+import type { SourceStatus } from "@/lib/types";
 import { Activity } from "lucide-react";
 
 function StatusDot({ count }: { count: number }) {
@@ -11,22 +11,13 @@ function StatusDot({ count }: { count: number }) {
   return <span className="inline-block h-2 w-2 flex-shrink-0" style={{ backgroundColor: bg }} aria-label={label} />;
 }
 
-/** Source name → key. Only the three current Sources are mapped on purpose. */
-const sourceMap: Record<string, Signal["source"]> = {
-  "GitHub Trending": "github",
-  "arXiv": "arxiv",
-  "Hugging Face": "huggingface",
-};
-
-export function SourceBreakdown({ sources, signals }: { sources: SourceStatus[]; signals: Signal[] }) {
+export function SourceBreakdown({ sources }: { sources: SourceStatus[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
 
-  // Compute deduped counts from signals
-  const counts = sources.map((s) => {
-    const key = sourceMap[s.name];
-    return signals.filter((sig) => sig.source === key).length;
-  });
+  // The Source run's own count, not a recount of the capped Signal list: the
+  // Wire keeps the top 30 Signals, so counting the rows under-reports a Source.
+  const counts = sources.map((source) => source.count);
   const maxCount = Math.max(...counts, 1);
 
   return (

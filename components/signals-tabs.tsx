@@ -5,13 +5,12 @@ import { useState } from "react";
 import { formatHeat, formatSignedPercent, moveColor } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import type { SignalsTabsCopy } from "@/lib/page-copy";
+import { SOURCE_ORDER } from "@/lib/sources/definitions";
 import type { MarketsResponse, Signal, SourceKey } from "@/lib/types";
 
 type SignalsTab = "all" | SourceKey | "markets";
 
-const SOURCE_ORDER: SourceKey[] = ["github", "arxiv", "huggingface"];
-
-const TAB_ORDER: SignalsTab[] = ["all", "github", "arxiv", "huggingface", "markets"];
+const TAB_ORDER: SignalsTab[] = ["all", ...SOURCE_ORDER, "markets"];
 
 /**
  * The complete Wire with Source tabs, plus the Markets table. All data (including

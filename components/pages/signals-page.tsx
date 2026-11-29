@@ -8,7 +8,7 @@ import { bilingualAlternates } from "@/lib/hreflang";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { getMarkets } from "@/lib/markets";
 import { getPageCopy, type SignalsTabsCopy } from "@/lib/page-copy";
-import { SOURCE_DEFINITIONS } from "@/lib/sources";
+import { getSourceStatuses } from "@/lib/sources";
 
 export function signalsMetadata(locale: Locale): Metadata {
   const { signals } = getPageCopy(locale);
@@ -28,11 +28,13 @@ export function signalsMetadata(locale: Locale): Metadata {
 export default async function SignalsPage({ locale }: { locale: Locale }) {
   const copy = getPageCopy(locale).signals;
   const [trending, markets] = await Promise.all([getTrending(), getMarkets()]);
+  // 本轮的真实 runs 直接交给共享映射，不在页面里重写一遍 SourceStatus。
+  const health = await getSourceStatuses(trending.sources);
 
   const now = Date.now();
   const ages: Record<string, string> = {};
   for (const signal of trending.signals) {
-    ages[signal.id] = formatAge(signal.timestamp, now);
+    ages[signal.id] = formatAge(signal.timestamp, now, locale);
   }
 
   const tabsCopy: SignalsTabsCopy = {
@@ -48,16 +50,6 @@ export default async function SignalsPage({ locale }: { locale: Locale }) {
     marketColumns: copy.marketColumns,
     quoteLabel: copy.quoteLabel,
   };
-
-  const health = SOURCE_DEFINITIONS.map(({ key, name }) => {
-    const run = trending.sources?.find((entry) => entry.source === key);
-    return {
-      name,
-      status: run?.status ?? ("unknown" as const),
-      latency: run?.latency ?? 0,
-      count: run?.count ?? 0,
-    };
-  });
 
   const wireUpdated = trending.cachedAt ? formatUtcTime(trending.cachedAt) : "—";
   const marketsUpdated = markets.healthy ? formatUtcTime(markets.updatedAt) : "—";
