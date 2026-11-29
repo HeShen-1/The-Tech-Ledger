@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Signal, RawSignal, SourceKey, TrendingResponse } from "./types";
-import { fetchAllSources } from "./sources";
+import { fetchAllSources, SOURCE_DEFINITIONS } from "./sources";
 import { deduplicateSignals } from "./dedup";
 import {
   getCachedTrending,
@@ -9,35 +9,23 @@ import {
   setLastGoodTrending,
 } from "./cache";
 
-const MAX_SIGNALS = 20;
+/** Enough for the 10-row Wire plus the complete `/signals` lists. */
+const MAX_SIGNALS = 30;
 
 // 冷缓存并发请求共享同一次抓取 + 计算，避免 N 个实例各打一遍上游
 const inFlight = new Map<string, Promise<TrendingResponse>>();
 
-function scoreLabel(source: Signal["source"], score: number): string {
-  switch (source) {
-    case "github":
-      return `↑ ⭐ ${score.toLocaleString()} today`;
-    case "hackernews":
-      return `▲ ${score.toFixed(2)}`;
-    case "arxiv":
-      return `📄 ${score.toFixed(2)}`;
-    case "blog":
-      return `↗ ${score.toFixed(2)}`;
-  }
-}
+const SOURCE_LABELS: Record<SourceKey, string> = {
+  github: "github.com",
+  arxiv: "arxiv.org",
+  huggingface: "huggingface.co",
+};
 
-function sourceLabel(source: Signal["source"]): string {
-  switch (source) {
-    case "github":
-      return "github.com";
-    case "hackernews":
-      return "news.ycombinator.com";
-    case "arxiv":
-      return "arxiv.org";
-    case "blog":
-      return "Engineering Blog";
-  }
+function scoreLabel(signal: RawSignal): string {
+  if (signal.metricLabel) return signal.metricLabel;
+  if (signal.source === "github") return `⭐ ${signal.score.toLocaleString("en-US")} today`;
+  if (signal.source === "huggingface") return `🔥 ${signal.score} trending`;
+  return `#${signal.score} newest`;
 }
 
 function estimateReadTime(summary: string | null): number | null {
@@ -50,12 +38,9 @@ function generateId(url: string): string {
   return createHash("sha256").update(url).digest("hex").slice(0, 16);
 }
 
-const HALF_LIFE_HOURS: Record<SourceKey, number> = {
-  github: 6,
-  hackernews: 12,
-  blog: 48,
-  arxiv: 168,
-};
+const HALF_LIFE_HOURS: Record<SourceKey, number> = Object.fromEntries(
+  SOURCE_DEFINITIONS.map((definition) => [definition.key, definition.halfLifeHours]),
+) as Record<SourceKey, number>;
 
 function timeDecay(timestamp: string, source: SourceKey): number {
   const ageHours = (Date.now() - new Date(timestamp).getTime()) / (1000 * 60 * 60);
@@ -65,7 +50,7 @@ function timeDecay(timestamp: string, source: SourceKey): number {
 
 /**
  * 每个来源按自身排序归一化到 0–1，再跨源比较。
- * 否则 GitHub 的「今日星数」（数百上千）会永远压掉 0–1 的相关度分数。
+ * 否则 GitHub 的「今日星数」或 HF 的 trendingScore 会压掉 arXiv 的提交次序。
  */
 function normalizeRankBySource(raw: RawSignal[]): Map<RawSignal, number> {
   const groups = new Map<SourceKey, RawSignal[]>();
@@ -92,9 +77,9 @@ function transformToSignals(raw: RawSignal[]): Signal[] {
     title: signal.title,
     url: signal.url,
     source: signal.source,
-    sourceLabel: sourceLabel(signal.source),
+    sourceLabel: SOURCE_LABELS[signal.source] ?? signal.source,
     score: signal.score,
-    scoreLabel: scoreLabel(signal.source, signal.score),
+    scoreLabel: scoreLabel(signal),
     rankScore: ranks.get(signal) ?? 0,
     timestamp: signal.timestamp ?? new Date().toISOString(),
     summary: signal.summary ?? null,
@@ -114,7 +99,7 @@ async function buildTrending(): Promise<TrendingResponse> {
   const deduped = deduplicateSignals(raw);
   const total = deduped.length;
 
-  // 空结果绝不写缓存：一次坏的早晨不该把整站冰封到午夜
+  // 空结果绝不写缓存：一次坏的早晨不该把整站冰封到下一个小时
   if (total === 0) {
     const lastGood = await getLastGoodTrending();
     if (lastGood) {

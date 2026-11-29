@@ -8,9 +8,8 @@ export function validateConfig() {
   if (!process.env.DEEPSEEK_API_KEY || process.env.DEEPSEEK_API_KEY === "sk-xxx") {
     console.log("[startup] DEEPSEEK_API_KEY not set — AI summaries disabled.");
   }
-  if (!process.env.FIRECRAWL_API_KEY || process.env.FIRECRAWL_API_KEY === "fc-xxx") {
-    console.log("[startup] FIRECRAWL_API_KEY not set — GitHub Trending disabled.");
-  }
+  // FIRECRAWL_API_KEY, TAVILY_API_KEY and EXA_API_KEY are intentionally unused.
+  // They stay provisioned for later evaluation; the Wire needs no paid key.
 
   return issues;
 }

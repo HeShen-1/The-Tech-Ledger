@@ -17,10 +17,9 @@ const stackItems = [
   { name: "Next.js 14", role: "Framework — SSR, API Routes, App Router", url: "https://nextjs.org" },
   { name: "Tailwind CSS", role: "Styling — utility-first design tokens", url: "https://tailwindcss.com" },
   { name: "Framer Motion", role: "Animation — staggered entry, spring physics", url: "https://framer.com/motion" },
-  { name: "Vercel KV", role: "Caching — Redis edge, 5-min TTL", url: "https://vercel.com/docs/storage/vercel-kv" },
-  { name: "Firecrawl", role: "Scraping — GitHub Trending extraction", url: "https://firecrawl.dev" },
-  { name: "Tavily", role: "Search — HN & engineering blogs", url: "https://tavily.com" },
-  { name: "Exa", role: "Semantic — arXiv paper discovery", url: "https://exa.ai" },
+  { name: "Vercel KV", role: "Caching — hourly Wire and Markets windows", url: "https://vercel.com/docs/storage/vercel-kv" },
+  { name: "DeepSeek", role: "Editorial — daily, weekly and monthly reports", url: "https://www.deepseek.com" },
+  { name: "Public endpoints", role: "Data — GitHub, arXiv, Hugging Face, THS, Eastmoney", url: "https://the-tech-ledger.vercel.app/api" },
   { name: "Lucide", role: "Icons — sharp, minimal, consistent", url: "https://lucide.dev" },
 ];
 
@@ -124,9 +123,9 @@ export default function AboutPage({ locale }: { locale: Locale }) {
         <div className="space-y-5 font-body text-base leading-relaxed text-[#525252]">
           <p>
             <span className="float-left mr-3 font-serif text-7xl font-black leading-[0.7] text-[#111111]">T</span>
-            he technology landscape moves fast. Every day, thousands of repositories star on GitHub, hundreds of stories
-            climb Hacker News, and breakthrough papers land on arXiv. But keeping up means checking a dozen tabs, filtering
-            noise, and still missing what matters.
+            he technology landscape moves fast. Every day, thousands of repositories star on GitHub,
+            new models climb Hugging Face, and breakthrough papers land on arXiv. But keeping up means
+            checking a dozen tabs, filtering noise, and still missing what matters.
           </p>
           <p>
             <strong className="font-bold text-[#111111]">The Tech Ledger</strong> solves this. It is a single page that
@@ -148,13 +147,13 @@ export default function AboutPage({ locale }: { locale: Locale }) {
         </p>
         <div className="space-y-6">
           <p className="font-body text-base leading-relaxed text-[#525252]">
-            Every time you visit, a pipeline of specialized APIs fires in parallel to gather the latest signals:
+            Once an hour, the pipeline reads three public platform endpoints in parallel to gather the latest signals:
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { step: "01", title: "Scrape", desc: "Firecrawl extracts trending repositories from GitHub with structured data parsing.", color: "#111111" },
-              { step: "02", title: "Search", desc: "Tavily searches Hacker News and engineering blogs for breaking stories and discussions.", color: "#111111" },
-              { step: "03", title: "Discover", desc: "Exa semantically searches arXiv for the latest AI and machine learning papers.", color: "#CC0000" },
+              { step: "01", title: "Read", desc: "GitHub Trending HTML, the arXiv export API and Hugging Face's models API are parsed by one adapter each.", color: "#111111" },
+              { step: "02", title: "Rank", desc: "Each Source is normalised within itself, then compared across Sources with a half-life time decay.", color: "#111111" },
+              { step: "03", title: "Edit", desc: "The Wire and Markets become the front page; the Report editorial is written on Publish.", color: "#CC0000" },
             ].map((s) => (
               <div key={s.step} className="border border-[#111111] p-5">
                 <span className="font-mono text-[10px] font-bold text-[#737373]">STEP {s.step}</span>
@@ -170,8 +169,8 @@ export default function AboutPage({ locale }: { locale: Locale }) {
           </div>
           <p className="font-body text-sm leading-relaxed text-[#525252]">
             Duplicate stories across sources are merged by URL normalization and title similarity. Results are ranked
-            by a composite score with exponential time decay — fresher signals surface to the top. Everything is cached
-            in Vercel KV for five minutes, so repeat visits are instant.
+            by a composite score with exponential time decay — fresher signals surface to the top. The Wire and Markets
+            are cached in Vercel KV on an hourly UTC window, so upstreams are hit once an hour while repeat visits stay instant.
           </p>
         </div>
       </section>

@@ -1,4 +1,16 @@
-export type SourceKey = "github" | "hackernews" | "blog" | "arxiv";
+/**
+ * Primary Sources fetched by the Wire. A Source is a platform endpoint with one
+ * adapter, one metric and one half-life (see `docs/adr` once #19 lands).
+ */
+export type SourceKey = "github" | "arxiv" | "huggingface";
+
+/**
+ * Source keys that no longer exist in the pipeline but may still sit inside
+ * stored Report snapshots. Renderers must tolerate them; nothing fetches them.
+ */
+export type RetiredSourceKey = "hackernews" | "blog";
+
+export type AnySourceKey = SourceKey | RetiredSourceKey;
 
 /** 单个信号在投递到 UI 之前的原始形态 */
 export interface RawSignal {
@@ -6,6 +18,8 @@ export interface RawSignal {
   url: string;
   source: SourceKey;
   score: number;
+  /** Source-specific, human-readable metric ("⭐ 1,219 today"). */
+  metricLabel?: string;
   summary?: string;
   timestamp?: string;
   category?: string;
@@ -26,7 +40,7 @@ export interface Signal {
   url: string;
   source: SourceKey;
   sourceLabel: string;
-  /** 该来源自身的原始指标（GitHub 星数、HN 相关度等），用于展示 */
+  /** 该来源自身的原始指标（GitHub 今日星数、HF trendingScore 等），用于展示 */
   score: number;
   scoreLabel: string;
   /**
@@ -60,4 +74,36 @@ export interface TrendingResponse {
 export interface SourcesResponse {
   sources: SourceStatus[];
   updatedAt: string;
+}
+
+/* --------------------------------- markets -------------------------------- */
+
+/** One index quote in the Markets feed. Factual fields only. */
+export interface MarketIndexQuote {
+  name: string;
+  code: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  quoteUrl: string;
+}
+
+/** One AI-chain hot name in the Markets feed. Factual fields only. */
+export interface MarketHotName {
+  name: string;
+  code: string;
+  changePercent: number;
+  /** Vendor heat value (同花顺热度), kept as a number, never as commentary. */
+  heat: number;
+  concepts: string[];
+  quoteUrl: string;
+}
+
+export interface MarketsResponse {
+  indices: MarketIndexQuote[];
+  hot: MarketHotName[];
+  updatedAt: string;
+  healthy: boolean;
+  attribution: string;
+  disclaimer: string;
 }

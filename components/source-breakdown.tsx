@@ -11,11 +11,11 @@ function StatusDot({ count }: { count: number }) {
   return <span className="inline-block h-2 w-2 flex-shrink-0" style={{ backgroundColor: bg }} aria-label={label} />;
 }
 
+/** Source name → key. Only the three current Sources are mapped on purpose. */
 const sourceMap: Record<string, Signal["source"]> = {
   "GitHub Trending": "github",
-  "Hacker News": "hackernews",
-  "arXiv Papers": "arxiv",
-  "Tech Blogs": "blog",
+  "arXiv": "arxiv",
+  "Hugging Face": "huggingface",
 };
 
 export function SourceBreakdown({ sources, signals }: { sources: SourceStatus[]; signals: Signal[] }) {
@@ -36,7 +36,7 @@ export function SourceBreakdown({ sources, signals }: { sources: SourceStatus[];
         <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#737373]">Source Desk</h3>
       </div>
 
-      <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-0 sm:grid-cols-3">
         {sources.map((source, i) => {
           const count = counts[i];
           return (
@@ -46,9 +46,8 @@ export function SourceBreakdown({ sources, signals }: { sources: SourceStatus[];
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.3, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
               className={`border-[#111111] bg-[#F9F9F7] p-4 transition-all duration-200 hover:bg-[#F5F5F5]
-                ${i % 2 === 0 ? "sm:border-r" : ""}
-                ${i !== 3 ? "lg:border-r" : ""}
-                border-b sm:border-b border-t border-l
+                ${i !== sources.length - 1 ? "sm:border-r" : ""}
+                border-b border-t border-l
                 ${i === 0 ? "sm:border-l" : ""}
               `}
             >

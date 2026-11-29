@@ -11,9 +11,8 @@ type SourceFilter = "all" | Signal["source"];
 
 const tabs: { key: SourceFilter; label: string }[] = [
   { key: "github", label: "GitHub" },
-  { key: "hackernews", label: "Hacker News" },
   { key: "arxiv", label: "arXiv" },
-  { key: "blog", label: "Tech Blogs" },
+  { key: "huggingface", label: "Hugging Face" },
 ];
 
 const container = {
@@ -47,7 +46,7 @@ export function SignalList({ signals, sources }: { signals: Signal[]; sources: S
       {/* Section header */}
       <div className="mb-6 border-b-4 border-[#111111] pb-3">
         <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#737373]">
-          Trending
+          The Wire
         </h2>
       </div>
 

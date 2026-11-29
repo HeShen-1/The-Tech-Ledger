@@ -73,9 +73,9 @@ const zh: ChromeCopy = {
   },
   footer: {
     tagline: "Real-time tech intelligence. No noise. Just signal.",
-    poweredBy: "Powered by Firecrawl, Tavily & Exa.",
+    poweredBy: "Signals from GitHub Trending, arXiv and Hugging Face. Market data from THS and Eastmoney.",
     sourcesHeading: "Data Sources",
-    sources: ["GitHub Trending", "Hacker News", "arXiv", "Engineering Blogs"],
+    sources: ["GitHub Trending", "arXiv", "Hugging Face", "THS", "Eastmoney"],
     infoHeading: "Info",
     about: "About",
     api: "API",
@@ -120,9 +120,9 @@ const en: ChromeCopy = {
   },
   footer: {
     tagline: "Real-time tech intelligence. No noise. Just signal.",
-    poweredBy: "Powered by Firecrawl, Tavily & Exa.",
+    poweredBy: "Signals from GitHub Trending, arXiv and Hugging Face. Market data from THS and Eastmoney.",
     sourcesHeading: "Data Sources",
-    sources: ["GitHub Trending", "Hacker News", "arXiv", "Engineering Blogs"],
+    sources: ["GitHub Trending", "arXiv", "Hugging Face", "THS", "Eastmoney"],
     infoHeading: "Info",
     about: "About",
     api: "API",

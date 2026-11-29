@@ -26,6 +26,12 @@ function plural(n: number, word: string, pluralForm?: string): string {
   return `${n} ${word}s`;
 }
 
+/**
+ * Editorial scaffolding for the live report page. It renders from whatever the
+ * current Sources returned; a retired Source simply has no paragraph. Stored
+ * snapshots are rendered by the report pages from their own fields, so old
+ * `hackernews` / `blog` keys never reach this component.
+ */
 export function AiReport({
   trending,
   sources,
@@ -43,15 +49,10 @@ export function AiReport({
   }
 
   const ghTop = topBySource(signals, "github", 3);
-  const hnTop = topBySource(signals, "hackernews", 2);
   const arxivTop = topBySource(signals, "arxiv", 2);
-  const blogTop = topBySource(signals, "blog", 2);
+  const hfTop = topBySource(signals, "huggingface", 2);
   const cats = topCategories(signals, 4);
   const ghSource = sources.sources.find((s) => s.name === "GitHub Trending");
-  const hnSource = sources.sources.find((s) => s.name === "Hacker News");
-  const arxivSource = sources.sources.find((s) => s.name === "arXiv Papers");
-  const blogSource = sources.sources.find((s) => s.name === "Tech Blogs");
-
   const totalSources = new Set(signals.map((s) => s.source)).size;
 
   return (
@@ -67,21 +68,16 @@ export function AiReport({
             {" "}The lead story comes from GitHub Trending, where{" "}
             <strong className="font-bold text-[#111111]">{ghTop[0].title}</strong>{" "}
             earned <strong className="font-bold text-[#111111]">{ghTop[0].scoreLabel}</strong>
-            {ghTop[1] && (
-              <>
-                , followed by <strong className="font-bold text-[#111111]">{ghTop[1].title}</strong>{" "}
-                ({ghTop[1].scoreLabel})
-              </>
-            )}
-            {ghTop[2] && (
-              <>
-                {" "}and <strong className="font-bold text-[#111111]">{ghTop[2].title}</strong>{" "}
-                ({ghTop[2].scoreLabel})
-              </>
-            )}
-            .
           </>
         )}
+        {hfTop[0] && (
+          <>
+            , while Hugging Face&apos;s trending list is led by{" "}
+            <strong className="font-bold text-[#111111]">{hfTop[0].title}</strong>{" "}
+            ({hfTop[0].scoreLabel})
+          </>
+        )}
+        .
       </p>
 
       {/* Source breakdown */}
@@ -131,41 +127,23 @@ export function AiReport({
         </p>
       )}
 
-      {blogTop.length > 0 && (
+      {hfTop.length > 0 && (
         <p>
-          <strong className="font-bold text-[#111111]">Engineering Blogs</strong>{" "}
-          added {plural(blogTop.length, "story")}
-          {blogTop[0] && (
+          <strong className="font-bold text-[#111111]">Hugging Face Trending</strong>{" "}
+          put {plural(hfTop.length, "model")} on the board
+          {hfTop[0] && (
             <>
               , led by{" "}
-              <strong className="font-bold text-[#111111]">{blogTop[0].title}</strong>
+              <strong className="font-bold text-[#111111]">{hfTop[0].title}</strong>
             </>
           )}
-          {blogTop[1] && (
+          {hfTop[1] && (
             <>
               {" "}and{" "}
-              <strong className="font-bold text-[#111111]">{blogTop[1].title}</strong>
+              <strong className="font-bold text-[#111111]">{hfTop[1].title}</strong>
             </>
           )}
-          . The Tech Blogs source covers 9 domains including GitHub&apos;s engineering blog,
-          Stack Overflow, Meta Engineering, Stripe, Cloudflare, and Netflix Tech Blog.
-        </p>
-      )}
-
-      {hnSource && hnTop.length > 0 && (
-        <p>
-          <strong className="font-bold text-[#111111]">Hacker News</strong>{" "}
-          contributed {plural(hnTop.length, "story")} after deduplication
-          {hnTop[0] && (
-            <>
-              , featuring{" "}
-              <strong className="font-bold text-[#111111]">{hnTop[0].title}</strong>
-            </>
-          )}
-          .{" "}
-          {hnTop.length <= 2
-            ? "HN discussions showed significant overlap with content from other sources, suggesting broad consensus on today's important stories."
-            : "The HN front page is active with diverse technical discussions."}
+          .
         </p>
       )}
 

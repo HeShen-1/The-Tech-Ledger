@@ -1,0 +1,57 @@
+[
+  {
+    "_id": "6afb9f510fb9a883000fc9f5",
+    "id": "thinkingmachines/Inkling-2-Mini",
+    "author": "thinkingmachines",
+    "gated": false,
+    "lastModified": "2026-11-24T18:23:36Z",
+    "likes": 6668,
+    "trendingScore": 772.5,
+    "private": false,
+    "downloads": 211843,
+    "tags": ["transformers", "safetensors", "image-text-to-text", "conversational", "moe"],
+    "pipeline_tag": "image-text-to-text",
+    "library_name": "transformers",
+    "createdAt": "2026-11-17T00:26:57Z",
+    "modelId": "thinkingmachines/Inkling-2-Mini"
+  },
+  {
+    "_id": "6afb9f510fb9a883000fc9f6",
+    "id": "Qwen/Qwen4-Coder-32B-Instruct",
+    "author": "Qwen",
+    "gated": true,
+    "lastModified": "2026-11-26T09:12:01Z",
+    "likes": 4210,
+    "trendingScore": 611,
+    "private": false,
+    "downloads": 98765,
+    "tags": ["transformers", "text-generation", "qwen4"],
+    "pipeline_tag": "text-generation",
+    "library_name": "transformers",
+    "createdAt": "2026-11-20T12:00:00Z",
+    "modelId": "Qwen/Qwen4-Coder-32B-Instruct"
+  },
+  {
+    "_id": "6afb9f510fb9a883000fc9f7",
+    "id": "acme/private-experiment",
+    "author": "acme",
+    "gated": false,
+    "likes": 12,
+    "trendingScore": 3.25,
+    "private": true,
+    "downloads": 0,
+    "tags": ["transformers"],
+    "pipeline_tag": "text-classification",
+    "createdAt": "2026-11-20T12:00:00Z"
+  },
+  {
+    "_id": "6afb9f510fb9a883000fc9f8",
+    "id": "legacy/untitled-model",
+    "author": "legacy",
+    "likes": 88,
+    "private": false,
+    "downloads": 1500,
+    "tags": ["pytorch"],
+    "createdAt": "2026-11-01T08:30:00Z"
+  }
+]

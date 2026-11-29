@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/L0myrzrt2iKcr6+2FZ+ET9w4Qjw</id>
+  <title>arXiv Query: search_query=cat:cs.AI OR cat:cs.LG OR cat:cs.CL&amp;id_list=&amp;start=0&amp;max_results=15</title>
+  <updated>2026-11-29T12:00:05Z</updated>
+  <opensearch:itemsPerPage xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">15</opensearch:itemsPerPage>
+  <entry>
+    <id>http://arxiv.org/abs/2611.34942v1</id>
+    <title>Spectrum Adaptation of AI-Native Autoencoder Communications with Transfer Learning</title>
+    <updated>2026-11-25T18:59:57Z</updated>
+    <link href="https://arxiv.org/abs/2611.34942v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.34942v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>End-to-end physical-layer learning replaces separate modulation, coding, and detection operations with an autoencoder (AE) that consists of a jointly trained encoder-decoder pair at the transmitter and the receiver. This paper studies AI-native communications with AEs and quantifies the sensitivity to training-test mismatch in channel models.</summary>
+    <category term="cs.NI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-25T18:59:57Z</published>
+    <arxiv:primary_category term="cs.NI"/>
+    <author><name>Yalin E. Sagduyu</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.34938v1</id>
+    <title>Tokenisation is not in APX</title>
+    <updated>2026-11-25T18:59:38Z</updated>
+    <link href="https://arxiv.org/abs/2611.34938v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.34938v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In this paper, we prove that, unless P=NP, no polynomial-time algorithm can find a tokeniser whose objective is within any constant factor of the optimum, meaning that tokenisation is not in the APX complexity class. We prove this for direct and bottom-up tokenisation, under both compression and unigram log-likelihood objectives.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-25T18:59:38Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author><name>Violeta Kastreva</name></author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.34900v2</id>
+    <title>Re-evaluating sparse attention &amp; long-context recall</title>
+    <updated>2026-11-25T18:40:00Z</updated>
+    <link href="https://arxiv.org/abs/2611.34900v2" rel="alternate" type="text/html"/>
+    <summary>A controlled comparison of sparse-attention variants on long-context recall tasks, with equalised parameter budgets.</summary>
+    <published>2026-11-25T18:40:00Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author><name>Ada Example</name></author>
+  </entry>
+  <entry>
+    <id>https://example.com/not-a-paper</id>
+    <title>This entry is not an arXiv abstract and must be skipped</title>
+    <published>2026-11-25T18:00:00Z</published>
+  </entry>
+</feed>

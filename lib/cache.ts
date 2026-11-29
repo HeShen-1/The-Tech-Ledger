@@ -3,10 +3,10 @@ import type { TrendingResponse, SourcesResponse } from "./types";
 
 const SOURCES_KEY = "sources:latest";
 /** 最近一次成功抓取，无过期时间：上游全挂时用它兜底 */
-const LAST_GOOD_KEY = "trending:last";
+const LAST_GOOD_KEY = "trending:last:v3";
 /** 结构变更时递增，避免旧缓存被当成新结构读出来 */
-const KEY_VERSION = "v2";
-const DEFAULT_TTL = 300;
+const KEY_VERSION = "v3";
+const SOURCES_TTL = 300;
 
 /**
  * 唯一的可用性判定。`@vercel/kv` 需要 REST URL + TOKEN；只有 `KV_URL`
@@ -23,25 +23,29 @@ export function kvAvailable(): boolean {
   return configured && !placeholder;
 }
 
-/** 缓存键按 UTC 日期滚动（文档承诺的是 UTC，不是服务器本地时区） */
-function dailyKey(now = new Date()): string {
-  return `trending:daily:${KEY_VERSION}:${now.toISOString().slice(0, 10)}`;
+/**
+ * 缓存键按 UTC 小时滚动（文档承诺的是 UTC，不是服务器本地时区）。
+ * 同一个小时的并发/重复读取共用一份数据，跨小时自动换新。
+ */
+function hourlyKey(prefix: string, now = new Date()): string {
+  return `${prefix}:${KEY_VERSION}:${now.toISOString().slice(0, 13)}`;
 }
 
-function secondsUntilUtcMidnight(now = new Date()): number {
-  const midnight = Date.UTC(
+function secondsUntilNextUtcHour(now = new Date()): number {
+  const nextHour = Date.UTC(
     now.getUTCFullYear(),
     now.getUTCMonth(),
-    now.getUTCDate() + 1,
+    now.getUTCDate(),
+    now.getUTCHours() + 1,
   );
   // 至少 1 秒：Redis 的 ex:0 是非法过期时间
-  return Math.max(1, Math.floor((midnight - now.getTime()) / 1000));
+  return Math.max(1, Math.floor((nextHour - now.getTime()) / 1000));
 }
 
 export async function getCachedTrending(): Promise<TrendingResponse | null> {
   if (!kvAvailable()) return null;
   try {
-    return await kv.get<TrendingResponse>(dailyKey());
+    return await kv.get<TrendingResponse>(hourlyKey("trending:hourly"));
   } catch (error) {
     console.error("[cache] KV read failed:", error);
     return null;
@@ -51,7 +55,7 @@ export async function getCachedTrending(): Promise<TrendingResponse | null> {
 export async function setCachedTrending(data: TrendingResponse): Promise<void> {
   if (!kvAvailable()) return;
   try {
-    await kv.set(dailyKey(), data, { ex: secondsUntilUtcMidnight() });
+    await kv.set(hourlyKey("trending:hourly"), data, { ex: secondsUntilNextUtcHour() });
   } catch (error) {
     console.error("[cache] KV write failed:", error);
   }
@@ -86,7 +90,7 @@ export async function getCachedSources(): Promise<SourcesResponse | null> {
   }
 }
 
-export async function setCachedSources(data: SourcesResponse, ttl = DEFAULT_TTL): Promise<void> {
+export async function setCachedSources(data: SourcesResponse, ttl = SOURCES_TTL): Promise<void> {
   if (!kvAvailable()) return;
   try {
     await kv.set(SOURCES_KEY, data, { ex: ttl });
