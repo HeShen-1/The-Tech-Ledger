@@ -1,0 +1,101 @@
+{
+  "status_code": 0,
+  "status_msg": "success",
+  "data": {
+    "stock_list": [
+      {
+        "market": 17,
+        "code": "600410",
+        "rate": "340755.0",
+        "rise_and_fall": 10.0,
+        "name": "华胜天成",
+        "analyse": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "analyse_title": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "hot_rank_chg": 0,
+        "topic": null,
+        "tag": {
+          "concept_tag": ["云计算", "网络安全"],
+          "popularity_tag": "持续上榜"
+        },
+        "order": 1
+      },
+      {
+        "market": 33,
+        "code": "300308",
+        "rate": "210330.0",
+        "rise_and_fall": 6.82,
+        "name": "中际旭创",
+        "analyse": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "analyse_title": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "hot_rank_chg": 2,
+        "topic": null,
+        "tag": {
+          "concept_tag": ["共封装光学(CPO)", "算力租赁", "光通信"],
+          "popularity_tag": "新上榜"
+        },
+        "order": 2
+      },
+      {
+        "market": 33,
+        "code": "002371",
+        "rate": "188420.0",
+        "rise_and_fall": 4.25,
+        "name": "北方华创",
+        "analyse": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "analyse_title": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "hot_rank_chg": -1,
+        "topic": null,
+        "tag": {
+          "concept_tag": ["半导体", "芯片概念"],
+          "popularity_tag": "持续上榜"
+        },
+        "order": 3
+      },
+      {
+        "market": 33,
+        "code": "300124",
+        "rate": "152900.0",
+        "rise_and_fall": 2.11,
+        "name": "汇川技术",
+        "analyse": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "analyse_title": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "hot_rank_chg": 0,
+        "topic": null,
+        "tag": {
+          "concept_tag": ["人形机器人", "减速器"],
+          "popularity_tag": "持续上榜"
+        },
+        "order": 4
+      },
+      {
+        "market": 17,
+        "code": "600519",
+        "rate": "90060.0",
+        "rise_and_fall": -1.2,
+        "name": "贵州茅台",
+        "analyse": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "analyse_title": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "hot_rank_chg": 0,
+        "topic": null,
+        "tag": {
+          "concept_tag": ["白酒", "消费"],
+          "popularity_tag": "持续上榜"
+        },
+        "order": 5
+      },
+      {
+        "market": 17,
+        "code": "600000",
+        "rate": "80010.0",
+        "rise_and_fall": 0.4,
+        "name": "浦发银行",
+        "analyse": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "analyse_title": "VENDOR-COMMENTARY-MUST-NOT-LEAK",
+        "hot_rank_chg": 0,
+        "topic": null,
+        "tag": null,
+        "order": 6
+      }
+    ]
+  }
+}
