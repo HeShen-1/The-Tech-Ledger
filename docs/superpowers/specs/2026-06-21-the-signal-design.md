@@ -1,6 +1,6 @@
 # The Tech Ledger — 设计规格书
 
-> **Note:** This spec has evolved since the original design session. See `CLAUDE.md` for the current design system and `docs/PRD.md` for the current feature set. This document is preserved for historical reference and as the original design direction.
+> **Note:** This spec has evolved since the original design session. See `AGENTS.md` for the current design system and `docs/PRD.md` for the current feature set. This document is preserved for historical reference and as the original design direction.
 
 > 实时科技热点追踪网站 | Ink & Paper 纸媒美学 | Vercel 部署
 > 2026-06-21

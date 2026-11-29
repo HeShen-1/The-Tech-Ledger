@@ -1,109 +1,206 @@
 <div align="center">
 
-# The Tech Ledger（科技账本）
+# The Tech Ledger 科技账本
 
-[![Vercel Deploy](https://img.shields.io/github/deployments/HeShen-1/The-Tech-Ledger/production?label=Vercel&logo=vercel&logoColor=white&style=flat-square)](https://the-tech-ledger.vercel.app)
-[![License](https://img.shields.io/badge/license-Apache%202.0-%23D2211D?style=flat-square)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js&style=flat-square)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white&style=flat-square)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white&style=flat-square)](https://tailwindcss.com)
-[![CI](https://img.shields.io/github/actions/workflow/status/HeShen-1/The-Tech-Ledger/ci.yml?label=CI&logo=githubactions&logoColor=white&style=flat-square)](https://github.com/HeShen-1/The-Tech-Ledger/actions)
+**所有值得印刷的科技新闻。**
 
-> 实时科技热点聚合器 · 新闻印刷编辑设计 · Vercel 部署
+一份面向软件工程与 AI 研究的数字大报 —— 它盯着 GitHub、Hacker News、arXiv 和工程博客，给真正在动的东西排序，并亲手写出社论。
 
-**「所有值得印刷的科技新闻。」** — 追踪软件工程和 AI 研究热点的数字报纸，以印刷品的权威感和清晰度呈现。
+[![在线地址](https://img.shields.io/badge/live-the--tech--ledger.vercel.app-black?style=flat-square&logo=vercel&logoColor=white)](https://the-tech-ledger.vercel.app)
+[![CI](https://img.shields.io/github/actions/workflow/status/HeShen-1/The-Tech-Ledger/ci.yml?label=ci&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/HeShen-1/The-Tech-Ledger/actions)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/license-Apache--2.0-D2211D?style=flat-square)](LICENSE)
 
-🔗 **在线地址:** [the-tech-ledger.vercel.app](https://the-tech-ledger.vercel.app)
-
-[English](README.md) · [简体中文](README_ZH.md)
+[在线地址](https://the-tech-ledger.vercel.app) · [日报](https://the-tech-ledger.vercel.app/news) · [报告](https://the-tech-ledger.vercel.app/reports) · [关于](https://the-tech-ledger.vercel.app/about) · [English](README.md)
 
 </div>
 
 ---
 
-## 功能特性
+## 为什么做这个
 
-- **热点追踪** — 来自 GitHub、Hacker News、arXiv 和工程博客的实时信号，带分源时效衰减
-- **来源筛选** — 标签页切换数据来源，金银铜奖牌排序
-- **AI 编辑报告** — DeepSeek v4-flash 生成每日报纸风格编辑摘要；周报/月报通过摘要合成管道生成
-- **报告档案** — 基于日历的导航，含日/周/月报告页面，Vercel Cron 每日快照
-- **新闻印刷设计** — 零圆角，Playfair Display + Lora + Inter + JetBrains Mono 字体，Beige Paper 纹理，点状网格叠加，可见网格线，硬阴影悬停
+大多数「热点」信息流只是一堵链接墙。这个项目只回答一个更窄的问题：**过去 24 小时里，发生了什么值得一线工程师知道的变化？**
 
----
+信号按来源各自的半衰期衰减，所以 6 小时前的 GitHub 爆发会排在一周前的 arXiv 论文前面；跨源重复项会合并成一条；当天结果再由 LLM 主编写成散文 —— 导语、分源分析、展望。此外还有一份全自动的 AI 行业日报，每天上午 10:00 刊发。
 
-## 技术栈
+## 目录
 
-| 层 | 技术 |
-|-------|-----------|
-| 框架 | Next.js 14+ (App Router) |
-| 语言 | TypeScript 5.x (strict) |
-| 样式 | Tailwind CSS 3.4+, 自定义 CSS 工具类 |
-| 动画 | Framer Motion 11+ |
-| 缓存 | Vercel KV（每日 TTL） |
-| 数据：抓取 | [Firecrawl](https://firecrawl.dev) |
-| 数据：搜索 | [Tavily](https://tavily.com) |
-| 数据：语义 | [Exa](https://exa.ai) |
-| AI：摘要 | [DeepSeek v4-flash](https://api-docs.deepseek.com) |
-| 图标 | [Lucide](https://lucide.dev) |
-
----
-
-## 快速开始
-
-```bash
-npm install
-cp .env.example .env.local
-# 在 .env.local 中填入 API keys
-npm run dev
-```
-
-### 所需 API Keys
-
-| Key | 服务 | 获取地址 |
-|-----|---------|-----------|
-| `FIRECRAWL_API_KEY` | 网页抓取 | [firecrawl.dev](https://firecrawl.dev) |
-| `TAVILY_API_KEY` | AI 搜索 | [tavily.com](https://tavily.com) |
-| `EXA_API_KEY` | 语义搜索 | [exa.ai](https://exa.ai) |
-| `DEEPSEEK_API_KEY` | AI 摘要 | [platform.deepseek.com](https://platform.deepseek.com) |
-| `REFRESH_TOKEN` | 缓存刷新 | 任意随机字符串 |
-
-没有 API key 时，网站正常渲染但显示零信号。
-
----
-
-## CI/CD
-
-每次推送到 `main` 自动运行：
-
-- **TypeCheck + Lint + Build** — `tsc --noEmit` → `next lint` → `npm run build`
-- **安全审计** — `npm audit`
-- **密钥扫描** — Gitleaks 检测硬编码密钥
-- **Vercel 自动部署** — 构建通过后自动上线
-
----
-
-## 设计系统
-
-The Tech Ledger 遵循严格的 **Newsprint** 设计语言：
-
-- **零圆角** — 每个元素都是锋利边缘
-- **无软阴影** — 悬停使用硬偏移 `box-shadow: 4px 4px 0 #111`
-- **无暗色模式** — 仅浅色（`#F9F9F7` 背景）
-- **可见网格** — 边框被强调，而非隐藏
-- **字体层级** — Playfair Display（标题），Lora（正文），Inter（UI），JetBrains Mono（数据）
-
-详见 [CLAUDE.md](CLAUDE.md)。
-
----
+- [截图](#截图)
+- [功能](#功能)
+- [技术栈](#技术栈)
+- [架构](#架构)
+- [快速开始](#快速开始)
+- [命令](#命令)
+- [项目结构](#项目结构)
+- [设计系统](#设计系统)
+- [部署](#部署)
+- [参与贡献](#参与贡献)
+- [许可证](#许可证)
 
 ## 截图
 
-| 首页 Trending | Reports 报告 | About 关于 |
+| 热点版 | 报告档案 | 关于 |
 |:---:|:---:|:---:|
-| ![Hero](public/screenshot-hero.png) | ![Reports](public/screenshot-reports.png) | ![About](public/screenshot-about.png) |
+| ![热点](public/screenshot-hero.png) | ![报告](public/screenshot-reports.png) | ![关于](public/screenshot-about.png) |
 
----
+## 功能
+
+**热点版**
+
+- 四源合一排序流 —— GitHub Trending、Hacker News、工程博客、arXiv
+- 按源衰减（半衰期 6h / 12h / 48h / 168h），而非一个全局分数
+- 跨源去重：URL 归一化 + 标题 Levenshtein 相似度
+- 来源筛选与金银铜排序，配实时跑马灯与来源健康面板
+
+**社论**
+
+- DeepSeek 生成报纸风格社论 —— 散文体，不是要点罗列
+- 日报、周报、月报；周报与月报由下层摘要再合成
+- 每日快照的日历档案
+- 重新生成有节流：前三条信号变化 **且** 间隔超过 6 小时
+
+**每日 AI 日报**
+
+- 已刊发 72 期，每天一个 JSON 文件
+- 每条都有独立阅读页（`/digest/[date]/[n]`），附原始来源
+- RSS：[`/feed/digest.xml`](https://the-tech-ledger.vercel.app/feed/digest.xml)
+- 由脚本发布：markdown → JSON → 提交 → 推送 → 部署
+
+**工程卫生**
+
+- 每日 KV 缓存，TTL 到 UTC 零点；在途请求去重，冷启动不会放大上游调用
+- 缓存过期兜底 —— 单个来源挂掉只会降级页面，不会把页面打崩
+- 每次推送都跑 CI：`tsc --noEmit`、`next lint`、`next build`、`npm audit`、Gitleaks 密钥扫描
+
+## 技术栈
+
+| 层 | 选择 |
+|---|---|
+| 框架 | Next.js 14（App Router、RSC、Route Handlers） |
+| 语言 | TypeScript 5，strict |
+| 样式 | Tailwind CSS 3.4 + 自定义 CSS 变量 |
+| 动效 | Framer Motion 11 |
+| 缓存 | Vercel KV（Redis） |
+| 抓取 | [Firecrawl](https://firecrawl.dev) |
+| 搜索 | [Tavily](https://tavily.com) |
+| 语义 | [Exa](https://exa.ai) |
+| 社论 | [DeepSeek](https://api-docs.deepseek.com)（`deepseek-v4-flash`） |
+| 图标 | [Lucide](https://lucide.dev) |
+| 托管 | Vercel |
+
+## 架构
+
+```
+浏览器
+  └─ Next.js SSR（App Router）
+       ├─ getTrending()  →  KV 命中？ ── 是 ─→ 渲染
+       │                     │ 否
+       │                     └→ Promise.allSettled(Firecrawl, Tavily, Exa)
+       │                          → 去重 → 时效衰减排序 → 写 KV
+       ├─ lib/digest.ts  →  content/digest/*.json  →  /news、/digest/…、RSS
+       └─ lib/reports.ts →  KV 快照 + DeepSeek  →  /reports、周报、月报
+```
+
+快照采集由每天一次的 cron（`0 6 * * *`）触发 `POST /api/reports/snapshot`。Vercel Hobby 只允许一个 cron，所以所有周期性工作都收进这一次请求里。
+
+## 快速开始
+
+**前置条件：** Node.js 20+（CI 用 22）与 npm。
+
+```bash
+git clone https://github.com/HeShen-1/The-Tech-Ledger.git
+cd The-Tech-Ledger
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+打开 [http://localhost:3000](http://localhost:3000)。
+
+没有任何密钥也能跑 —— 页面正常渲染，只是信号为零，不会报错。要看到真实数据再填密钥：
+
+| 变量 | 必需 | 用途 |
+|---|:---:|---|
+| `FIRECRAWL_API_KEY` | 取 GitHub 时 | 抓取 GitHub Trending |
+| `TAVILY_API_KEY` | 取搜索时 | Hacker News 与博客搜索 |
+| `EXA_API_KEY` | 取语义时 | 语义发现 |
+| `DEEPSEEK_API_KEY` | 生成社论时 | 社论生成 |
+| `REFRESH_TOKEN` | 跑 cron 时 | 保护缓存刷新与快照接口 |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | 要缓存时 | 由 Vercel KV 自动注入；缺失则无缓存运行 |
+
+## 命令
+
+| 命令 | 作用 |
+|---|---|
+| `npm run dev` | 开发服务器，:3000 |
+| `npm run build` | 生产构建（601 个预渲染页面） |
+| `npm start` | 启动生产构建 |
+| `npm run lint` | 通过 `next lint` 跑 ESLint |
+| `npx tsc --noEmit` | 类型检查 |
+
+日报发布（维护者用）：
+
+```bash
+bash scripts/publish-digest.sh path/to/digest.md
+```
+
+## 项目结构
+
+```
+app/                  路由：/、/news、/digest、/feed、/reports、/about、/api
+components/           导航、报头、跑马灯、信号卡、日历、社论展示
+lib/
+  aggregator.ts       抓取 → 去重 → 排序 → 缓存
+  sources.ts          Firecrawl / Tavily / Exa 客户端
+  dedup.ts            URL 归一化 + 标题相似度
+  ai-summary.ts       DeepSeek 社论生成
+  reports.ts          快照采集 + 周报/月报合成
+  digest.ts           日报 JSON 读取
+  cache.ts            KV 封装（全部带守卫）
+content/digest/       已刊发日报，每天一个 JSON
+scripts/              日报发布流水线
+docs/                 PRD、架构、agent 文档
+.agents/skills/       项目级 agent 技能
+```
+
+## 设计系统
+
+这是刻意设定的约束，不是主题：**Newsprint**（新闻印刷）。
+
+- **零圆角**，所有元素，无例外
+- **无软阴影** —— 悬停用硬偏移 `4px 4px 0 #111111`
+- **只有浅色。** 无暗色模式、无渐变、无模糊
+- **边框即结构。** 可见网格线承担布局
+- **红色（`#CC0000`）占比低于 1%** —— 徽标、悬停下划线、主按钮
+- **字体：** Playfair Display（标题）、Lora（正文）、Inter（UI）、JetBrains Mono（数据）
+- **动效：** 快而机械，只动 `transform`/`opacity`，尊重 `prefers-reduced-motion`
+
+设计变量在 `app/globals.css` 与 `tailwind.config.ts`。
+
+## 部署
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/HeShen-1/The-Tech-Ledger)
+
+1. 把仓库导入 Vercel —— 会自动识别 Next.js 预设。
+2. 接一个 KV 存储（Dashboard → Storage → KV），`KV_*` 变量会自动注入。
+3. 配置 `FIRECRAWL_API_KEY`、`TAVILY_API_KEY`、`EXA_API_KEY`、`DEEPSEEK_API_KEY` 与 `REFRESH_TOKEN`。
+4. 启用快照 cron 前，先把 `vercel.json` 里 cron 路径上的占位 token 换掉。
+
+每次推送到 `main` 都会构建并部署；每日 cron 采集供 `/reports` 使用的快照。
+
+## 参与贡献
+
+- Issue 记在 [GitHub Issues](https://github.com/HeShen-1/The-Tech-Ledger/issues)（`gh issue create`）。
+- 先读 [`AGENTS.md`](AGENTS.md) —— 里面记着设计铁律、缓存不变量和两条容易被破坏的数据管道。
+- 开 PR 之前：`npx tsc --noEmit && npm run lint && npm run build`。
+- `content/digest/**` 是只追加的生产数据，不要改写已刊发的期数。
 
 ## 许可证
 
-Apache License 2.0 — 参见 [LICENSE](LICENSE)。
+[Apache License 2.0](LICENSE) © 2026 HeShen
+
+## 致谢
+
+站在 [Firecrawl](https://firecrawl.dev)、[Tavily](https://tavily.com)、[Exa](https://exa.ai)、[DeepSeek](https://www.deepseek.com) 和 [Vercel](https://vercel.com) 的肩膀上。

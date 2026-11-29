@@ -68,7 +68,7 @@ the-signal/
 ├── docs/
 │   ├── PRD.md
 │   └── ARCHITECTURE.md
-├── CLAUDE.md
+├── AGENTS.md
 ├── .env.example
 ├── vercel.json
 ├── next.config.ts

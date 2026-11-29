@@ -93,7 +93,7 @@ the-signal/
 │   └── superpowers/
 │       ├── specs/              # Design specifications
 │       └── plans/              # Implementation plans
-├── CLAUDE.md                   # AI agent instructions
+├── AGENTS.md                   # AI agent instructions
 ├── .env.example                # Environment variable template
 ├── vercel.json                 # Vercel deployment config
 ├── next.config.ts              # Next.js configuration
