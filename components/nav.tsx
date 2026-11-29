@@ -3,23 +3,29 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { LiveIndicator } from "./live-indicator";
 import { Github, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+// Front Page v2 (#5): the nav carries only the destinations that exist now.
+// /status and /search are retired (301s in next.config.mjs); the API page moved
+// to the footer. Search returns as a global overlay in a later ticket.
 const links = [
-  { href: "/", label: "Trending" },
   { href: "/news", label: "News" },
-  { href: "/search", label: "Search" },
   { href: "/reports", label: "Reports" },
-  { href: "/status", label: "Status" },
-  { href: "/api", label: "API" },
   { href: "/about", label: "About" },
 ];
+
+function isCurrent(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function Nav() {
   const { scrollY } = useScroll();
   const borderOpacity = useTransform(scrollY, [0, 50], [0, 1]);
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState("New York");
+  const pathname = usePathname();
 
   useEffect(() => {
     fetch("https://ipapi.co/json/")
@@ -47,9 +53,13 @@ export function Nav() {
 
       <nav className="mx-auto flex max-w-screen-xl items-center justify-between px-4 py-4" aria-label="Main navigation">
         <div className="flex items-center gap-8">
-          <a href="/" className="font-serif text-lg font-black tracking-tight text-[#111111]">
+          <Link
+            href="/"
+            className="font-serif text-lg font-black tracking-tight text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
+            aria-label="The Tech Ledger — home"
+          >
             THE TECH LEDGER
-          </a>
+          </Link>
           <div className="hidden items-center gap-3 lg:flex border border-[#111111] px-3 py-1">
             <div className="h-4 w-px bg-[#E5E5E0]" />
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#737373]">
@@ -58,13 +68,18 @@ export function Nav() {
           </div>
           <div className="hidden gap-6 md:flex">
             {links.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
-                className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#737373] transition-colors duration-200 hover:text-[#CC0000]"
+                aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
+                className={`font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] ${
+                  isCurrent(pathname, l.href)
+                    ? "text-[#111111] underline decoration-[#111111] decoration-2 underline-offset-[6px]"
+                    : "text-[#737373]"
+                }`}
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -74,7 +89,7 @@ export function Nav() {
             href="https://github.com/HeShen-1/The-Tech-Ledger"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#111111] transition-colors duration-200 hover:text-[#CC0000]"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#111111] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             aria-label="View source on GitHub"
           >
             <Github className="h-5 w-5" />
@@ -82,7 +97,7 @@ export function Nav() {
           <LiveIndicator />
           <button
             onClick={() => setOpen(!open)}
-            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#111111] bg-transparent"
+            className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#111111] bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
           >
@@ -104,14 +119,17 @@ export function Nav() {
           }}
         >
           {links.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="block border-t border-[#E5E5E0] px-4 py-4 font-mono text-xs font-bold uppercase tracking-[0.15em] text-[#737373] transition-colors hover:bg-[#F5F5F5] hover:text-[#CC0000]"
+              aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
+              className={`block border-t border-[#E5E5E0] px-4 py-4 font-mono text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-[#F5F5F5] hover:text-[#CC0000] ${
+                isCurrent(pathname, l.href) ? "text-[#111111]" : "text-[#737373]"
+              }`}
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </motion.div>
       )}

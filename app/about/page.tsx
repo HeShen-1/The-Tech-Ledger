@@ -44,7 +44,77 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ===== Section 2: Mission ===== */}
+      {/* ===== Section 2: Brand landing ===== */}
+      <section className="mb-20 border-y-2 border-[#111111] py-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div>
+            <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
+              The Brand
+            </p>
+            <h2 className="max-w-2xl font-serif text-4xl font-black leading-[1.02] tracking-tight text-[#111111] sm:text-5xl">
+              One edition a day.
+              <span
+                className="mt-1 block w-fit italic"
+                style={{ borderBottom: "3px solid #CC0000", paddingBottom: "0.04em" }}
+              >
+                No infinite scroll.
+              </span>
+            </h2>
+            <p className="mt-6 max-w-xl font-body text-base leading-relaxed text-[#525252]">
+              The Tech Ledger is a daily broadsheet for the technology industry: a ranked front page, one
+              curated AI digest issue, and the reports that connect them. Everything is edited, dated and
+              attributed — so you can close the tab knowing what was worth your attention today.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/"
+                className="inline-flex min-h-[44px] items-center border border-[#111111] bg-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#F9F9F7] transition-colors duration-200 hover:bg-[#F9F9F7] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+              >
+                Today&rsquo;s edition &rarr;
+              </Link>
+              <Link
+                href="/news"
+                className="inline-flex min-h-[44px] items-center border border-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+              >
+                Browse the archive
+              </Link>
+              <Link
+                href="/reports"
+                className="inline-flex min-h-[44px] items-center border border-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+              >
+                Open the reports
+              </Link>
+            </div>
+          </div>
+
+          <aside className="self-start border border-[#111111] bg-[#F9F9F7]">
+            <div className="border-b border-[#111111] px-5 py-3">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#111111]">
+                The Ledger, in brief
+              </p>
+            </div>
+            <dl>
+              {[
+                ["Cadence", "Daily edition"],
+                ["Digest", "One curated AI issue"],
+                ["Reports", "Publish-triggered snapshots"],
+                ["Archive", "All published issues"],
+                ["Edition", "Vol. I · Digital"],
+              ].map(([term, detail]) => (
+                <div
+                  key={term}
+                  className="flex items-baseline justify-between gap-4 border-b border-[#E5E5E0] px-5 py-3 last:border-b-0"
+                >
+                  <dt className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#737373]">{term}</dt>
+                  <dd className="text-right font-serif text-sm font-bold text-[#111111]">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      {/* ===== Section 3: Mission ===== */}
       <section className="mb-20">
         <p className="mb-6 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
           The Mission
@@ -69,7 +139,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ===== Section 3: How It Works ===== */}
+      {/* ===== Section 4: How It Works ===== */}
       <section className="mb-20">
         <p className="mb-6 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
           How It Works
@@ -104,7 +174,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ===== Section 4: The Stack ===== */}
+      {/* ===== Section 5: The Stack ===== */}
       <section className="mb-20">
         <p className="mb-6 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
           The Stack
@@ -134,7 +204,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ===== Section 5: Edition ===== */}
+      {/* ===== Section 6: Edition ===== */}
       <section className="border-t-4 border-[#111111] pt-10">
         <p className="mb-6 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#737373]">
           Edition

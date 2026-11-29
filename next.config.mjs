@@ -1,5 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    // /status and /search are retired as destinations (Front Page v2, #5).
+    // Permanent redirects keep old links working; the request's query string is
+    // carried over, so /search?q=... lands on /news?q=....
+    return [
+      { source: "/status", destination: "/", statusCode: 301 },
+      { source: "/search", destination: "/news", statusCode: 301 },
+    ];
+  },
   experimental: {
     // content/digest 需要打进 serverless bundle：reports 页面与快照 API 在运行时读取
     outputFileTracingIncludes: {

@@ -3,7 +3,7 @@ import { Newspaper } from "lucide-react";
 const sourceList = ["GitHub Trending", "Hacker News", "arXiv", "Engineering Blogs"];
 const infoLinks = [
   { label: "About", href: "/about" },
-  { label: "API", href: "/api/trending" },
+  { label: "API", href: "/api" },
   { label: "Vercel ▲", href: "https://vercel.com" },
 ];
 
