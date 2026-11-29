@@ -29,6 +29,12 @@
     "多模态",
     "ChatGPT"
   ],
-  "attribution": "Hot list: 同花顺公开热度榜 · Index quotes: 东方财富公开行情数据。",
-  "disclaimer": "Not investment advice. 行情数据仅供技术观察，不构成任何投资建议。"
+  "attribution": {
+    "zh": "Hot list: 同花顺公开热度榜 · Index quotes: 东方财富公开行情数据。",
+    "en": "Hot list: THS public heat ranking · Index quotes: Eastmoney public market data."
+  },
+  "disclaimer": {
+    "zh": "Not investment advice. 行情数据仅供技术观察，不构成任何投资建议。",
+    "en": "Not investment advice. Market data is shown for technical observation only."
+  }
 }

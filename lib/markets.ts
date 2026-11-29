@@ -1,6 +1,11 @@
 import { getCachedMarkets, setCachedMarkets } from "./cache";
 import { parseEastmoneyIndices, parseThsHotList } from "./markets/parsers";
-import type { MarketHotName, MarketIndexQuote, MarketsResponse } from "./types";
+import type {
+  LocalizedText,
+  MarketHotName,
+  MarketIndexQuote,
+  MarketsResponse,
+} from "./types";
 import marketsConfig from "@/content/markets.json";
 
 /**
@@ -17,8 +22,9 @@ interface MarketsConfig {
   hotLimit: number;
   indexCodes: string[];
   conceptAllowList: string[];
-  attribution: string;
-  disclaimer: string;
+  /** Both editions read the same feed; the legal copy is the one localized field. */
+  attribution: LocalizedText;
+  disclaimer: LocalizedText;
 }
 
 const config = marketsConfig as MarketsConfig;

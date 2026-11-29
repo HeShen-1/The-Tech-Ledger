@@ -13,55 +13,66 @@ export function apiMetadata(locale: Locale): Metadata {
   };
 }
 
-const sources = [
-  {
-    name: "GitHub Trending",
-    role: "The Wire · code",
-    description:
-      "Parsed from the server-rendered HTML of github.com/trending (daily). The metric is stars gained today; no API key or paid crawler is involved.",
-    url: "https://github.com/trending",
-    endpoint: "github.com/trending",
-    icon: Github,
-  },
-  {
-    name: "arXiv",
-    role: "The Wire · research",
-    description:
-      "Recent cs.AI / cs.LG / cs.CL submissions from arXiv's official export API (Atom XML), newest first. Papers link to their abstract page, never to a listing.",
-    url: "https://info.arxiv.org/help/api/index.html",
-    endpoint: "export.arxiv.org/api/query",
-    icon: FileText,
-  },
-  {
-    name: "Hugging Face",
-    role: "The Wire · models",
-    description:
-      "Public models API sorted by trendingScore. The metric is the model's trending score; downloads and likes are shown as factual context.",
-    url: "https://huggingface.co/models",
-    endpoint: "huggingface.co/api/models",
-    icon: Flame,
-  },
-  {
-    name: "同花顺 THS",
-    role: "Markets · AI-chain names",
-    description:
-      "Public hot list, filtered through a concept-tag allow-list kept as content. Only factual fields (name, code, change, heat, concept tags) are published — never vendor commentary.",
-    url: "https://eq.10jqka.com.cn/",
-    endpoint: "dq.10jqka.com.cn (unofficial)",
-    icon: TrendingUp,
-  },
-  {
-    name: "东方财富 Eastmoney",
-    role: "Markets · index quotes",
-    description:
-      "Public index quotes for 上证指数, 深证成指 and 创业板指. Values are shown as received, attributed, with a not-investment-advice disclaimer.",
-    url: "https://quote.eastmoney.com/",
-    endpoint: "push2.eastmoney.com (unofficial)",
-    icon: LineChart,
-  },
-];
+/**
+ * The five endpoints the site reads. The Wire Sources are named in English in
+ * both editions; the two Chinese market vendors keep their local name on the
+ * Chinese page and an English name on `/en`, where no Chinese UI copy is allowed.
+ */
+function sourceEntries(locale: Locale) {
+  const zh = locale === "zh";
+  return [
+    {
+      name: "GitHub Trending",
+      role: "The Wire · code",
+      description:
+        "Parsed from the server-rendered HTML of github.com/trending (daily). The metric is stars gained today; no API key or paid crawler is involved.",
+      url: "https://github.com/trending",
+      endpoint: "github.com/trending",
+      icon: Github,
+    },
+    {
+      name: "arXiv",
+      role: "The Wire · research",
+      description:
+        "Recent cs.AI / cs.LG / cs.CL submissions from arXiv's official export API (Atom XML), newest first. Papers link to their abstract page, never to a listing.",
+      url: "https://info.arxiv.org/help/api/index.html",
+      endpoint: "export.arxiv.org/api/query",
+      icon: FileText,
+    },
+    {
+      name: "Hugging Face",
+      role: "The Wire · models",
+      description:
+        "Public models API sorted by trendingScore. The metric is the model's trending score; downloads and likes are shown as factual context.",
+      url: "https://huggingface.co/models",
+      endpoint: "huggingface.co/api/models",
+      icon: Flame,
+    },
+    {
+      name: zh ? "同花顺 THS" : "THS",
+      role: "Markets · AI-chain names",
+      description: zh
+        ? "Public hot list, filtered through a concept-tag allow-list kept as content. Only factual fields (name, code, change, heat, concept tags) are published — never vendor commentary."
+        : "Public hot list (Tonghuashun), filtered through a concept-tag allow-list kept as content. Only factual fields — name, code, change, heat, concept tags — are published; vendor commentary is never republished.",
+      url: "https://eq.10jqka.com.cn/",
+      endpoint: "dq.10jqka.com.cn (unofficial)",
+      icon: TrendingUp,
+    },
+    {
+      name: zh ? "东方财富 Eastmoney" : "Eastmoney",
+      role: "Markets · index quotes",
+      description: zh
+        ? "Public index quotes for 上证指数, 深证成指 and 创业板指. Values are shown as received, attributed, with a not-investment-advice disclaimer."
+        : "Public index quotes for the Shanghai Composite, Shenzhen Component and ChiNext. Values are shown as received, attributed, with a not-investment-advice disclaimer.",
+      url: "https://quote.eastmoney.com/",
+      endpoint: "push2.eastmoney.com (unofficial)",
+      icon: LineChart,
+    },
+  ];
+}
 
 export default function ApiPage({ locale }: { locale: Locale }) {
+  const sources = sourceEntries(locale);
   return (
     <main className="mx-auto max-w-screen-xl px-4 py-28">
       <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">

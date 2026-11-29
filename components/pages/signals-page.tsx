@@ -103,7 +103,13 @@ export default async function SignalsPage({ locale }: { locale: Locale }) {
         />
       </section>
 
-      <SignalsTabs signals={trending.signals} ages={ages} markets={markets} copy={tabsCopy} />
+      <SignalsTabs
+        signals={trending.signals}
+        ages={ages}
+        markets={markets}
+        copy={tabsCopy}
+        locale={locale}
+      />
 
       <Link
         href={localizedHref(locale, "/")}

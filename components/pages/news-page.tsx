@@ -38,9 +38,10 @@ export function newsMetadata(
   if (filters.date) query.set("date", filters.date);
   if (filters.source) query.set("source", filters.source);
   if (filters.q) query.set("q", filters.q);
+  const copy = getPageCopy(locale).news;
   return {
-    title: "News — The Tech Ledger",
-    description: getPageCopy(locale).news.metaDescription,
+    title: `${copy.title} — The Tech Ledger`,
+    description: copy.metaDescription,
     alternates: bilingualAlternates(locale, "/news", { query: query.toString() }),
   };
 }

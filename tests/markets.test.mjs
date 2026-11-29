@@ -75,6 +75,8 @@ test("the allow-list content covers the required concept families", () => {
       `allow-list is missing ${family}`,
     );
   }
-  assert.ok(config.attribution.length > 0);
-  assert.match(config.disclaimer, /not investment advice/i);
+  assert.ok(config.attribution.zh.length > 0);
+  assert.ok(config.attribution.en.length > 0);
+  assert.match(config.disclaimer.zh, /不构成/);
+  assert.match(config.disclaimer.en, /not investment advice/i);
 });

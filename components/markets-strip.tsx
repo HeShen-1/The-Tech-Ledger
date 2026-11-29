@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Locale } from "@/lib/i18n";
 import type { MarketsCopy } from "@/lib/page-copy";
 import { formatHeat, formatPrice, formatSignedPercent, moveColor } from "@/lib/format";
 import type { MarketsResponse } from "@/lib/types";
@@ -14,10 +15,12 @@ export default function MarketsStrip({
   markets,
   copy,
   viewAllHref,
+  locale,
 }: {
   markets: MarketsResponse;
   copy: MarketsCopy;
   viewAllHref: string;
+  locale: Locale;
 }) {
   if (!markets.healthy || markets.indices.length === 0) return null;
   const hot = markets.hot.slice(0, 5);
@@ -99,7 +102,7 @@ export default function MarketsStrip({
                     {copy.conceptsLabel} {entry.concepts.join(" / ")}
                   </span>
                   <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.12em] text-[#737373]">
-                    {formatHeat(entry.heat)}
+                    {formatHeat(entry.heat, locale)}
                   </span>
                 </li>
               ))}
@@ -109,11 +112,11 @@ export default function MarketsStrip({
       </div>
 
       <p className="border-b border-l border-r border-[#111111] px-4 py-2 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">
-        {markets.attribution}
+        {markets.attribution[locale]}
         <span className="mx-2" aria-hidden="true">
           &middot;
         </span>
-        <span className="font-bold uppercase text-[#525252]">{markets.disclaimer}</span>
+        <span className="font-bold uppercase text-[#525252]">{markets.disclaimer[locale]}</span>
       </p>
     </section>
   );

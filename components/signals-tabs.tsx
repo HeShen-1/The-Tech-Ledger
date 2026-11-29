@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { formatHeat, formatSignedPercent, moveColor } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
 import type { SignalsTabsCopy } from "@/lib/page-copy";
 import type { MarketsResponse, Signal, SourceKey } from "@/lib/types";
 
@@ -22,11 +23,13 @@ export function SignalsTabs({
   ages,
   markets,
   copy,
+  locale,
 }: {
   signals: Signal[];
   ages: Record<string, string>;
   markets: MarketsResponse;
   copy: SignalsTabsCopy;
+  locale: Locale;
 }) {
   const [tab, setTab] = useState<SignalsTab>("all");
 
@@ -144,7 +147,7 @@ export function SignalsTabs({
                     {formatSignedPercent(entry.changePercent)}
                   </td>
                   <td className="px-3 py-2 text-right font-mono text-[11px] text-[#525252]">
-                    {formatHeat(entry.heat)}
+                    {formatHeat(entry.heat, locale)}
                   </td>
                   <td className="px-3 py-2">
                     <span className="flex flex-wrap gap-1">
@@ -176,11 +179,11 @@ export function SignalsTabs({
       )}
 
       <p className="mt-3 border border-[#E5E5E0] px-3 py-2 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">
-        {markets.attribution}
+        {markets.attribution[locale]}
         <span className="mx-2" aria-hidden="true">
           &middot;
         </span>
-        <span className="font-bold uppercase text-[#525252]">{markets.disclaimer}</span>
+        <span className="font-bold uppercase text-[#525252]">{markets.disclaimer[locale]}</span>
       </p>
     </section>
   );

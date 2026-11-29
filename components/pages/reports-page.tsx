@@ -12,6 +12,8 @@ import { getSourceStatuses } from "@/lib/sources";
 export function reportsMetadata(locale: Locale): Metadata {
   return {
     title: "Reports — The Tech Ledger",
+    description:
+      "Daily snapshots of trending Signals, plus weekly and monthly synthesis editions.",
     alternates: bilingualAlternates(locale, "/reports"),
   };
 }

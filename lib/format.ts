@@ -1,5 +1,7 @@
 /** Pure formatting helpers shared by the Wire, Markets and the ticker. */
 
+import type { Locale } from "./i18n";
+
 /** Relative age for a Signal row. Server-rendered so hydration cannot drift. */
 export function formatAge(timestamp: string, now: number = Date.now()): string {
   const time = new Date(timestamp).getTime();
@@ -26,8 +28,18 @@ export function formatSignedPercent(value: number): string {
   return `${sign}${value.toFixed(2)}%`;
 }
 
-/** Heat is a large vendor count; keep it compact but honest. */
-export function formatHeat(value: number): string {
+/**
+ * Heat is a large vendor count; keep it compact but honest. The compact unit
+ * follows the edition: `亿/万` on the Chinese pages, `B/M/K` on `/en` — a
+ * number is not chrome, but its unit is.
+ */
+export function formatHeat(value: number, locale: Locale = "zh"): string {
+  if (locale === "en") {
+    if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
+    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+    if (value >= 10_000) return `${(value / 1_000).toFixed(1)}K`;
+    return Math.round(value).toLocaleString("en-US");
+  }
   if (value >= 100_000_000) return `${(value / 100_000_000).toFixed(1)}亿`;
   if (value >= 10_000) return `${(value / 10_000).toFixed(1)}万`;
   return Math.round(value).toLocaleString("en-US");

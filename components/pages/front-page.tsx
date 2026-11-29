@@ -33,20 +33,28 @@ function loadIssue() {
 export function frontPageMetadata(locale: Locale): Metadata {
   const { latest } = loadIssue();
   const alternates = bilingualAlternates(locale, "/");
+  const isEn = locale === "en";
   if (!latest) {
     return {
-      title: "The Tech Ledger — Daily Tech Intelligence",
-      description:
-        "A daily technology ledger: one curated AI digest issue per day, printed as a broadsheet front page.",
+      title: isEn
+        ? "The Tech Ledger — Daily Tech Intelligence"
+        : "The Tech Ledger — 每日科技情报",
+      description: isEn
+        ? "A daily technology ledger: one curated AI digest issue per day, printed as a broadsheet front page."
+        : "每日科技情报：每天一期精选 AI 日报，以报纸头版的方式排版。",
       alternates,
     };
   }
   const lead = latest.items[0];
   return {
     title: `${latest.date} — The Tech Ledger`,
-    description: lead
-      ? lead.summary.slice(0, 160)
-      : `The ${latest.date} edition of The Tech Ledger.`,
+    // Digest content is Chinese; the English edition describes the issue instead
+    // of pasting Chinese prose into an English page's metadata.
+    description: isEn
+      ? `The ${latest.date} edition of The Tech Ledger — one curated AI digest issue, printed as a broadsheet front page.`
+      : lead
+        ? lead.summary.slice(0, 160)
+        : `The ${latest.date} edition of The Tech Ledger.`,
     alternates,
   };
 }
@@ -136,6 +144,7 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
         markets={markets}
         copy={copy.markets}
         viewAllHref={`${signalsHref}#markets`}
+        locale={locale}
       />
 
       <InsideIndex sections={sections} />

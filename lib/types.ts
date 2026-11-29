@@ -78,6 +78,15 @@ export interface SourcesResponse {
 
 /* --------------------------------- markets -------------------------------- */
 
+/**
+ * A short piece of editorial copy that ships in both editions. Content (Digest
+ * Items, market rows) is not translated; chrome and legal copy are.
+ */
+export interface LocalizedText {
+  zh: string;
+  en: string;
+}
+
 /** One index quote in the Markets feed. Factual fields only. */
 export interface MarketIndexQuote {
   name: string;
@@ -104,6 +113,6 @@ export interface MarketsResponse {
   hot: MarketHotName[];
   updatedAt: string;
   healthy: boolean;
-  attribution: string;
-  disclaimer: string;
+  attribution: LocalizedText;
+  disclaimer: LocalizedText;
 }

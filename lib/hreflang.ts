@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { localizedHref, type Locale, type MirroredBase } from "./i18n";
+import { localizedHref, type Locale, type MirroredBase } from "./i18n.ts";
 
 interface AlternateOptions {
   /** Query string shared by both editions, already normalised and without the leading `?`. */
