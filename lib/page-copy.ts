@@ -1,4 +1,5 @@
 import type { Locale, MirroredBase } from "./i18n";
+import type { ReleaseType } from "./releases/schema";
 
 /**
  * Page copy for the mirrored pages that carry Chinese prose today (front page and
@@ -125,6 +126,36 @@ export interface MarketsCopy {
   conceptsLabel: string;
 }
 
+export interface ReleasesTimelineCopy {
+  filterLabel: string;
+  filterAria: string;
+  allLabs: string;
+  clearFilter: string;
+  jumpLabel: string;
+  entriesSingular: string;
+  entriesPlural: string;
+  filteredBy: string;
+  noMatch: string;
+  openWeights: string;
+  closedWeights: string;
+  parametersLabel: string;
+  officialLabel: string;
+  typeLabels: Record<ReleaseType, string>;
+}
+
+export interface ReleasesCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  stats: (releases: number, labs: number, from: string, to: string) => string;
+  openWeightsStat: (open: number, total: number) => string;
+  emptyArchive: string;
+  backHome: string;
+  timeline: ReleasesTimelineCopy;
+}
+
 export interface SignalsTabsCopy {
   tabs: { all: string; github: string; arxiv: string; huggingface: string; markets: string };
   groups: { github: string; arxiv: string; huggingface: string };
@@ -169,6 +200,7 @@ export interface PageCopy {
   wire: WireCopy;
   markets: MarketsCopy;
   news: NewsCopy;
+  releases: ReleasesCopy;
   signals: SignalsCopy;
 }
 
@@ -191,12 +223,18 @@ const zh: PageCopy = {
       },
       {
         index: "03",
+        label: "Releases",
+        base: "/releases",
+        detail: "全球与中国实验室的模型发布年表，从 2022 年 11 月至今，每条都附官方公告。",
+      },
+      {
+        index: "04",
         label: "Reports",
         base: "/reports",
         detail: "按天存下的采样快照，以及每周、每月的综述版。",
       },
       {
-        index: "04",
+        index: "05",
         label: "About",
         base: "/about",
         detail: "这份报纸是什么、每天如何编辑，以及它由什么搭起来。",
@@ -240,6 +278,45 @@ const zh: PageCopy = {
     empty: "行情数据暂不可用。",
     tickerLabel: "Markets",
     conceptsLabel: "概念",
+  },
+  releases: {
+    metaTitle: "模型发布年表 — The Tech Ledger",
+    metaDescription:
+      "自 ChatGPT 时代起全球与中国实验室的模型发布年表，每一条都附官方公告链接。",
+    eyebrow: "The Archive",
+    title: "Releases",
+    intro:
+      "2022 年末以来每一次重要的模型发布，按发布时间排列。全球与中国实验室兼收，全部人工校订，每条都指向官方公告，而不是二手转述。",
+    stats: (releases, labs, from, to) =>
+      `共 ${releases} 条发布 · ${labs} 家实验室 · ${from} 至 ${to}`,
+    openWeightsStat: (open, total) => `其中 ${open} 条开放权重（共 ${total} 条）`,
+    emptyArchive: "档案尚未录入任何发布。",
+    backHome: "← 回到头版",
+    timeline: {
+      filterLabel: "按实验室筛选",
+      filterAria: "按实验室筛选发布年表",
+      allLabs: "全部实验室",
+      clearFilter: "清除筛选",
+      jumpLabel: "跳到年份",
+      entriesSingular: "条",
+      entriesPlural: "条",
+      filteredBy: "当前筛选",
+      noMatch: "档案里暂时没有这家实验室的发布。",
+      openWeights: "开放权重",
+      closedWeights: "权重闭源",
+      parametersLabel: "参数",
+      officialLabel: "官方公告",
+      typeLabels: {
+        llm: "语言模型",
+        reasoning: "推理模型",
+        multimodal: "多模态",
+        image: "图像",
+        video: "视频",
+        audio: "语音",
+        code: "代码",
+        embedding: "向量",
+      },
+    },
   },
   signals: {
     metaTitle: "Signals — The Tech Ledger",
@@ -397,12 +474,19 @@ const en: PageCopy = {
       },
       {
         index: "03",
+        label: "Releases",
+        base: "/releases",
+        detail:
+          "A timeline of model releases from global and Chinese labs since late 2022, each linked to its official announcement.",
+      },
+      {
+        index: "04",
         label: "Reports",
         base: "/reports",
         detail: "Daily sampling snapshots, with weekly and monthly synthesis editions.",
       },
       {
-        index: "04",
+        index: "05",
         label: "About",
         base: "/about",
         detail: "What this paper is, how it is edited each day, and what it is built with.",
@@ -447,6 +531,45 @@ const en: PageCopy = {
     empty: "Market data is unavailable right now.",
     tickerLabel: "Markets",
     conceptsLabel: "Concepts",
+  },
+  releases: {
+    metaTitle: "Model Releases — The Tech Ledger",
+    metaDescription:
+      "A hand-curated timeline of model releases from global and Chinese labs since the ChatGPT era, each linked to its official announcement.",
+    eyebrow: "The Archive",
+    title: "Releases",
+    intro:
+      "Every major model release since late 2022, in the order it shipped. Global and Chinese labs, curated by hand, each entry pointing at the official announcement rather than a retelling.",
+    stats: (releases, labs, from, to) =>
+      `${releases} releases · ${labs} labs · ${from} → ${to}`,
+    openWeightsStat: (open, total) => `${open} of ${total} carry downloadable weights`,
+    emptyArchive: "No releases have been recorded yet.",
+    backHome: "← Back to the front page",
+    timeline: {
+      filterLabel: "Filter by lab",
+      filterAria: "Filter the release timeline by lab",
+      allLabs: "All labs",
+      clearFilter: "Clear filter",
+      jumpLabel: "Jump to year",
+      entriesSingular: "release",
+      entriesPlural: "releases",
+      filteredBy: "Filtered by",
+      noMatch: "No releases from this lab in the archive yet.",
+      openWeights: "Open weights",
+      closedWeights: "Closed weights",
+      parametersLabel: "Params",
+      officialLabel: "Official announcement",
+      typeLabels: {
+        llm: "Language",
+        reasoning: "Reasoning",
+        multimodal: "Multimodal",
+        image: "Image",
+        video: "Video",
+        audio: "Audio",
+        code: "Code",
+        embedding: "Embedding",
+      },
+    },
   },
   signals: {
     metaTitle: "Signals — The Tech Ledger",

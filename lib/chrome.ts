@@ -18,6 +18,7 @@ export interface ChromeCopy {
   nav: {
     news: string;
     signals: string;
+    releases: string;
     reports: string;
     about: string;
     homeAria: string;
@@ -65,6 +66,7 @@ const zh: ChromeCopy = {
   nav: {
     news: "News",
     signals: "Signals",
+    releases: "Releases",
     reports: "Reports",
     about: "About",
     homeAria: "The Tech Ledger — home",
@@ -113,6 +115,7 @@ const en: ChromeCopy = {
   nav: {
     news: "News",
     signals: "Signals",
+    releases: "Releases",
     reports: "Reports",
     about: "About",
     homeAria: "The Tech Ledger — home",

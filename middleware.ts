@@ -100,6 +100,7 @@ export const config = {
     "/",
     "/news",
     "/signals",
+    "/releases",
     "/about",
     "/api",
     "/reports",
