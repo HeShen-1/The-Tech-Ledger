@@ -1,375 +1,419 @@
 # The Tech Ledger — Architecture
 
-> Current as of 2026-11-29. Vocabulary follows `GLOSSARY.md`; the agent-facing contract is `AGENTS.md`. This document describes the code as it is today, not the architecture that earlier drafts described.
+> Current as of 2026-11-29. Vocabulary follows `GLOSSARY.md`; the agent-facing contract is `AGENTS.md`. This document describes the code as it is today.
 
 ## 1. Overview
 
-The Tech Ledger is a daily technology ledger presented as a print broadsheet. Each UTC day has at most one **Trending Edition** — a ranked list of **Signals** drawn from four **Sources** — and at most one **Digest Issue**, a curated set of AI-industry **Digest Items**. A **Report** for a day is created only when that day's Digest Issue is **Published**: one Publish, one Report. Nothing on the site is "live" in the streaming sense.
+The Tech Ledger is a daily technology ledger presented as a print broadsheet. A **Front Page** is built from that day's **Digest Issue**: masthead, one lead **Digest Item**, a few secondary Items, **The Wire** (ranked **Signals**), **Markets** (Market Entries), and the Inside Index. When today has no Digest Issue the Front Page falls back to the latest issue and says so; it never shows a placeholder story. **The Wire** is computed from three public, zero-key **Sources** — GitHub Trending, arXiv, Hugging Face. **Model Releases** is a hand-curated archive in git. A **Report** for a day is created only when that day's Digest Issue is **Published**: one Publish, one Report. Nothing is "live" in the streaming sense; the nav's LIVE badge is decorative. Current content: 72 Digest Issues containing 591 Digest Items; 172 Model Releases across five year files (2022–2026); 12 controlled **Topic** keys in `content/topics.json`. The build prerenders 591 Digest Item pages; no other page total is claimed here, because it depends on which mirrored and system routes a build emits.
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 14, App Router, React Server Components and route handlers |
-| Language | TypeScript 5, strict |
-| Styling | Tailwind CSS 3.4 plus CSS tokens in `app/globals.css` |
-| Motion | Framer Motion 11 |
-| Cache | Redis-compatible KV via the deprecated `@vercel/kv` client |
-| Sources | Firecrawl (GitHub Trending), Tavily (Hacker News, engineering blogs), Exa (arXiv) |
-| Editorial | DeepSeek `deepseek-flash` |
-| Hosting | Vercel Hobby; no platform cron |
+| Framework | Next.js 14 App Router; server components plus route handlers; two root layouts in route groups |
+| Language | TypeScript 5, strict; `import type`; no `any` |
+| Styling | Tailwind CSS 3.4 plus design tokens and utility classes in `app/globals.css` |
+| Motion | Framer Motion 11 (transform/opacity only) |
+| Cache | Redis-compatible KV through the deprecated `@vercel/kv` client |
+| Sources | Three zero-key endpoints: GitHub Trending HTML, the arXiv export API (Atom), the Hugging Face models API (JSON). No paid scrape or search API is called |
+| Markets | Unofficial THS hot list and Eastmoney index quotes, filtered by a concept allow-list kept as content |
+| Editorial | DeepSeek `deepseek-flash`; `DEEPSEEK_MODEL` overrides the model id |
+| Search | Build-time JSON index at `/search-index.json`; lazy client fetch; no search service |
+| Hosting | Vercel Hobby; no platform cron — Reports are publish-triggered |
 
-The system has three independent storage planes:
+## 2. Storage planes
 
-- **Trending Edition** — computed from upstream Sources and held in KV. It is disposable; losing it loses no content.
-- **Digest Issues** — JSON files under `content/digest/`, versioned in git. This is the archive of record, and it is append-only.
-- **Reports** — **Snapshots** and **Editorials** held in KV, created by a Publish. They are readable only while KV retains them.
+Four planes, deliberately separate; ADR-0003 sets the boundary that Redis holds derived and coordination state only, never content. Two content files are configuration rather than data: `content/markets.json` (index codes, concept allow-list, bilingual attribution and disclaimer) and `content/topics.json` (controlled Topic vocabulary).
 
-```
-                    +--------------------------------------+
-   visitor -------->|  Next.js on Vercel (App Router)       |
-                    |  static pages + dynamic route handlers|
-                    +-----+--------------+-----------------+
-                          |              |
-             +------------v---+    +-----v------------------+
-             | KV (Redis)     |    | content/digest/*.json  |
-             | Trending cache |    | Digest Issues (git)    |
-             | Snapshots      |    |                        |
-             | Editorials     |    +------------------------+
-             +------------+---+
-                          |
-             +------------v-----------------------------------+
-             | Firecrawl  /  Tavily  /  Tavily  /  Exa        |
-             | GitHub        Hacker News  blogs     arXiv      |
-             +------------------------------------------------+
-```
-
-Current content: 72 Digest Issues containing 591 Digest Items, and 12 controlled **Topic** keys in `content/topics.json`. The production build prerenders 601 pages, 591 of which are Digest Item pages.
-
-## 2. Rendering model
-
-Every page is a server component. Pages read data through `lib/` on the server and pass it to presentational components as props; there is no signal fetching in the browser. The only client-side network call in the active UI is the navigation's cosmetic city lookup against `ipapi.co`, which falls back to a default label when it fails. Client state is limited to presentation: scroll position, in-view state, menu visibility, the Source filter, and the city label.
-
-| Route | Kind | Build output | Behaviour |
+| Plane | Location | Lifetime | Loss means |
 |---|---|---|---|
-| `/` | Static with ISR | Static | `revalidate = 3600`; rebuilt at most hourly, and on every deploy |
-| `/news` | Static | Static | Every Digest Issue, newest first |
-| `/digest/[date]/[n]` | SSG | SSG | `generateStaticParams` enumerates every Digest Item; `dynamicParams = false`, so unknown paths 404 instead of soft-404 |
-| `/feed/digest.xml` | Static route handler | Static | `dynamic = "force-static"`; RSS for Digest Items |
-| `/reports` | Static | Static | No `revalidate`; calendar and "Today's Report" panel are baked at build |
-| `/reports/[date]` | Dynamic | Dynamic | On-demand; validates the date |
-| `/reports/weekly/[week]` | Dynamic | Dynamic | On-demand; validates the ISO week |
-| `/reports/monthly/[month]` | Dynamic | Dynamic | On-demand; validates the month |
-| `/about`, `/api` | Static | Static | Static prose pages |
-| `/api/trending`, `/api/sources`, `/api/reports/*` | Route handlers | Dynamic | `runtime = "nodejs"`, `dynamic = "force-dynamic"` |
+| Wire and Markets window | KV: `trending:hourly:v3:*`, `trending:last:v3`, `markets:hourly:v1:*`, `sources:latest` | Hours (health record 5 min; last-good Wire never expires) | A cold cache and one extra upstream fetch; no content lost |
+| Digest archive | `content/digest/*.json`, in git | Permanent, append-only | Nothing — this is the archive of record |
+| Reports | KV: `report:daily:*`, `report:weekly:*`, `report:monthly:*`, `report:dates` | 90 days (daily) or 365 days (rollups) | Past Report pages disappear; Digest Issues remain |
+| Model Releases | `content/releases/<year>.json`, in git | Permanent; append-only in spirit | Nothing — validated at build, served statically |
 
-Of the pages that render a Trending Edition, `/` is the only one rebuilt on a timer without a deploy, and only at most once per hour through incremental static regeneration. This is the daily edition model: a new edition normally arrives with the deploy that follows a Publish, not by re-querying the Sources on every request. The dynamic Report pages read KV per request. The navigation's "LIVE" badge is decorative and receives no live data.
-
-`/reports` is static with no revalidation, so its "Today's Report" panel reflects the Trending Edition as of the last build. The dynamic Report pages read KV on demand.
-
-The daily Report page has one deliberate exception to "a Report exists only after a Publish": for the current UTC day, if no Snapshot exists yet, the page renders the current Trending Edition and labels it as not yet published. A past date without a Snapshot returns 404 rather than showing today's data under a historical heading.
-
-## 3. Data flows
-
-### 3.1 Trending pipeline
+## 3. System diagram
 
 ```
-Browser
-  +-- / (static, revalidate 3600)
-      +-- getTrending() .............................. lib/aggregator.ts
-          +-- getCachedTrending() .................... KV: trending:daily:v2:YYYY-MM-DD
-          |     +-- hit with at least one Signal ----> return { cached: true, stale: false }
-          +-- miss --> coldPath() .................... in-flight dedup on key "trending"
-                +-- buildTrending()
-                    +-- fetchAllSources() ............ lib/sources.ts
-                    |     +-- github      Firecrawl scrape of github.com/trending
-                    |     +-- hackernews  Tavily search
-                    |     +-- blog        Tavily search over nine engineering domains
-                    |     +-- arxiv       Exa search
-                    |     each request: 6s AbortController covering the body read
-                    +-- deduplicateSignals() ......... lib/dedup.ts
-                    +-- total = deduped.length ....... counted before the 20-Signal cap
-                    +-- total == 0 ?
-                    |     +-- trending:last exists ----> return it with stale: true
-                    |     +-- otherwise --------------> empty response; nothing is cached
-                    +-- transformToSignals() ......... per-Source 0-1 normalisation,
-                    |                                 sha256 id, labels, read time
-                    +-- rankSignals() ................ rank x exp(-ln2 x ageHours / halfLife)
-                    +-- slice(0, 20)
-                    +-- write trending:daily:v2:...  (TTL until next UTC midnight)
-                        write trending:last          (no expiry)
+                visitor (zh unprefixed, en under /en)
+                              |
+                +-------------v--------------+
+                |  middleware.ts: report     |
+                |  date/week/month -> 404;   |
+                |  ledger-lang -> 307 on a   |
+                |  mirrored route only       |
+                +-------------+--------------+
+                              |
++-----------------------------v----------------------------------------+
+|  Next.js 14 App Router on Vercel Hobby                               |
+|  static / ISR: /, /en, /signals, /en/signals (3600 s), /releases,     |
+|    /reports, /about, /api, /en mirrors      dynamic: /news,          |
+|    /reports/[date], /reports/weekly|monthly  handlers: /api/*,        |
+|    /feed/digest.xml, /search-index.json                              |
++----+----------------+----------------+---------------------+---------+
+     |                |                |                     |
++----v-------+  +-----v------+  +------v------+   +----------v---------+
+| KV hourly  |  | KV Reports |  | git content |   | build-time index   |
+| trending:* |  | daily:*    |  | digest/     |   | 763 records        |
+| markets:*  |  | weekly:*   |  | releases/   |   | (591 + 172)        |
+| last/health|  | monthly:*  |  | markets.json|   |                    |
+|            |  | dates set  |  | topics.json |   |                    |
++----+-------+  +-----^------+  +-------------+   +--------------------+
+     |                |
+     |                +-- Publish trigger: digest-auto-merge -> POST snapshot
++----v---------------------------------------------------------------+
+| GitHub Trending (HTML) · arXiv API (Atom) · HF models (JSON)         |
+| THS hot list · Eastmoney index quotes                               |
++---------------------------------------------------------------------+
 ```
 
-The four Sources are fetched concurrently. A failing Source never rejects the whole build: each fetch is wrapped so its outcome and latency are recorded as `ok`, `timeout`, `error`, or `skipped` (a missing API key is a skip, not an error). Those records travel on the response and power the Source Desk.
+## 4. Rendering model
 
-| Source | Provider | Half-life | What it contributes |
+Every page is a server component that reads through `lib/` and passes plain props to presentational components. Client state is presentation only: scroll/in-view state, menus, Wire/Signals tabs, the news manager bar, the Releases lab filter (via the History API, so the static page never round-trips), the search overlay and the language toggle. Two client-initiated network calls exist: the nav's cosmetic `ipapi.co` city lookup (failure keeps the default label) and the lazy `/search-index.json` fetch on the first overlay open. The two root layouts sit inside route groups — `app/(zh)/layout.tsx`, `app/(en)/layout.tsx` — so each edition renders its own `<html lang>`, nav and footer.
+
+| Route | Rendering | Exported flags | Behaviour |
 |---|---|---|---|
-| GitHub Trending | Firecrawl (scrape) | 6 h | Repositories with stars gained today |
-| Hacker News | Tavily (search) | 12 h | Front-page technology stories |
-| Tech blogs | Tavily (search, nine domains) | 48 h | Engineering posts |
-| arXiv | Exa (semantic search) | 168 h | AI/ML papers |
+| `/` | Static + ISR | `revalidate = 3600`, `dynamic = "force-static"`, `fetchCache = "force-no-store"` | Front Page; Wire rail is 10 edited Signals; rebuilt at most hourly and on every deploy |
+| `/en` | Static + ISR | same three | English Front Page, same components with `locale="en"` |
+| `/news` | Dynamic per request | none; reading `searchParams` (`?date`, `?source`, `?q`) opts the route into dynamic rendering | Digest archive; `fs`-reads `content/digest/`, hence its `outputFileTracingIncludes` entry |
+| `/en/news` | Dynamic per request | none, same reason | English chrome around the same archive; Items stay Chinese |
+| `/signals` | Static + ISR | `revalidate = 3600`, `dynamic = "force-static"`, `fetchCache = "force-no-store"` | Complete Wire grouped by Source, plus the Markets table |
+| `/en/signals` | Static + ISR | same three | English Signals page |
+| `/releases` | Static | `dynamic = "force-static"` | Timeline from the dataset; `#year-<YYYY>` anchors; `?lab=` filter is client-side |
+| `/en/releases` | Static | `dynamic = "force-static"` | English timeline, same dataset and anchors |
+| `/reports` | Dynamic per request | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | Calendar plus the live "Today's Report" panel; reads the Wire (no-store fetches) and KV snapshots on request |
+| `/en/reports` | Dynamic per request | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | English chrome around the same Reports component |
+| `/about`, `/api`, `/en/about`, `/en/api` | Static | none | Prose pages; `/api` documents the five upstream endpoints |
+| `/digest/[date]/[n]` | SSG | `generateStaticParams` over every Item, `dynamicParams = false` | 591 prerendered pages; an unknown path is a real 404 |
+| `/reports/[date]` | Dynamic | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | One day's Snapshot; today without one renders the live Wire, labelled not yet published; any other date without one is 404 |
+| `/reports/weekly/[week]`, `/reports/monthly/[month]` | Dynamic | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | ISO-week / calendar-month rollups; 404 when absent or the key is invalid |
+| `/feed/digest.xml` | Static handler | `dynamic = "force-static"` | RSS over every Digest Item; `Cache-Control: public, max-age=3600` |
+| `/search-index.json` | Static handler | `dynamic = "force-static"` | Build-time index; `Cache-Control: public, max-age=3600, s-maxage=86400` |
+| `/api/trending` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"`, `maxDuration = 30` | Aggregated Wire |
+| `/api/sources` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | Per-Source health |
+| `/api/markets` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"`, `maxDuration = 30` | Markets feed |
+| `/api/reports/snapshot` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"`, `maxDuration = 60` | Publish-triggered Snapshot (`POST` and `GET`) |
+| `/api/reports/dates`, `/api/reports/[date]` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | Dates with a Snapshot; one Snapshot plus its Editorial |
 
-`getSourceStatuses()` reads the `sources` array from the cached Trending Edition; a Source with no recorded run is reported as `unknown`. When KV is unavailable, no run history exists to read, so every Source reports `unknown`.
+`/reports` and `/en/reports` carry no `revalidate`/`dynamic` flag of their own; they read the Wire (whose Source fetches are `no-store`), Markets, `getSourceStatuses()` and `getReportDates()`, so Next opts them into per-request rendering. Both declare `fetchCache = "force-no-store"` so their KV reads cannot be poisoned by the Data Cache, exactly like every other KV-reading route (invariant 7). `next.config.mjs` declares two permanent redirects that keep retired links alive: `/status` → `/` (301) and `/search` → `/news` (301, query string carried, so `/search?q=...` lands on `/news?q=...`). `middleware.ts` runs before render on a fixed matcher (`/`, `/news`, `/signals`, `/releases`, `/about`, `/api`, `/reports`, `/reports/*`, `/en`, `/en/*`) and returns a plain 404 for a malformed or non-existent Report date, ISO week or month — `notFound()` inside a streamed page would flush the document with status 200. It cannot import `lib/reports.ts` (that pulls KV and `node:crypto`, unavailable in the edge runtime), so the date arithmetic is duplicated there on purpose.
 
-### 3.2 Digest pipeline
+## 5. Signals pipeline (The Wire)
+
+```
+page or /api/trending
+  getTrending() .................................. lib/aggregator.ts
+    KV trending:hourly:v3:YYYY-MM-DDTHH hit with >= 1 Signal -> { cached, stale: false }
+    miss -> coldPath() ............................ in-flight dedup, key "trending"
+      buildTrending()
+        fetchAllSources() ........................ lib/sources.ts, Promise.all
+          github (HTML) · arxiv (Atom) · huggingface (JSON); 9 s AbortController
+          over the body read, each run recorded ok | timeout | error with latency and count
+        deduplicateSignals() ..................... lib/dedup.ts
+        total = deduped.length ................... before the 30-Signal cap
+        total == 0 ? trending:last:v3 -> return it, cached: true, stale: true
+                     no history -> empty response, nothing cached
+        transformToSignals() ..................... per-Source 0-1 normalise, sha256 id
+        rankSignals() ............................ rankScore x exp(-ln2 x ageHours / halfLife)
+        slice(0, MAX_SIGNALS) .................... MAX_SIGNALS = 30
+        setCachedTrending() (TTL to next UTC hour) + setLastGoodTrending() (no expiry)
+```
+
+Each adapter is a fetch plus a pure parser (`lib/sources/parsers.ts`), so a changed upstream format fails a unit test instead of inventing rows.
+
+| Source | Endpoint | Parser | Within-Source metric | Half-life | What it contributes |
+|---|---|---|---|---|---|
+| GitHub Trending | `github.com/trending?since=daily` (server-rendered HTML) | `parseGitHubTrending` | Stars gained today | 6 h | Repositories; language becomes the category |
+| arXiv | `export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.LG+OR+cat:cs.CL&sortBy=submittedDate&max_results=15` (Atom) | `parseArxivFeed` | Submission order, `max(1, entries - index)` | 168 h | Newest cs.AI/cs.LG/cs.CL papers; links are versionless abstract pages; timestamp is the publication date |
+| Hugging Face | `huggingface.co/api/models?sort=trendingScore&direction=-1&limit=15` (JSON) | `parseHuggingFaceModels` | `trendingScore`, then `likes` | 24 h | Trending models, private ones skipped; summary is pipeline tag plus downloads (30 d) and likes |
+
+`MAX_ITEMS_PER_SOURCE = 15`, so at most 45 raw Signals reach deduplication. GitHub exposes no per-repository timestamp and Hugging Face's `trendingScore` is already recency-weighted, so both use fetch time as their timestamp — decay starts at 1 and ages from the fetch; only arXiv carries a real publication date. A failing Source never rejects the build: each fetch becomes a `SourceRun` with `status: "ok" | "timeout" | "error" | "skipped"`, latency and count. `skipped` stays in the union for compatibility, but no current adapter produces it — there is no key to miss. The retired keys `hackernews` and `blog` survive in `lib/types.ts` (`RetiredSourceKey`) only because stored Report snapshots may contain them; nothing fetches them.
+
+The Source Desk reads real run records: `getSourceStatuses()` takes the cached hourly window, falls back to `trending:last:v3` just after the hour rolls, and reports a Source with no record as `unknown`. `/api/sources` caches the derived response under `sources:latest` for 300 s. Two consumers read the ranked array differently: the Front Page calls `selectEditionSignals(signals, 10)` (`lib/wire.ts`), which walks each Source's ranked queue round-robin in the order github, arxiv, huggingface and then re-sorts the ten by `rankScore` — an edited edition, so a slow research week cannot let the two fast Sources fill every rail row. `/signals` does not use it: it renders `trending.signals` as returned, globally ranked up to 30, grouped by Source with tabs. `total` is the unique count after deduplication and before the cap, so the masthead can report more Signals than rows are shown.
+
+## 6. Markets pipeline
+
+```
+getMarkets() ....................................... lib/markets.ts
+  KV markets:hourly:v1:<UTC hour> healthy hit -> return
+  otherwise coldPath() ............................. in-flight dedup, key "markets"
+    Promise.allSettled([index quotes, hot names])
+      Eastmoney push2 ulist.np: 1.000001, 0.399001, 0.399006 (上证, 深证成指, 创业板指)
+      THS dq.10jqka.com.cn hot list (stock_type=a, type=hour)
+      both: 9 s timeout, JSON, cache: "no-store"; healthy only if both fulfil
+      and every configured index code came back; only a healthy payload is cached
+```
+
+`lib/markets/parsers.ts` is the brittle seam, fixture-tested. The hard rule: vendor commentary is never read — THS payloads carry an `analyse` essay and `analyse_title`, and neither field is touched. A parsed **Market Entry** has factual fields only plus a quote link whose exchange prefix is derived from the code.
+
+| Source | Output | Filter |
+|---|---|---|
+| Eastmoney `push2.eastmoney.com` `ulist.np` | `MarketIndexQuote`: `name`, `code`, `price`, `change`, `changePercent`, `quoteUrl` (`quote.eastmoney.com/zs<code>.html`) | The three configured codes; a short response counts as a failure |
+| THS `dq.10jqka.com.cn` hot list | `MarketHotName`: `name`, `code`, `changePercent`, `heat`, `concepts` (≤ 4), `quoteUrl` | Must carry an allow-listed concept tag; kept in vendor rank order up to `hotLimit` |
+
+`content/markets.json` is the reviewable control surface: three index codes, `hotLimit` 10, a 26-term concept allow-list (算力, 大模型, AI, 人工智能, 芯片, 半导体, 先进封装, 存储芯片, CPO, 光模块, 光通信, PCB, 液冷, 服务器, 数据中心, 东数西算, 华为昇腾, 英伟达, 机器人, 人形机器人, 减速器, 智能驾驶, 自动驾驶, 具身智能, 多模态, ChatGPT) and the legal copy. `attribution` and `disclaimer` are `{ zh, en }` objects rendered for the current edition by the ticker, the Markets strip and the Signals markets tab. Degradation is visible and honest: when the feed is unhealthy the ticker and strip render nothing, the Signals markets tab shows an unavailable state, `/api/markets` answers `no-store`, and fresh rows are attempted on the next request rather than freezing a bad hour. Index names and hot names stay in vendor language by design — they are quotes, not copy — while compact heat units follow the edition (`亿`/`万` on Chinese pages, `B`/`M`/`K` on `/en`).
+
+## 7. Digest pipeline
 
 Digest Issues are produced outside this repository and enter through a reviewed PR. The repository is the publication boundary.
 
 ```
 producer markdown (external)
-  +-- scripts/md2digest.py <markdown> --print-date
-      +-- content/digest/YYYY-MM-DD.json
-          +-- scripts/validate-digests.mjs        (local check and CI gate)
-              +-- scripts/publish-digest.sh
-                  +-- branch digest/<date> from origin/main
-                  +-- commit "news: digest YYYY-MM-DD" as ai-news-agent
-                  +-- push digest/<date>
-                  +-- gh pr create --base main
-                      +-- CI "Digest schema" job
-                          +-- digest-auto-merge: squash-merge when CI is green
-                              +-- push to main
-                                  +-- Vercel production deploy
-                                  +-- report-on-publish.yml -> POST snapshot
+  scripts/md2digest.py <markdown> --print-date -> content/digest/YYYY-MM-DD.json
+    scripts/validate-digests.mjs ................ local check and CI gate
+      scripts/publish-digest.sh
+        convert in a temp dir; refuse a same-day re-publish; branch digest/<date>
+        commit "news: digest YYYY-MM-DD" as ai-news-agent
+        push digest/<date>; gh pr create --base main
+          CI "Digest schema" job
+            digest-auto-merge: squash-merge once CI is green
+              push to main -> Vercel production deploy
+              same workflow calls POST /api/reports/snapshot
 ```
 
-`md2digest.py` maps the fixed markdown shape to JSON: it reads the H1 for the issue date, starts a new Digest Item at each `## `, matches the labelled fields, parses `**来源**` as a link, and parses `**主题**` into `topics[]`, requiring 1-3 keys per item.
+`md2digest.py` maps the fixed markdown shape to JSON: it reads the H1 for the issue date, starts a new Digest Item at each `## `, matches the labelled fields by label rather than position, parses `**来源**` as a markdown link, and parses `**主题**` into `topics[]`. `validate-digests.mjs` enforces `docs/digest-contract.md`: filename and `date` agree, `items` is non-empty, `n` is contiguous from 1, required strings are present, `sourceUrl` is absolute http(s), the file is canonically formatted, every `topics` key exists in `content/topics.json` with 1–3 keys per Item, and an issue already on `main` may only gain `topics` — every other field must be byte-identical to the base revision (`DIGEST_BASE_REF`, default `origin/main`). A new issue must carry Topics. CI checks out with `fetch-depth: 0` and fetches `origin/main` so the append-only comparison has a base.
 
-`validate-digests.mjs` enforces `docs/digest-contract.md`: filename and `date` agree, `items` is non-empty, `n` is contiguous from 1, required string fields are present, `sourceUrl` is absolute http(s), the file is canonically formatted (two-space indent, trailing newline), every `topics` entry exists in `content/topics.json`, and an issue already on `main` may only gain `topics` (ADR-0004). A new issue must carry Topics. CI runs the same script with `fetch-depth: 0` and an explicit fetch of `origin/main` so the append-only comparison has a base revision.
+`lib/digest.ts` (`getDigestDates`, `getDigest`, `getAllDigests`, `getDigestItem`, `digestItemHref`) is read by the Front Page, `/news`, `/digest/[date]/[n]`, `/feed/digest.xml` and the Snapshot path. `next.config.mjs` lists `content/digest/**` in `outputFileTracingIncludes` for `/`, `/news`, `/en`, `/en/news`, `/reports/**` and `/api/reports/**`; without it runtime readers lose the archive in the serverless bundle.
 
-`lib/digest.ts` reads the JSON at build time and at runtime through `getDigestDates`, `getDigest`, `getAllDigests`, `getDigestItem`, and `digestItemHref`. The consumers are `/news`, `/digest/[date]/[n]`, `/feed/digest.xml`, and the report Snapshot path. `next.config.mjs` adds `content/digest/**` to `outputFileTracingIncludes` for `/reports/**` and `/api/reports/**`; without it, the dynamic Report pages and the Snapshot route lose their Digest data in the serverless bundle.
+The archive is append-only: editing a published issue is forbidden. ADR-0004, the single sanctioned Topics backfill, was **withdrawn before it ran**, so the archive was never rewritten. The newest issue (`2026-11-29`, 10 Items) carries 1–3 Topics per Item; the 71 earlier issues (581 Items) carry none. The validator requires Topics on new issues and permits their absence on pre-existing ones. No page reads `topics` yet.
 
-The archive is append-only. Editing an already-published Digest Issue is forbidden except for the one sanctioned Topics backfill recorded in ADR-0004. As of this revision the archive still has no `topics` field on any of its 591 Digest Items: the validator permits the omission on pre-existing issues, requires Topics on new issues, and no page consumes Topics yet.
+## 8. Reports pipeline
 
-### 3.3 Reports pipeline
-
-A Report is created by a Publish, not by a platform cron (ADR-0001). The trigger is a push to `main` that touches `content/digest/**`.
+A Report is created by a Publish, not a platform cron (ADR-0001). The trigger is the digest merge above; DeepSeek is reached only from this snapshot path (`lib/ai-summary.ts`), never from a page.
 
 ```
 Publish (digest PR merged to main)
-  +-- .github/workflows/report-on-publish.yml
-      +-- POST /api/reports/snapshot   Authorization: Bearer $CRON_SECRET
-          retried up to 6 times, 45s apart, until the deploy answers 200
-          +-- snapshotDaily(date = today, in UTC) ........ lib/reports.ts
-              +-- guards: KV available, date valid
-              +-- getTrending() and getDigest(date)
-              +-- no Signals -> return ok: false (the route answers 503)
-              +-- build NewsRefs from the Digest Items
-              +-- read the previous Snapshot, Editorial, and its timestamp
-              +-- write report:daily:<date>            TTL 90 days
-              +-- decide whether to regenerate the Editorial:
-              |    no Editorial yet, or (6h cooldown elapsed AND
-              |    the previous top-3 Signal URLs differ from the new ones)
-              +-- generateAiSummary(...) -> report:daily:<date>:ai
-              |                           report:daily:<date>:ai:time (TTL 1 day)
-              +-- sadd report:dates <date>
-              +-- if the date is a Monday:
-              |    generateWeeklyReport(ISO week of date - 7 days)
-              +-- if the date is the last day of its month:
-                   generateMonthlyReport(that month)
+  digest-auto-merge.yml (report-on-publish.yml covers a human push)
+    POST /api/reports/snapshot  Authorization: Bearer $CRON_SECRET
+      up to 6 attempts, 45 s apart, until the deploy answers 200 with ok:true
+      snapshotDaily(date = today, UTC) .......... lib/reports.ts
+        guards + trending + digest; no Signals -> ok: false (503)
+        read the previous Snapshot, Editorial and its timestamp
+        write report:daily:<date> (top 20 Signals)           TTL 90 days
+        regenerate the Editorial when none exists, or the 6 h cooldown
+          elapsed AND the previous top-3 Signal URLs changed
+          -> report:daily:<date>:ai (90 d) and :ai:time (1 d)
+        sadd report:dates <date>; Monday: weekly rollup for the previous ISO
+        week; last UTC day of a month: monthly rollup for that month
 ```
 
-The throttle reads the previous Snapshot *before* overwriting it. Reading after the write would compare the new top three Signals with themselves and never regenerate.
+The throttle reads the previous Snapshot *before* overwriting it; reading after would compare the new top three Signals with themselves and never regenerate. Weekly and monthly generation run after the daily write inside their own `try`, so a rollup failure does not fail a Snapshot that already succeeded. The handler reports the Editorial outcome separately as `editorial: "stored" | "skipped" | "failed" | "unset"` — `ok: true` does not mean an Editorial exists. Weekly rollups cover the previous ISO week, because the trigger is the Monday Snapshot: they load that week's daily Snapshots and Editorials, deduplicate Signals by URL, keep the top 20, and ask DeepSeek to synthesise the daily Editorials (each truncated to 500 characters). Monthly rollups cover the month that just ended: they load its daily Snapshots, deduplicate by URL, keep the top 20, and synthesise the weekly Editorials. A month with no weekly Editorial still gets stored Signals but no Editorial.
 
-Weekly rollups cover the previous ISO week, because the trigger is the Monday Snapshot. They load the week's daily Snapshots and Editorials, deduplicate Signals by URL, keep the top 20, and ask DeepSeek to synthesise the daily Editorials (each truncated to 500 characters) into one weekly Editorial. Monthly rollups cover the month that just ended: they load that month's daily Snapshots, deduplicate Signals by URL, keep the top 20, and synthesise the weekly Editorials into one monthly Editorial. A month with no weekly Editorial still gets stored Signals, but no Editorial.
+Readers are `getDailyReport`, `getReportDates`, `getWeeklyReport` and `getMonthlyReport`. A single-Report reader returns `null` when KV is unavailable, the key is missing or the date/week/month is invalid; `getReportDates` returns an empty array in those conditions, rejects malformed set members and sorts newest first. Pages render the stored Editorial, then the stored Signals, then that day's Digest Items. The daily page has one deliberate exception to "a Report exists only after a Publish": for the current UTC day without a Snapshot it renders the current Wire and says the Snapshot is not published; a past date without one is 404.
 
-| Key | Contents | TTL |
+`lib/ai-summary.ts` posts to `https://api.deepseek.com/chat/completions` with `deepseek-flash` (overridable). Daily Editorials receive up to 15 ranked Signals plus the day's Digest Items; weekly and monthly Editorials receive only the summaries beneath them (summary-of-summaries). `max_tokens` defaults to 8192 because reasoning-capable models otherwise return empty `content`; a missing key or a failed or empty response yields no Editorial.
+
+## 9. Search
+
+The index is produced by the build from the same commit that renders the pages (ADR-0002, amended to include Model Releases), so it cannot disagree with them.
+
+| Piece | Where | Behaviour |
 |---|---|---|
-| `report:daily:<YYYY-MM-DD>` | `StoredDailyReport`: `signals`, `snapshotAt`, `total`, `sources`, `newsCount` | 90 days |
-| `report:daily:<date>:ai` | Editorial text | 90 days |
-| `report:daily:<date>:ai:time` | Timestamp of the last Editorial generation | 1 day |
-| `report:weekly:<YYYY-Www>` | `StoredRollup`: `signals`, `days`, `snapshotAt`, `week` | 365 days |
-| `report:weekly:<week>:ai` | Editorial text | 365 days |
-| `report:monthly:<YYYY-MM>` | `StoredRollup`: `signals`, `days`, `snapshotAt`, `month` | 365 days |
-| `report:monthly:<month>:ai` | Editorial text | 365 days |
-| `report:dates` | Set of dates that have a daily Snapshot | none |
+| Builder | `lib/search.ts` | `buildSearchIndex()` = `toSearchItems(getAllDigests())` + `toReleaseSearchItems(getReleases())` |
+| Payload | `lib/search-types.ts` | `{ version, items }`; Digest records carry `date`, `n`, `title`, `summary` (140 chars), `sourceName`; Release records carry `slug`, `date`, `model`, `lab`, `type`, `openWeights` and both language notes (160 chars each) |
+| Version | `lib/search-types.ts` | `SEARCH_INDEX_VERSION = 2`; bump when the item shape changes |
+| Budget | `lib/search.ts` | `MAX_INDEX_BYTES = 1_000_000`; exceeding it throws during the build rather than shipping a slow overlay |
+| Endpoint | `app/search-index.json/route.ts` | `force-static`; 763 records at the time of writing (591 Digest Items + 172 Model Releases) |
+| Client | `components/search-overlay.tsx` | Fetches `${SEARCH_INDEX_PATH}?v=2` on first open, caches for the page session, rejects a payload whose `version` differs |
+| Scoring | `lib/search-query.ts` | Lowercase whitespace tokens; title hit scores `10 - min(index, 8)`, source/lab 4, summary 2; every token must match; ties go to the newer date |
 
-Readers are `getDailyReport`, `getReportDates`, `getWeeklyReport`, and `getMonthlyReport`. The single-Report readers return `null` when KV is unavailable, the key is missing, or the date/week/month is invalid; `getReportDates` returns an empty array in those conditions, rejects malformed set members, and sorts newest first. The Report pages render the stored Editorial, then the stored Signals, then the Digest Items for that day.
+Results are grouped rather than flattened: Digest Items first, Model Releases second, each capped at `MAX_RESULTS_PER_GROUP = 10`, so one kind cannot crowd out the other. A Digest result links to `/digest/<date>/<n>`; a Release result deep-links to `/releases#<slug>`, or `/en/releases#<slug>` on the English edition — the same id the timeline card carries; on the Releases page itself the anchor only changes the hash. `/news` keeps its own inline search, Digest-only: it builds items with `toSearchItems(digests)`, narrows by `?date` when present, scores with the same `rankSearchItems`, groups hits by issue date, caps the rendered set at `NEWS_MAX_RESULTS = 80` and offers a Source filter derived from the matches.
 
-`lib/ai-summary.ts` calls `https://api.deepseek.com/chat/completions` with `deepseek-flash`. Daily Editorials receive up to 15 ranked Signals plus the day's Digest Items; weekly and monthly Editorials receive only the summaries beneath them (summary-of-summaries). A missing key or a failed call yields no Editorial; the Report page states that it has not been generated yet.
+## 10. Model Releases
 
-## 4. Caching and resilience invariants
+`content/releases/<year>.json` is a hand-curated dataset of **Model Releases**, one dated release event per entry, each backed by a link to the lab's own announcement. Never scraped, never generated at render time; the curation contract is `docs/releases.md`.
 
-Six invariants keep the Trending Edition cheap and honest. Do not break them.
-
-1. **Daily cache key.** The Trending Edition is stored under `trending:daily:v2:YYYY-MM-DD`. The TTL is the number of seconds until the next UTC midnight, floored at 1 second so an expiry is never invalid. Manual refresh goes through the `x-refresh-token` header (`?refresh=` is still accepted) and requires `REFRESH_TOKEN`.
-2. **In-flight dedup.** Concurrent cold-cache requests share one upstream fetch and one build through a module-level promise map. A second request does not multiply paid upstream calls.
-3. **Never cache an empty result.** When every Source fails, the aggregator returns the non-expiring `trending:last` payload with `stale: true`; only a total miss with no history may return an empty response, and that response is not written to KV. A bad morning cannot freeze the site until midnight.
-4. **Per-Source normalisation.** Each Source is ranked within itself to 0-1 before cross-Source comparison, then multiplied by its half-life decay. Without this, GitHub star counts evict Hacker News, blogs, and arXiv.
-5. **One availability guard.** `kvAvailable()` is the single check used by every KV path. It accepts `KV_REST_API_URL` plus `KV_REST_API_TOKEN`, or the legacy `KV_URL`, and treats any value containing `xxx` as unprovisioned. Every read and write in `lib/cache.ts` and `lib/reports.ts` is guarded, so a missing KV configuration degrades the site instead of hanging it.
-6. **UTC everywhere.** Day keys, cache TTLs, Report dates, ISO week keys, and page formatting all use UTC. No server-local time enters a key.
-
-KV key inventory:
-
-| Key | Contents | TTL |
-|---|---|---|
-| `trending:daily:v2:YYYY-MM-DD` | `TrendingResponse` | Until next UTC midnight, minimum 1 s |
-| `trending:last` | Last successful `TrendingResponse` | None |
-| `sources:latest` | `SourcesResponse` for `/api/sources` | 300 s |
-| `report:*` | Snapshots and Editorials (see 3.3) | 90-365 days, as listed |
-
-KV failures are logged with `console.error` and swallowed. A KV read failure is treated as a miss; a KV write failure still returns the freshly built data but does not guarantee it survives to the next request.
-
-## 5. Ranking and deduplication
-
-**Normalisation.** `normalizeRankBySource()` groups raw Signals by Source, sorts each group by its raw metric (GitHub stars today, Tavily relevance, Exa relevance), and assigns `1 - (index / (n - 1)) * 0.9`. The top Signal of a Source scores 1, the bottom scores 0.1, and a Source that returned exactly one Signal scores 1. Raw metrics never cross a Source boundary.
-
-**Time decay.** `timeDecay()` computes `exp(-LN2 * ageHours / halfLife)`, where `ageHours` is measured from the Signal timestamp against `Date.now()`, and the half-life is 6 h for GitHub, 12 h for Hacker News, 48 h for blogs, and 168 h for arXiv. A Signal with an unparseable timestamp or a future timestamp receives a decay of 1 instead of a value above it.
-
-**Ordering.** `rankScore = normalised rank * decay`. Signals are sorted by `rankScore` descending and sliced to 20. `total` is the number of unique Signals after deduplication and before the cap, so the masthead count can exceed the number of rows shown.
-
-**Identity.** A Signal's `id` is the first 16 hex characters of `sha256(full URL)`. The URL itself is not truncated into the id, so two repositories on different paths cannot share a React key or DOM id.
-
-**URL deduplication.** `normalizeUrl()` parses the URL, removes only known tracking parameters (`utm_*`, `ref`, `ref_src`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`), keeps every other query parameter (Hacker News content lives in `item?id=...`), keeps hostname plus path with one trailing slash removed, and lowercases the result.
-
-**Title deduplication.** `titleKey()` lowercases the title, replaces punctuation with spaces, treats every non-ASCII character as a letter (so CJK titles no longer collapse to an empty string), and collapses whitespace. Two titles are duplicates when Levenshtein similarity exceeds 0.85. If either key is empty, only byte-identical titles count as equal, which prevents every punctuation-only title from matching every other.
-
-**Presentation fields.** `scoreLabel`, `sourceLabel`, `category`, `readTime`, and the timestamp are derived per Source. Read time is estimated from the summary at 200 words per minute, with a floor of 1 minute and `null` when there is no summary. GitHub categories are the repository language; arXiv uses a fixed research category, blogs a fixed engineering category, and Hacker News infers a category from the title.
-
-## 6. Date and week handling
-
-All date logic lives in `lib/reports.ts` and runs in UTC.
-
-| Helper | Rule |
+| Piece | Detail |
 |---|---|
-| `utcDateString(date)` | `date.toISOString().slice(0, 10)` |
-| `isValidDate(value)` | `YYYY-MM-DD` shape, parses, and round-trips to the same UTC day |
-| `isoWeekKey(date)` | ISO-8601 week; the owning year is the year of that week's Thursday |
-| `isValidWeek(value)` | `YYYY-Www` shape and week number within that ISO year |
-| `weekStartUtc(week)` | The Monday of that ISO week, at 00:00 UTC |
-| `isValidMonth(value)` | `YYYY-MM` with month 01-12 |
-| `monthOf(date)` | `date.slice(0, 7)` |
+| Files | `2022.json` (2 entries; the ChatGPT era opens the archive at `2022-11-01`), `2023.json` (25), `2024.json` (43), `2025.json` (58), `2026.json` (44) — 172 entries, 2022-11 → present |
+| Entry | `slug` (`YYYY-MM-DD-<lab>-<model-slug>`, permanent anchor id), `date`, `lab`, `model`, `type` (8 values), `openWeights`, optional `parameters`, `officialUrl`, `note.zh`, `note.en` |
+| Registries | 27 labs (11 global, 16 China) and 8 release types in `lib/releases/schema.ts`; an unknown lab or type is rejected |
+| Validation | At load: real date in range, year file matches the date, slug shape/date prefix/lab prefix/global uniqueness, `officialUrl` parses and is not a search page, aggregator, Wikipedia, Hugging Face model card or GitHub repo, both notes present in the right language at 12–180 characters |
+| Reader | `lib/releases.ts` merges the year files newest-first, asserts unique slugs across the dataset and caches the validated array for the process lifetime; a malformed entry throws during the build |
+| Page | Statically rendered timeline (`components/pages/releases-page.tsx`, `components/releases-timeline.tsx`) with `#year-<YYYY>` sections, per-lab chips in `?lab=<id>` read and written through the History API, and a stats line (total, labs, earliest, latest, open weights) |
 
-The daily cache key rolls on the UTC date and expires at the next UTC midnight. Report keys use the UTC day, the ISO week key, or the calendar month. Weekly generation is triggered by a Snapshot that lands on a Monday and covers the ISO week seven days earlier. Monthly generation is triggered by a Snapshot on the last UTC day of a month and covers that ending month.
+Each entry's note ships in both languages, authored in the dataset rather than translated at render time: the Chinese page shows `note.zh`, `/en/releases` shows `note.en`. Because the whole dataset is rendered into static HTML, the lab filter only narrows what is visible and never triggers a request.
 
-Route parameters are validated before any data is read: an invalid date, ISO week, or month returns 404, as does a valid date with no Snapshot (except the current UTC day). The weekly and monthly pages derive their display labels from the same week and month arithmetic used for the storage keys, so the calendar and the key cannot disagree.
+## 11. Bilingual chrome
 
-## 7. API surface
+Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven chrome-heavy route bases in `MIRRORED_BASES`: `/`, `/news`, `/signals`, `/releases`, `/reports`, `/about`, `/api`. Everything else — Digest Item pages and daily/weekly/monthly Report pages — is Chinese only and has no counterpart.
 
-All route handlers export `runtime = "nodejs"` and `dynamic = "force-dynamic"`. Pages listed in section 2 are not part of this surface.
+| Concern | Implementation |
+|---|---|
+| Locale mapping | `lib/i18n.ts`: `localeFromPathname` (`/en` and `/en/...` are English; everything else, including `/enigma`, is Chinese), `basePathFromPathname`, `localizedHref`, `counterpartHref` |
+| Toggle | `components/language-toggle.tsx` resolves `counterpartHref(usePathname())`, writes `ledger-lang` (one year, `path=/`, `samesite=lax`, `secure` on https, not HttpOnly — only the middleware reads it) and does a full document load to the counterpart while preserving the query string so `/news` filters survive. On a Chinese-only detail page `counterpartHref` is `null` and the toggle renders nothing |
+| Remembered preference | `middleware.ts` redirects a mirrored request with a 307 only when the cookie holds a different locale. No cookie (first visit) means no redirect: no browser-language sniffing, hence no redirect loop |
+| Alternates | `lib/hreflang.ts` `bilingualAlternates(locale, base, { query })` emits a self-canonical, `hreflang` `zh-CN`, `en` and `x-default` (Chinese), and keeps the site-wide RSS autodiscovery link; `/news` passes the current filter string so both sides advertise the same view |
+| Metadata | Each mirrored page exports `generateMetadata` resolving copy for its locale; the English Front Page describes the issue instead of pasting Chinese prose into an English description |
+| Copy | `lib/chrome.ts` holds nav, footer, search-overlay and toggle strings; `lib/page-copy.ts` holds Front Page, News, Signals, Markets and Releases copy. Unit-carrying formatters take the `Locale` (`formatHeat`) |
+| Content | Not translated. Digest Items are Chinese; market rows and index names stay in vendor language; Report bodies and Editorials are Chinese; Release notes carry both languages in the dataset |
+
+A new mirrored route needs its `/en` counterpart, a `bilingualAlternates` call and a `MIRRORED_BASES` entry, or toggle, redirects and `hreflang` silently disagree.
+
+## 12. Caching and resilience invariants
+
+Seven invariants keep The Wire and Markets cheap and honest. Do not break them.
+
+1. **Hourly window key.** The Wire lives under `trending:hourly:v3:YYYY-MM-DDTHH`, Markets under `markets:hourly:v1:YYYY-MM-DDTHH`, suffixed with the UTC hour (`toISOString().slice(0, 13)`). TTL is the seconds until the next UTC hour, floored at 1 s because Redis rejects a zero expiry. The version segment is bumped when the cached shape changes. Manual refresh uses the `x-refresh-token` header (`?refresh=` still accepted), is compared with `timingSafeEqual` and requires `REFRESH_TOKEN`; a refresh skips the cache read, rebuilds, writes and answers `no-store`.
+2. **In-flight dedup.** Concurrent cold-cache requests share one upstream fetch and one build through a module-level promise map — `"trending"` in `lib/aggregator.ts`, `"markets"` in `lib/markets.ts` — cleared in `finally`.
+3. **Never cache an empty or failed result.** When every Source fails the aggregator returns `trending:last:v3` with `stale: true`; only a total miss with no history may return an empty response, and that response is not written. `getTrending()` also refuses a cached payload with zero Signals. Markets cache only a healthy payload. A bad hour must not freeze the site until the next one.
+4. **Per-Source normalisation.** Each Source is ranked 0–1 within itself before cross-Source comparison, then multiplied by its half-life decay; without it, GitHub star counts or a Hugging Face trending score would evict arXiv.
+5. **One availability guard.** `kvAvailable()` in `lib/cache.ts` is the single check every KV path uses. It accepts `KV_REST_API_URL` plus `KV_REST_API_TOKEN`, or the legacy `KV_URL`, and treats any configured value containing `xxx` as unprovisioned. Every read and write in `lib/cache.ts` and `lib/reports.ts` is guarded, so missing KV degrades the site instead of hanging it; failures are logged with `console.error` and swallowed, a read failure counting as a miss and a write failure still returning the built data.
+6. **UTC everywhere.** Hour keys, TTL boundaries, Report dates, ISO week keys, "today" checks and display formatting all use UTC; no server-local time enters a key or a comparison.
+7. **KV reads bypass the Next Data Cache.** `@vercel/kv` issues its REST calls through `fetch` with `cache: "default"`, and the Data Cache survives a deployment, so an early empty read can stick forever. Every page or route that reads KV on a request sets `fetchCache = "force-no-store"`. Two exceptions are deliberate: `/reports` reads KV only during static generation, and `/api/reports/snapshot` relies on `dynamic = "force-dynamic"` alone.
+
+| Key | Contents | TTL | Writer |
+|---|---|---|---|
+| `trending:hourly:v3:YYYY-MM-DDTHH` | `TrendingResponse` | Until the next UTC hour, minimum 1 s | `lib/aggregator.ts` |
+| `trending:last:v3` | Last successful `TrendingResponse` | None | `lib/aggregator.ts` |
+| `markets:hourly:v1:YYYY-MM-DDTHH` | `MarketsResponse`, healthy only | Until the next UTC hour, minimum 1 s | `lib/markets.ts` |
+| `sources:latest` | `SourcesResponse` | 300 s | `/api/sources` |
+| `report:daily:<YYYY-MM-DD>` | `StoredDailyReport`: ≤ 20 Signals, `snapshotAt`, `total`, `sources`, `newsCount` | 90 days | `snapshotDaily` |
+| `report:daily:<date>:ai` | Editorial text | 90 days | `snapshotDaily` |
+| `report:daily:<date>:ai:time` | Last Editorial generation timestamp | 1 day | `snapshotDaily` |
+| `report:weekly:<YYYY-Www>` | `StoredRollup`: ≤ 20 Signals, `days`, `snapshotAt`, `week` | 365 days | `generateWeeklyReport` |
+| `report:weekly:<week>:ai` | Editorial text | 365 days | `generateWeeklyReport` |
+| `report:monthly:<YYYY-MM>` | `StoredRollup`: ≤ 20 Signals, `days`, `snapshotAt`, `month` | 365 days | `generateMonthlyReport` |
+| `report:monthly:<month>:ai` | Editorial text | 365 days | `generateMonthlyReport` |
+| `report:dates` | Set of dates owning a daily Snapshot | None | `snapshotDaily` |
+
+## 13. Ranking and deduplication
+
+**Normalisation and time decay.** `normalizeRankBySource()` groups raw Signals by Source, sorts each group by its raw metric, then assigns `1 - (index / (n - 1)) * 0.9`: the top Signal of a Source scores 1, the bottom 0.1, and a Source that returned exactly one Signal scores 1; raw metrics never cross a Source boundary. `timeDecay()` then computes `exp(-LN2 * ageHours / halfLife)` against `Date.now()`, with the half-lives from section 5 (6 h / 168 h / 24 h). A Signal with an unparseable timestamp, or one in the future, receives a decay of 1 rather than a value above it.
+
+**Ordering.** `rankScore = normalised rank * decay`; Signals sort by `rankScore` descending and slice to 30. There is no explicit tie-break, so equal scores keep arrival order — the adapters' fetch order — because `Array.prototype.sort` is stable.
+
+**Identity and URL deduplication.** A Signal's `id` is the first 16 hex characters of `sha256(full URL)`; hashing the whole URL keeps two repositories on different paths from sharing a React key or DOM id. `normalizeUrl()` parses the URL, removes only known tracking parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `ref`, `ref_src`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`), keeps every other query parameter, keeps hostname plus path with one trailing slash removed, and lowercases the result; an unparseable URL is compared lowercased as-is.
+
+**Title deduplication.** `titleKey()` lowercases, turns punctuation into spaces, keeps all non-ASCII letters (so CJK titles no longer collapse to an empty string) and collapses whitespace. Two titles are duplicates when Levenshtein similarity strictly exceeds 0.85; if either key is empty, only byte-identical raw titles count as equal.
+
+**Presentation fields.** `scoreLabel`, `sourceLabel`, `category`, `readTime` and the timestamp are derived per Source. Read time is 200 words per minute with a floor of 1 minute and `null` when there is no summary. Categories come from the platform: repository language on GitHub, primary category on arXiv, pipeline tag or library on Hugging Face.
+
+## 14. Date and week handling
+
+All date logic is UTC. `lib/reports.ts` owns the Report keys; `lib/news.ts` owns the archive helpers that client components also import.
+
+| Helper | Module | Rule |
+|---|---|---|
+| `utcDateString` / `isValidDate` | `reports.ts` | `toISOString().slice(0, 10)`; `YYYY-MM-DD` shape that parses and round-trips to the same UTC day |
+| `isoWeekKey(date)` | `reports.ts` | ISO-8601 week; the owning year is the year of that week's Thursday |
+| `isValidWeek`, `weekStartUtc` | `reports.ts` | `YYYY-Www` within its ISO year; the Monday of that week at 00:00 UTC |
+| `isValidMonth`, `monthOf` | `reports.ts` | `YYYY-MM`, month 01–12; `date.slice(0, 7)` |
+| `utcToday` / `isValidDateKey` | `news.ts` | `toISOString().slice(0, 10)`; `YYYY-MM-DD` and a real calendar day (rejects `2026-02-30`) |
+| `defaultIssueDate`, `isFallbackEdition` | `news.ts` | Today when it has an issue, else the newest; the second flips the "Not yet published" notice |
+| `issueNeighbours`, `issueNumber` | `news.ts` | Previous/next issue in a newest-first list; the issue's ordinal in the archive |
+
+`middleware.ts` duplicates the date, week and month validation for the pre-render 404 because the edge runtime cannot import `lib/reports.ts`. Weekly generation is triggered by a Snapshot on a Monday and covers the ISO week seven days earlier; monthly generation is triggered by a Snapshot on a month's last UTC day and covers that month. The Front Page, `/news` and the daily Report page all decide "today" from the same UTC string, so a visitor east or west of UTC never sees a different edition than the key names.
+
+## 15. API surface
+
+All route handlers export `runtime = "nodejs"`; the KV-reading ones also run `dynamic = "force-dynamic"` and `fetchCache = "force-no-store"` (the snapshot handler has only the former). `/feed/digest.xml` and `/search-index.json` are `force-static`.
 
 ### `GET /api/trending`
 
-Returns the Trending Edition. Optional refresh via the `x-refresh-token` header (`?refresh=` also accepted); refresh requires `REFRESH_TOKEN` and is compared with `timingSafeEqual`.
+Optional refresh via the `x-refresh-token` header (`?refresh=` accepted); requires `REFRESH_TOKEN` and is compared in constant time.
 
 ```ts
-// TrendingResponse
-{
-  signals: Signal[];      // ranked, at most 20
-  total: number;          // unique Signals before the cap
-  cached: boolean;
-  cachedAt: string | null;
-  stale: boolean;         // true only when served from trending:last after a total failure
-  sources?: SourceRun[];  // one per Source: status, latency, count, optional error
-}
+// TrendingResponse; `sources` holds one SourceRun { source, status, latency, count, error? } per Source
+{ signals: Signal[]; total: number;          // ranked, at most 30; unique count before the cap
+  cached: boolean; cachedAt: string | null; stale: boolean;   // stale: from trending:last:v3 only
+  sources?: SourceRun[] }
 ```
 
-- `200` with `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` on the normal path.
-- `200` with `Cache-Control: no-store` on a successful refresh.
-- `401 { error: "Invalid refresh token" }` when a refresh token is supplied and does not match.
-- `503 { error: "Failed to fetch trending signals" }` only when the handler throws; an empty but well-formed result is a `200`.
-- `maxDuration = 30`.
+`200 Cache-Control: public, s-maxage=60, stale-while-revalidate=300` on the normal path, a well-formed empty result included; `200 no-store` on a successful refresh; `401 { error: "Invalid refresh token" }` for a wrong token; `503 { error: "Failed to fetch trending signals" }` only when the handler throws. `maxDuration = 30`.
 
 ### `GET /api/sources`
 
-Returns per-Source health. It first reads `sources:latest` from KV (TTL 300 s); on a miss it derives statuses from the cached Trending Edition and writes them back.
-
 ```ts
 // SourcesResponse
-{
-  sources: { name: string; status: "ok" | "timeout" | "error" | "skipped" | "unknown"; latency: number; count: number }[];
-  updatedAt: string;
-}
+{ sources: { name: string; status: "ok" | "timeout" | "error" | "skipped" | "unknown";
+             latency: number; count: number }[]; updatedAt: string }
 ```
 
-- `200` with `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`.
-- `503 { error: "Failed to fetch source status" }` when the handler throws.
+Reads `sources:latest` (TTL 300 s) and, on a miss, derives the statuses from the cached Wire (falling back to `trending:last:v3`) before writing them back. `200` with the same `s-maxage=60` header; `503 { error: "Failed to fetch source status" }` when the handler throws.
 
-### `POST /api/reports/snapshot` and `GET /api/reports/snapshot`
-
-Creates the day's Snapshot. Authentication is `Authorization: Bearer <CRON_SECRET>`, compared in constant time; the secret is never accepted from the query string. `GET` exists for the same handler so a manual or alternate trigger can use it.
-
-- Optional `?date=YYYY-MM-DD`; invalid values return `400 { error: "Invalid date" }`. The default is the current UTC date.
-- `401 { error: "Unauthorized" }` when the header is missing or wrong, or `CRON_SECRET` is unset.
-- `200 { ok: true, key: "<date>", digestFound: boolean }` when a Snapshot is stored.
-- `503 { ok: false, key, digestFound }` when KV is unavailable, there are no Signals, or the write fails.
-- `500 { error: "Snapshot failed" }` on an unexpected throw.
-- `maxDuration = 60`.
-
-### `GET /api/reports/dates`
-
-Returns every date with a daily Snapshot, newest first. A KV failure yields an empty array rather than an error.
+### `GET /api/markets`
 
 ```ts
-{ dates: string[] }   // e.g. ["2026-11-29", "2026-11-28"]
+// MarketsResponse — attribution and disclaimer are { zh, en } objects, not strings
+{ indices: MarketIndexQuote[];   // name, code, price, change, changePercent, quoteUrl
+  hot: MarketHotName[];          // name, code, changePercent, heat, concepts, quoteUrl
+  updatedAt: string; healthy: boolean;
+  attribution: { zh: string; en: string }; disclaimer: { zh: string; en: string } }
 ```
 
-### `GET /api/reports/[date]`
+`200` healthy with `s-maxage=60` and stale-while-revalidate; `200` unhealthy with `no-store`, so a degraded payload cannot stick at the CDN; `503 { error: "Failed to fetch markets" }` when the handler throws. `maxDuration = 30`.
 
-Returns one daily Snapshot plus its Editorial.
+### `POST /api/reports/snapshot` (and `GET`)
+
+`Authorization: Bearer <CRON_SECRET>`, compared in constant time; the secret is never accepted from the query string. `GET` exists so a manual trigger can reuse the handler. Optional `?date=YYYY-MM-DD`, defaulting to the current UTC date. Answers `400 { error: "Invalid date" }`; `401 { error: "Unauthorized" }` when the header is missing or wrong, or the secret is unset; `200 { ok: true, key, digestFound, editorial }` when stored, `editorial` being `"stored" | "skipped" | "failed" | "unset"`; `503 { ok: false, key, digestFound, editorial }` when KV is unavailable, there are no Signals, or the write fails; and `500 { error: "Snapshot failed" }` on an unexpected throw. `maxDuration = 60`.
+
+### `GET /api/reports/dates` and `GET /api/reports/[date]`
 
 ```ts
-// StoredDailyReport & { aiSummary?: string }
-{
-  signals: Signal[];
-  snapshotAt: string;
-  total: number;
-  sources: number;       // number of Source run records attached to the Trending Edition
-  newsCount?: number;    // Digest Items on that day
-  aiSummary?: string;
-}
+{ dates: string[] }        // newest first; always 200, empty on a KV failure
+{ signals: Signal[]; snapshotAt: string; total: number;
+  sources: number; newsCount?: number; aiSummary?: string }   // StoredDailyReport
 ```
 
-- `404 { error: "Not found" }` when no Snapshot exists for the date.
-- `500 { error: "Failed" }` on an unexpected throw.
+`/api/reports/[date]` answers `404 { error: "Not found" }` when no Snapshot exists for the date (invalid dates included) and `500 { error: "Failed" }` on an unexpected throw; `sources` is the number of Source run records attached to the edition the Snapshot captured.
 
-## 8. CI/CD and automation
+### `GET /search-index.json`
 
-A push to `main` deploys production on Vercel Hobby. `vercel.json` contains the build command and security headers only; it defines **no cron**.
+A static build artefact, not a route that reads storage:
 
-`.github/workflows/ci.yml` runs four jobs on every push to `main` and every pull request against `main`:
+```ts
+{ version: 2, items: [
+  { kind: "digest",  date: "2026-11-29", n: 1, title: "…", summary: "…", sourceName: "…" },
+  { kind: "release", slug: "2026-11-03-openai-gpt-6", date: "…", model: "GPT-6",
+    lab: "OpenAI", type: "llm", openWeights: false, summary: { zh: "…", en: "…" } } ] }
+```
 
-| Job | What it does | Blocking |
+`Cache-Control: public, max-age=3600, s-maxage=86400`. The client appends `?v=2`; the query does not change the payload, it only defeats a stale long-cached response after a format bump.
+
+## 16. CI/CD and automation
+
+A push to `main` deploys production on Vercel Hobby. `vercel.json` carries the install/build/dev commands and security headers; it defines **no cron**.
+
+`.github/workflows/ci.yml` runs four jobs on every push to `main` and every pull request against it, all on Node 22:
+
+| Job | Steps | Blocking |
 |---|---|---|
-| `check` | `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm run build` on Node 22 | Yes |
+| `check` | `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` | Yes |
 | `digest` | `fetch-depth: 0`, fetch `origin/main`, then `node scripts/validate-digests.mjs` | Yes |
-| `audit` | `npm ci` and `npm audit` | No — `continue-on-error: true` and `npm audit || true` |
-| `secret-scan` | Gitleaks action | Yes |
+| `audit` | `npm ci`, then `npm audit` with its exit status ignored | No (`continue-on-error: true`) |
+| `secret-scan` | Gitleaks over full history | Yes |
 
-`.gitleaks.toml` extends the Gitleaks default rule set and allowlists `.env.example` plus the documented placeholder patterns. Before that extension the scan had no rules and could not fail.
+`npm test` is Node's built-in runner over `tests/**/*.test.mjs`: the three Source parsers against checked-in fixtures, Markets parsing and allow-list filtering (including that vendor commentary never leaks), Wire election interleaving, the Releases schema and failure paths plus the real dataset, the search index (shape, size budget, anchors, grouping, language fields) and the bilingual toggle/hreflang mapping. `npm run validate:digest` and `npm run validate:releases` are the local dataset checks.
 
-`.github/workflows/digest-auto-merge.yml` listens for a completed `CI` workflow run. It merges only when the run succeeded, the event was a pull request, and the head branch starts with `digest/`; it finds the open PR for that branch and runs `gh pr merge --squash --delete-branch`.
+Two workflows run the automation. `digest-auto-merge.yml` listens for a completed `CI` run and merges only when the run succeeded, the event was a pull request and the head branch starts with `digest/`; it finds the open PR and runs `gh pr merge --squash --delete-branch`, then calls `POST /api/reports/snapshot` itself — not redundant, because the merge uses `GITHUB_TOKEN`, whose pushes do not trigger other workflows (GitHub's recursion guard), so publish-to-snapshot cannot rely on the push event. `report-on-publish.yml` listens for a push to `main` touching `content/digest/**` and can be dispatched by hand for a backfill: it requires the repository secret `CRON_SECRET`, uses the repository variable `SITE_URL` when set (defaulting to the live URL), and retries six times 45 seconds apart because the deployment may not be ready when the workflow starts, failing the job if no attempt returns `200` with `"ok":true`.
 
-`.github/workflows/report-on-publish.yml` listens for a push to `main` that touches `content/digest/**`. It requires the repository secret `CRON_SECRET`, uses the repository variable `SITE_URL` when present (defaulting to the live URL), and calls `POST /api/reports/snapshot` with the bearer token. It retries six times, 45 seconds apart, because the deployment may not be ready when the workflow starts, and fails the job if no attempt returns `200` with `"ok":true`.
+Configuration in use: `CRON_SECRET` (snapshot bearer), `SITE_URL` (repository variable), `DEEPSEEK_API_KEY`, `REFRESH_TOKEN`, the KV credentials (`KV_REST_API_URL` plus `KV_REST_API_TOKEN`, or legacy `KV_URL`), `NEXT_PUBLIC_SITE_URL` for canonical URLs, and `.ai-news-github-token` or `GH_TOKEN` for the publish script. `FIRECRAWL_API_KEY`, `TAVILY_API_KEY` and `EXA_API_KEY` stay provisioned as **reserved and unused**: no code path calls them, and `.env.example` says so.
 
-Secrets in use: `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY`, `DEEPSEEK_API_KEY`, `REFRESH_TOKEN`, `CRON_SECRET`, and the KV credentials. `KV_REST_API_URL` plus `KV_REST_API_TOKEN` (or the legacy `KV_URL`) are the only variables the code's availability guard accepts.
-
-## 9. Failure modes
+## 17. Failure modes
 
 | Condition | Behaviour | What the visitor sees |
 |---|---|---|
-| One Source fails | Its run is recorded as `timeout`, `error`, or `skipped`; the other Sources still contribute | Fewer Signals; the Source Desk shows the failure |
-| Every Source fails, `trending:last` exists | The last good Trending Edition is returned with `stale: true`; nothing is cached | The previous edition, flagged Stale |
-| Every Source fails, no history | Empty response, not cached | Empty Trending Edition |
-| KV unavailable | `kvAvailable()` short-circuits every path; the aggregator fetches Sources without caching, `/api/sources` reports `unknown`, the Report archive is empty | Trending still renders; `/reports` shows no marked dates |
-| KV read fails | Logged and treated as a miss | Fresh data, uncached |
-| KV write fails | Logged; the response is still returned | Correct data for this request, no cache guarantee |
-| DeepSeek key missing or call fails | No Editorial is stored | The Report says the Editorial is not generated yet |
-| Snapshot: bad bearer token or unset secret | `401` | The publish workflow retries; it does not corrupt anything |
-| Snapshot: invalid `?date=` | `400` | Nothing is written |
-| Snapshot: no Signals, or KV write fails | `ok: false`, `503` | The publish workflow is marked failed |
-| Deployment not ready when the publish workflow starts | Six attempts, 45 s apart | The Report appears after the next successful attempt |
-| Invalid digest JSON | CI `digest` job fails; the PR cannot merge | No broken issue reaches `main` |
-| Already-published Digest Issue edited | Validator rejects anything except added Topics | The PR cannot merge |
-| Unknown Topic key | Validator rejects the issue | The PR cannot merge |
-| Invalid date, week, or month in a Report URL | 404 | Not found |
-| Past date with no Snapshot | 404 | Not found |
+| One Source fails | Its run is recorded as `timeout` or `error`; the others still contribute | Fewer Signals of that kind; the Source Desk shows the failure |
+| All three fail, `trending:last:v3` exists | That payload returns with `stale: true`; nothing is cached | The previous Wire, flagged Stale |
+| All three fail, no history | Empty response, not cached | An empty Wire |
+| Markets index quotes or hot list fail | `healthy: false`, not cached, retried next request | Ticker and strip hidden; Signals markets tab unavailable |
+| KV unavailable | Every path short-circuits; the Wire is fetched uncached per request; `/api/sources` reports `unknown`; the Report archive is empty; a Snapshot answers `503` | The site still renders; `/reports` shows no marked dates |
+| A KV read or write fails | Logged and swallowed; a read is a miss, a write returns the built data uncached | Fresh data, no cache guarantee |
+| DeepSeek missing, failing, or empty content | No Editorial stored; `editorial` is `unset` or `failed` | The Report says the Editorial is not generated yet; the Snapshot can still be `ok` |
+| Snapshot: bad bearer token or unset `CRON_SECRET`, or invalid `?date=` | `401` / `400`; nothing is written | The workflow retries, then fails; nothing is corrupted |
+| Snapshot: no Signals, write failure, or no KV | `ok: false`, `503` | The workflow is marked failed |
+| Deploy not ready when the workflow starts | Six attempts, 45 s apart | The Report appears after a later attempt or a manual re-run |
+| Invalid digest JSON, Topics, or an edited published issue | The CI `digest` job fails; the PR cannot merge | No broken issue reaches `main` |
+| Malformed release entry, duplicate slug, wrong year file | `lib/releases.ts` throws at load, so `npm run build` fails | No deploy; the previous deployment keeps serving |
+| Search index over budget | `buildSearchIndex()` throws during the build | No deploy with a bloated overlay |
+| Invalid or unavailable route (bad date/week/month, past date without a Snapshot, unknown Digest Item) | `middleware.ts` 404 before render, `notFound()`, or `dynamicParams = false` | Not found |
 
-## 10. Known gaps
+## 18. Known gaps
 
-- **No tests.** There is no unit, integration, or end-to-end suite. The gate is `npx tsc --noEmit`, `npm run lint`, and `npm run build`; CI runs the same.
-- **`@vercel/kv` is deprecated.** The code still imports it. ADR-0003 plans Upstash Redis for rate limiting the paid upstream calls, reporting Source health from Redis rather than from the cached Trending Edition, and versioning the cached Trending Edition. None of that is integrated; the import remains the current implementation.
-- **The old hourly cron never ran.** Earlier revisions of this document described a Vercel cron that called the Snapshot route hourly. That cron was never functional (the route exported only `POST` while Vercel Cron issues `GET`, and the token lived in the query string), and the cron entry has been removed. It is recorded here only because this document previously described it as if it worked.
-- **Topics are not in the archive or the UI.** `content/topics.json` fixes 12 Topic keys and the validator enforces 1-3 per Digest Item for new issues, but 0 of the 591 published Digest Items carry `topics`, no page reads the field, and the ADR-0004 backfill has not been applied. Topic pages are planned.
-- **Search is planned.** ADR-0002 decides on a build-time index over `content/**`; no index or search route exists yet.
-- **A public status page is planned.** Source health currently appears only on `/` and `/api/sources`.
-- **The archive lives only in KV.** Snapshots and Editorials are not in git and expire (90 days for daily, 365 days for rollups); the digest archive is the durable part.
-- **`/reports` is baked at build.** Its "Today's Report" panel does not update until the next deploy.
-- **No rate limiting.** Nothing currently caps paid upstream calls beyond the daily cache and in-flight dedup.
+- **No end-to-end suite.** The unit layer is real — parsers, Markets filtering, Wire interleaving, the Releases schema and dataset, search index shape/budget/anchors, and the bilingual mapping — but nothing exercises a rendered page, a route handler over HTTP, or a full publish-to-snapshot run.
+- **`@vercel/kv` is deprecated.** The code still imports it. ADR-0003 accepted the move to Upstash Redis and scoped Redis to derived state; the migration has not landed, and Source health is still derived from the cached Wire rather than from Redis.
+- **The Report archive lives only in KV.** Snapshots and Editorials are not in git and expire (90 days daily, 365 days rollups); the Digest archive is the durable part.
+- **`/reports` renders per request.** It reads the Wire, Markets and KV snapshots on demand (no-store fetches, so Next does not prerender it), which keeps its calendar current but costs a render per visit; the Report detail pages are dynamic for the same reason.
+- **Topics are still unused.** The newest issue carries 1–3 Topics per Item and new issues must, but 581 of 591 archived Items have none, ADR-0004's backfill was withdrawn, and no page reads the field. Topic navigation is unbuilt.
+- **No rate limiting.** Nothing caps upstream calls beyond the hourly window, in-flight dedup and the 300-second health cache. Only the `/api/trending` refresh path is token-gated.
+- **Two bilingual limits are by design.** Market rows and index names stay in vendor language — they are quotes, not copy — so the English table still reads 上证指数 and Chinese stock names, with only units, attribution and disclaimer localized; and Digest Item and Report pages have no `/en` counterpart or `hreflang`/canonical pair, so the toggle disappears there.
+- **The search index is one JSON document.** 763 records at about 360 KiB sit well under the 1 MB guard, but the guard fails the build rather than sharding; faceting or a second content type will force that decision.
+- **Sibling documents lag the code.** `README.md`, `README_ZH.md` and `docs/PRD.md` still describe the retired four-Source paid pipeline (Firecrawl/Tavily/Exa) and a "realtime" site; only `AGENTS.md`, `GLOSSARY.md`, `docs/releases.md` and this file have been rebuilt.

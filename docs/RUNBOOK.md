@@ -7,12 +7,13 @@ live outside the repo — see `.local-notes/MAINTENANCE.md` for where.
 ## 1. The change loop
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run build   # or: npm run check
+npx tsc --noEmit && npm run lint && npm run build && npm test   # or: npm run check
 git add -A && git commit -m "<type>: <what and why>"
 git push git@github.com:HeShen-1/The-Tech-Ledger.git main
 ```
 
-Push over **SSH**. HTTPS fails on this machine (`SSL_ERROR_SYSCALL`) even through the proxy.
+Push over **SSH**. HTTPS has worked through the proxy lately but has failed before
+(`SSL_ERROR_SYSCALL`), and SSH needs no proxy at all.
 
 After pushing, confirm the deployment actually built:
 
@@ -20,23 +21,61 @@ After pushing, confirm the deployment actually built:
 MCP: list_deployments → newest meta.githubCommitSha must equal your commit
 ```
 
-## 2. Deploy and redeploy
+## 2. Local proxy (development only)
 
-- A push to `main` deploys production automatically.
-- **Changing an environment variable does not redeploy.** The running deployment keeps its
-  own env snapshot. Create a new deployment after any env change:
+The site is zero-key and reads direct public endpoints, but on this machine two things need
+the outbound proxy (`127.0.0.1:7890`, 龙猫云; `7897` if that is down):
 
-  ```
-  MCP: create_deployment { name, project, target: "production",
-       gitSource: { type: "github", org, repo, ref: "main", sha } }
-  ```
+| Target | Used by | Direct | Via proxy |
+|---|---|---|---|
+| `huggingface.co` | The Wire's Hugging Face Source (`lib/sources.ts`) | times out | works |
+| `fonts.googleapis.com` | the four `@import`s at the top of `app/globals.css` (local browser render) | times out | works |
+| `github.com`, `export.arxiv.org` | The Wire's GitHub Trending and arXiv Sources | works | works |
+| `dq.10jqka.com.cn`, `push2.eastmoney.com` | Markets | works | works |
 
-  `vercel redeploy` is **not** sufficient: it inherits the original deployment's env.
-- `vercel env pull` returns `[SENSITIVE]` for secret-typed variables. Never treat a pulled
-  value as the real secret.
-- Deployment-specific URLs sit behind Vercel Authentication; probe the production alias.
+- **Node's `fetch` ignores `HTTPS_PROXY`.** Any script that must reach a proxied host needs
+  both `HTTPS_PROXY=http://127.0.0.1:7890` and `NODE_USE_ENV_PROXY=1` (Node 22.23 supports it).
+- The Vercel CLI needs `HTTPS_PROXY`; without it `api.vercel.com` times out.
+- A missing Source is never fatal: it records `timeout`/`error` on the Source health panel and
+  the other Sources still render. Production needs none of this — Vercel reaches the
+  endpoints directly.
 
-## 3. Publishing a digest (the Linux bot)
+## 3. Freshness model
+
+There is **no cron**. Two independent clocks:
+
+1. **The Wire + Markets**: KV keys roll on the UTC hour
+   (`trending:hourly:v3:YYYY-MM-DDTHH`, `markets:hourly:v1:YYYY-MM-DDTHH`, TTL to the next
+   UTC hour). The first request in a new hour rebuilds from upstream; later requests are
+   served from KV. `trending:last:v3` (no expiry) catches a total upstream failure and is
+   served with `stale: true`.
+2. **Pages**: `/`, `/en`, `/signals`, `/en/signals` revalidate hourly (`revalidate = 3600`
+   with `dynamic = "force-static"`). `/releases` and the prose pages are built once. `/news`
+   and `/en/news` render per request because the URL carries the filters.
+
+A new Digest Issue arrives by deploy (the digest PR merge), and that deploy recreates the
+static pages. Do not add a platform cron; do not shorten the hourly window to fix staleness
+— the invariants in `AGENTS.md` are what keep upstream calls bounded.
+
+## 4. Unofficial market endpoints
+
+Markets read **two unofficial public endpoints** with no contract and no key:
+
+| Feed | Endpoint | What we take | Fallback |
+|---|---|---|---|
+| THS hot list | `dq.10jqka.com.cn/.../hot_list/v1/stock` | name, code, change %, heat, concept tags — filtered by the allow-list in `content/markets.json` | parse failure → no hot rows; feed unhealthy |
+| Eastmoney indices | `push2.eastmoney.com/api/qt/ulist.np/get` | three index quotes (price, change, change %) | fewer than three quotes → feed unhealthy |
+
+Rules that keep this honest: hourly cache, factual fields only (never vendor commentary —
+`lib/markets/parsers.ts` never reads the `analyse` fields), visible attribution +
+"not investment advice" disclaimer in both editions, and **graceful degradation**: an
+unhealthy feed hides the strip and ticker and shows "unavailable", never a fabricated row.
+A shape change fails `npm test` first (`tests/markets.test.mjs` against
+`tests/fixtures/ths-hot-list.json` and `eastmoney-indices.json`), so fix the parser and the
+fixture together. Inspect the live payload with `GET /api/markets`; a healthy response has
+`healthy: true` and exactly three `indices` entries.
+
+## 5. Publishing a digest (the Linux bot)
 
 ```bash
 bash scripts/publish-digest.sh <digest.md>
@@ -49,30 +88,47 @@ squash-merges when green; the merge job then calls `/api/reports/snapshot`.
 Rules the producer must honour: `docs/digest-contract.md`. Same-day republish is refused
 unless `FORCE_REPUBLISH=1`; the archive is append-only (ADR-0004 is withdrawn).
 
-## 4. Verify after a deploy
+Model Releases are a different loop: hand-curated content under `content/releases/`, governed
+by `docs/releases.md`, checked by `npm run validate:releases` and `npm test`. Never scrape
+them into the dataset, and never rename a published slug — it is the entry's anchor and
+search target.
+
+## 6. Verify after a deploy
 
 | Check | Expected |
 |---|---|
+| `/` and `/en` | 200; `/en` carries `hreflang` (`zh-CN`, `en`, `x-default`) and an English canonical |
+| `/signals`, `/releases` | 200; `/en/signals`, `/en/releases` mirror them |
+| `/search-index.json` | 200; `version: 2`; `items` has both `kind: "digest"` and `kind: "release"`; body well under 1 MB |
+| `/api/trending` | `cached: true` after the first request, `signals[]` non-empty, `sources[]` one per Source |
+| `/api/markets` | `healthy: true` with three `indices`; `attribution`/`disclaimer` are `{ zh, en }` |
 | `/api/reports/dates` | contains today once a digest is published |
 | `/api/reports/<date>` | `aiSummary` present; the snapshot response field `editorial` must be `"stored"` |
-| `/api/trending` | `cached: true` after the first request, `sources[]` non-empty |
-| `/status` | latest issue date, Redis "已连接", report count matching |
-| `/search` | 200; query returns hits |
 | `/reports/<bad-date>` | 404 (middleware), not a 200 not-found page |
+| `/status`, `/search` | 301 to `/` and `/news` (query string carried) |
+| `/digest/<bad-date>/<n>` | 404 (`dynamicParams = false`) |
 
-## 5. Project pitfalls already paid for
+## 7. Project pitfalls already paid for
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `/api/reports/dates` returns `[]` although Redis has the set | Next's Data Cache caches `@vercel/kv` fetches and **outlives deployments**; the first empty `SMEMBERS` stuck | every KV-reading route/page sets `fetchCache = "force-no-store"` (invariant 7 in `AGENTS.md`) |
+| A page renders zero signals although upstream is healthy | a KV-reading static page missing `fetchCache = "force-no-store"`; the empty read got data-cached | add the export and redeploy |
+| The build fails with `[search] index is N bytes, over the … budget` | the index grew past `MAX_INDEX_BYTES` (1 MB) | trim excerpts (`EXCERPT_CHARS`/`NOTE_CHARS`), not the budget; bump `SEARCH_INDEX_VERSION` whenever the `SearchItem` shape changes |
+| The build fails with `[releases] content/releases/<file>[i] …` | a malformed Model Release entry | fix the entry; rerun `npm run validate:releases` |
+| A GitHub Trending Source returns nothing while the page looks fine | upstream HTML changed shape; parser returns `[]` instead of inventing rows | update `lib/sources/parsers.ts` + `tests/fixtures/github-trending.html` together; `npm test` catches it |
+| Markets rows appear with strange names or disappear | unofficial endpoint changed shape or returned fewer than three indices | check `GET /api/markets`; parser + fixture, or accept graceful degradation |
 | `/reports/2026-99-99` returns 200 with not-found content | `notFound()` runs after streaming starts, so the status stays 200 | `middleware.ts` rejects calendar-invalid date/week/month before rendering; data-missing-but-valid dates stay soft 404 |
 | A stale `next start` starts returning 500 locally | `next dev` overwrites `.next` (drops `BUILD_ID`), the running production server then serves a half-build | never run `dev` and `start` in one workspace; rebuild before `npm start` |
 | A merged digest never triggers the snapshot | GitHub does not run workflows for `GITHUB_TOKEN`-authored pushes (recursion guard) | `digest-auto-merge.yml` calls the snapshot endpoint itself; `report-on-publish.yml` also has `workflow_dispatch` for repair |
 | Editorial missing although the snapshot exists | DeepSeek 200 with `content: ""` and `finish_reason: "length"` — reasoning tokens ate `max_tokens` | budget is 8192 (`DEEPSEEK_MAX_TOKENS`); empty content logs a warning; snapshot returns `editorial` |
 | DeepSeek 401 | key rotated or never saved in Vercel | compare `updatedAt` in `filter_project_envs`, not the dashboard's presence |
 | DeepSeek 400/404 on the model | the id does not exist for the account | check `GET https://api.deepseek.com/models`; `DEEPSEEK_MODEL` overrides, default `deepseek-flash` |
+| The language toggle leads nowhere | a new mirrored page has no `/en` counterpart, or `MIRRORED_BASES` was not updated | add the route pair and copy key, then `npm test` (`tests/i18n.test.mjs` pins the mapping both ways) |
+| `npm test` fails with `spawn EPERM` | the agent harness sandbox blocks child processes; Node's test runner forks per file | not a repo fault — run it outside the sandbox; the suites themselves pass |
+| `npm run build` fails with `spawn EPERM` | same: Next's build workers fork | run the build with the sandbox disabled (the CI runner has no such limitation) |
 
-## 6. Where the other notes live
+## 8. Where the other notes live
 
 - `.local-notes/MAINTENANCE.md` — machine-specific (proxy port, DSH MCP bundle, CLI proxy,
   dev/start conflict). Gitignored, never published.

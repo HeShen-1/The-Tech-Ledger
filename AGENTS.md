@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Agent-facing contract for **The Tech Ledger** — a daily technology ledger styled as a digital broadsheet: one ranked trending edition and one curated AI digest per day.
+Agent-facing contract for **The Tech Ledger** — a daily technology ledger styled as a digital broadsheet: one broadsheet **Front Page** built from the day's **Digest Issue**, **The Wire** of ranked **Signals**, **Markets** context, a curated **Model Releases** archive, and one editorial **Report** per **Publish**.
 
 - **Live:** https://the-tech-ledger.vercel.app
-- **Stack:** Next.js 14 (App Router) · React 18 · TypeScript 5 (strict) · Tailwind CSS 3.4 · Framer Motion 11 · Upstash Redis
+- **Stack:** Next.js 14 (App Router) · React 18 · TypeScript 5 (strict) · Tailwind CSS 3.4 · Framer Motion 11 · Upstash Redis via `@vercel/kv`
 - **Deploy target:** Vercel Hobby (no cron; reports are publish-triggered)
 
-Read this file before changing code. It records only what you cannot infer from the source: design law, caching invariants, and the two data pipelines.
+Read this file before changing code. It records only what you cannot infer from the source: design law, caching invariants, the two data pipelines, and the bilingual mirror.
 
 ## Quick start
 
@@ -15,104 +15,161 @@ npm install
 cp .env.example .env.local   # fill in keys; the site still renders without them (zero signals)
 npm run dev                  # http://localhost:3000
 
-npm run build                # production build (currently 601 prerendered pages)
+npm run build                # production build: 591 Digest Item pages + the static chrome
 npm run lint                 # next lint
+npm test                     # parser / market / wire / release / search / i18n tests
 npx tsc --noEmit             # type check — must pass before you call work done
 ```
+
+Local development needs an outbound proxy for huggingface.co and Google-hosted feeds (see `docs/RUNBOOK.md`); production does not.
 
 ## Routes
 
 | Route | Rendering | Purpose |
 |---|---|---|
-| `/` | Static, hourly revalidate | Daily trending edition + ticker + source desk |
-| `/news` | Static | All daily AI digest issues, newest first |
-| `/search` | Static | Build-time index over every published **Digest Item** |
-| `/status` | Dynamic | Live state: latest issue, trending edition, source health, storage |
-| `/digest/[date]/[n]` | SSG (`dynamicParams = false`) | One digest item; unknown paths 404 rather than soft-404 |
-| `/feed/digest.xml` | Static | RSS for the digest |
-| `/reports` | Static | Calendar of snapshots + latest editorial |
-| `/reports/[date]` | Dynamic | One day's snapshot report |
-| `/reports/weekly/[week]` | Dynamic | Weekly synthesis |
-| `/reports/monthly/[month]` | Dynamic | Monthly synthesis |
-| `/about` | Static | Origin story + stack |
-| `/api` | Static | Page documenting the third-party data APIs |
-| `/api/trending` | Route handler | Aggregated signals (KV-backed) |
-| `/api/sources` | Route handler | Per-source health |
+| `/` | Static, hourly revalidate | Front Page: masthead, today's Digest Issue (or the latest with a notice), The Wire, Markets, Inside Index |
+| `/en` | Static, hourly revalidate | English Front Page |
+| `/news` | Dynamic (URL is the state) | Digest archive opening on today's issue; date / Source / keyword via `?date`, `?source`, `?q` |
+| `/en/news` | Dynamic | English archive chrome; Digest Item content stays Chinese |
+| `/digest/[date]/[n]` | SSG (`dynamicParams = false`) | One Digest Item; Chinese only, unknown paths 404 |
+| `/signals` | Static, hourly revalidate | The complete Wire, grouped by Source, with the Markets table |
+| `/en/signals` | Static, hourly revalidate | English Signals |
+| `/releases` | Static | Model Releases timeline, year anchors, `?lab=<id>` filter |
+| `/en/releases` | Static | English Releases |
+| `/reports` | Dynamic per request | Report calendar plus today's live panel; reads KV and the Wire, so it renders on demand (`dynamic = "force-dynamic"`, `fetchCache = "force-no-store"`) |
+| `/en/reports` | Dynamic per request | English reports chrome, same component |
+| `/reports/[date]` | Dynamic | One day's Snapshot Report (Chinese only) |
+| `/reports/weekly/[week]`, `/reports/monthly/[month]` | Dynamic | Weekly / monthly rollup Reports |
+| `/about`, `/api` (+ `/en/about`, `/en/api`) | Static | Prose pages |
+| `/feed/digest.xml` | Static route handler | RSS for the Digest |
+| `/search-index.json` | Static route handler | Build-time search index (`version: 2`) over Digest Items + Model Releases |
+| `/api/trending` | Route handler | Aggregated Wire (`TrendingResponse`) |
+| `/api/sources` | Route handler | Per-Source health |
+| `/api/markets` | Route handler | Markets feed (`attribution`/`disclaimer` are `{ zh, en }`) |
 | `/api/reports/snapshot` | Route handler | Publish-triggered snapshot; requires `CRON_SECRET` |
 | `/api/reports/dates` | Route handler | Dates that have snapshots |
-| `/api/reports/[date]` | Route handler | One snapshot |
+| `/api/reports/[date]` | Route handler | One snapshot + editorial |
+| `/status`, `/search` | 301 | Retired destinations; redirect to `/` and `/news` (query string carried) |
+
+Seven chrome-heavy routes are mirrored under `/en`: front page, news, signals, releases, reports index, about, api. Detail pages (Digest Item, Report) have no English counterpart, so the language toggle renders nothing there.
 
 ## Architecture
 
-### Trending pipeline
+### Signals pipeline (The Wire)
 
 ```
-SSR page → getTrending() (lib/aggregator) → KV hit? → no → fetchAllSources()
-  → Promise.allSettled over Firecrawl / Tavily / Exa
-  → dedup (URL norm + Levenshtein title) → time-decayed rank → KV write → render
+Static page (hourly ISR) → getTrending() (lib/aggregator)
+  → KV hit on trending:hourly:v3:<UTC hour>? → yes → render
+  → no → coldPath() in-flight dedup → fetchAllSources() (lib/sources)
+    → Promise.all over three zero-key endpoints:
+        GitHub Trending (HTML) · arXiv export API (Atom) · Hugging Face models API (JSON)
+    → dedup (URL norm + Levenshtein title) → per-Source 0–1 normalise
+    → half-life time decay → rank → top 30 → KV write → render
 ```
 
-Four invariants that keep this cheap and resilient — do not break them:
+The seven invariants that keep this cheap and honest — do not break them:
 
-1. **Daily cache key** `trending:daily:v2:YYYY-MM-DD`, TTL = seconds until UTC midnight (floored at 1s). Manual refresh via the `x-refresh-token` header (`?refresh=` still accepted).
+1. **Hourly cache key** `trending:hourly:v3:YYYY-MM-DDTHH`, TTL = seconds until the next UTC hour (floored at 1s). Markets use `markets:hourly:v1:YYYY-MM-DDTHH`. Manual refresh via the `x-refresh-token` header (`?refresh=` still accepted).
 2. **In-flight dedup**: concurrent cold-cache requests share one upstream fetch and one build.
-3. **Never cache an empty result.** When every source fails, return the non-expiring `trending:last` payload with `stale: true`; only a total miss with no history may return an empty response.
-4. **Per-source normalisation**: each source is ranked 0–1 within itself before cross-source comparison, then multiplied by its half-life decay.
+3. **Never cache an empty or failed result.** When every Source fails, return the non-expiring `trending:last:v3` payload with `stale: true`; an unhealthy Markets fetch is never cached. A bad hour must not freeze the site.
+4. **Per-Source normalisation**: each Source is ranked 0–1 within itself before cross-Source comparison, then multiplied by its half-life decay.
 5. **`kvAvailable()` guard**: one shared check accepting `KV_REST_API_*` or `KV_URL`; every KV call is guarded.
-6. **UTC everywhere**: day keys, TTLs and report dates use UTC, never server-local time.
+6. **UTC everywhere**: hour keys, TTLs and report dates use UTC, never server-local time.
 7. **KV reads bypass the Data Cache.** `@vercel/kv` issues its REST calls through `fetch` with `cache: "default"`, and Next's Data Cache survives a deployment, so an early empty read can stick forever. Every route or page that reads KV sets `fetchCache = "force-no-store"`.
 
-Per-source half-life used by the decay function (`score × exp(-ageHours / halfLife)`):
+Per-Source half-life used by the decay function (`score × exp(-ageHours / halfLife)`):
 
-| Source | Half-life |
-|---|---|
-| GitHub Trending | 6 h |
-| Hacker News | 12 h |
-| Tech blogs | 48 h |
-| arXiv | 168 h |
+| Source | Endpoint | Half-life |
+|---|---|---|
+| GitHub Trending | `github.com/trending?since=daily` (HTML) | 6 h |
+| arXiv | `export.arxiv.org/api/query` (Atom) | 168 h |
+| Hugging Face | `huggingface.co/api/models?sort=trendingScore` | 24 h |
+
+Sources: `github`, `arxiv`, `huggingface` (`lib/sources.ts`). Each has a pure parser in `lib/sources/parsers.ts` with a checked-in fixture under `tests/fixtures/`; a parser change that breaks upstream shape must fail `npm test`. Firecrawl, Tavily and Exa are no longer called by any code path — their keys stay provisioned as reserved (see `.env.example`).
+
+The Front Page does not show the raw top 30: `selectEditionSignals()` interleaves each Source's own order so research is not crowded out, then re-sorts by `rankScore`. `/signals` shows the unedited, globally ranked Wire.
+
+### Markets
+
+`lib/markets.ts` reads two unofficial public endpoints — the THS hot list and Eastmoney index quotes — filters hot names through the concept allow-list in `content/markets.json`, and publishes factual fields only (name, code, change, heat, concept tags). Vendor commentary is never read or republished. Attribution and the "not investment advice" disclaimer ship as `{ zh, en }` objects. A failed feed hides the strip/ticker and marks the feed unhealthy; it never renders a fabricated row.
 
 ### Digest pipeline (AI news)
 
 `content/digest/YYYY-MM-DD.json` is the source of truth, one file per issue:
 
 ```json
-{ "date": "YYYY-MM-DD", "items": [{ "n": 1, "title": "", "date": "", "summary": "", "sourceName": "", "sourceUrl": "" }] }
+{ "date": "YYYY-MM-DD", "items": [{ "n": 1, "title": "", "date": "", "summary": "", "sourceName": "", "sourceUrl": "", "topics": [""] }] }
 ```
 
-- Read by `lib/digest.ts` (`getDigest`, `getDigestDates`, `getAllDigests`, `getDigestItem`), consumed by `/news`, `/digest/[date]/[n]`, `/feed/digest.xml`, and by the editorial report generator.
+- Read by `lib/digest.ts` (`getDigest`, `getDigestDates`, `getAllDigests`, `getDigestItem`), consumed by `/news`, `/digest/[date]/[n]`, `/feed/digest.xml`, the Front Page, and the editorial report generator.
 - Published by `scripts/publish-digest.sh` → `scripts/md2digest.py` (markdown → JSON → commit → push). The automation commits as `ai-news-agent` with message `news: digest YYYY-MM-DD` at ~10:00 Asia/Shanghai. Never hand-edit an already-published issue.
-- `next.config.mjs` lists `content/digest/**` in `outputFileTracingIncludes` — without it the report routes lose their data in the serverless bundle.
+- Validated by `scripts/validate-digests.mjs` against `docs/digest-contract.md` (filename/date agreement, contiguous `n`, required fields, absolute URLs, canonical formatting, known Topics from `content/topics.json`, append-only history).
+- `next.config.mjs` lists `content/digest/**` in `outputFileTracingIncludes` for every route that reads it at runtime — without it the serverless bundle loses the archive.
+
+### Model Releases
+
+`content/releases/<year>.json` is a hand-curated dataset of **Model Releases** (`2022-11` → present). Entries are validated at load time by `lib/releases/schema.ts`; a malformed entry fails the build. `lib/releases.ts` merges the year files newest-first; `/releases` renders a timeline with year anchors (`#year-<YYYY>`) and `?lab=` chips. Each entry's `slug` is its permanent anchor id — never rename a published slug, and never point an entry at a search page, aggregator, Wikipedia, Hugging Face model card or GitHub repo instead of the lab's own announcement. The curation contract is `docs/releases.md`.
 
 ### Reports pipeline
 
 A **Report** is created by the **Publish** of that day's digest, not by a platform cron (ADR-0001). Editorials are generated by DeepSeek (`deepseek-flash`, overridable with `DEEPSEEK_MODEL`): daily reports summarise signals directly; weekly/monthly reports use summary-of-summaries. Regeneration is throttled — top-3 signals must change *and* a 6-hour cooldown must elapse.
 
+### Search
+
+`lib/search.ts` builds the index at build time from the same commit that renders the pages (ADR-0002, amended for Model Releases): every Digest Item plus every Model Release. It is served by `/search-index.json` with `SEARCH_INDEX_VERSION` (currently 2) and a build-time byte guard (`MAX_INDEX_BYTES`, 1 MB) — if the index grows past budget, the build fails rather than shipping a slow overlay. The client fetches it lazily with `?v=<version>` on first ⌘K open. Results are grouped: Digest Items link to `/digest/<date>/<n>`, Model Releases to `/releases#<slug>` (`/en/releases#<slug>`). The `/news` inline search stays Digest-only.
+
+### Bilingual chrome
+
+Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `middleware.ts` validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are.
+
 ## Repository map
 
 ```
 app/                 App Router routes (pages + route handlers above)
+  (zh)/              Chinese edition, unprefixed URLs
+  (en)/en/           English mirror of the seven chrome-heavy routes
+  api/               JSON route handlers
+  feed/              RSS route handler
+  search-index.json/ Static search index route handler
   globals.css        Design tokens, textures, and utility classes — the styling source of truth
-components/          Presentational components (nav, hero, ticker, signal-*, report-*, ai-report…)
+components/          Presentational components (nav, masthead, wire-rail, markets-*, releases-timeline,
+                     signals-tabs, search-overlay, news-*, report-*, ai-report…)
 lib/
   aggregator.ts      getTrending / refreshTrending — fetch → dedup → rank → cache
-  sources.ts         Firecrawl / Tavily / Exa clients + source status
+  sources.ts         The three zero-key Source clients + source health
+  sources/parsers.ts Pure GitHub/arXiv/Hugging Face parsers (fixture-tested)
+  markets.ts         THS + Eastmoney feed, allow-list filter, hourly cache
+  markets/parsers.ts Pure market parsers (fixture-tested)
   cache.ts           Vercel KV wrappers, all kvAvailable-guarded
   dedup.ts           URL normalisation + title similarity
+  wire.ts            Front-page Signal interleaving
   ai-summary.ts      DeepSeek editorial generation
   reports.ts         Snapshot capture, weekly/monthly synthesis
   digest.ts          Digest JSON reader
-  search.ts          Build-time search index over Digest Items (ADR-0002)
+  releases.ts        Model Releases reader
+  releases/schema.ts Model Releases schema, validation and filter helpers
+  search.ts          Build-time search index (Digest Items + Model Releases)
+  search-query.ts    Shared scoring, grouping and result hrefs
+  search-types.ts    Client-safe index types + version
+  i18n.ts            Locale mapping, toggle/cookie helpers
+  hreflang.ts        Alternates + canonical for a mirrored pair
+  chrome.ts          Nav/footer/search copy dictionaries
+  page-copy.ts       Page-level copy dictionaries
+  news.ts            /news pure logic (filters, issue maths, result grouping)
   types.ts           Shared interfaces
   startup.ts         Startup validation for placeholder keys
+scripts/             Digest publishing + dataset validation (validate-digests, validate-releases)
 content/digest/      Published digest issues (append-only)
-scripts/             Digest publishing pipeline
-docs/                PRD, architecture, and agent-facing docs
+content/releases/    Curated Model Releases dataset, one file per year
+content/markets.json Concept allow-list + bilingual Markets legal copy
+content/topics.json  Controlled Topic vocabulary
+tests/               Node built-in test runner suites + upstream fixtures
+docs/                PRD, architecture, runbook, dataset contracts
 docs/agents/         Issue tracker + domain-doc conventions for engineering skills
 docs/adr/            Decision records — read before changing architecture
-docs/digest-contract.md  What the external digest producer must emit
-content/topics.json  Controlled Topic vocabulary
 GLOSSARY.md          Domain vocabulary — use these terms
 .agents/skills/      Vendored agent skills (see Skills below)
+middleware.ts        Report-path 404s + remembered-locale redirects
 ```
 
 ## Conventions
@@ -121,8 +178,11 @@ GLOSSARY.md          Domain vocabulary — use these terms
 - Components: PascalCase file, default export. Lib utilities: camelCase file, named exports.
 - No `console.log` in production paths — `console.error` only.
 - `process.env` reads only in server code. Route handlers export `runtime = "nodejs"` and `dynamic = "force-dynamic"`.
-- Data flows one way: SSR props → components. The single exception is the nav's city label (`ipapi.co`), which must stay non-essential; do not add data fetching to components. Client state is limited to `useScroll` and `useInView`.
+- Data flows one way: SSR props → components. The single exception is the nav's city label (`ipapi.co`), which must stay non-essential; do not add data fetching to components. Client state is limited to `useScroll`/`useInView`, menus, tabs, filters and the search overlay.
 - Only animate `transform`/`opacity`; respect `prefers-reduced-motion`.
+- Pure modules stay pure: `search-types.ts`, `search-query.ts`, `releases/schema.ts`, `i18n.ts` and `news.ts` may be imported by client components — no `node:*`, no `fs`, no KV.
+- New UI copy goes into `lib/chrome.ts` or `lib/page-copy.ts` for both locales; a new mirrored route needs an `/en` counterpart, `bilingualAlternates`, and the toggle mapping test updated.
+- A new numeric formatter that carries a unit (e.g. heat `万/亿`) takes the `Locale` and returns English units on `/en`.
 
 ## Design system — non-negotiable
 
@@ -141,13 +201,15 @@ Tokens — `#F9F9F7` paper, `#111111` ink, `#E5E5E0` divider, `#CC0000` editoria
 
 ## Verification before you finish
 
-There is **no unit-test suite** yet; do not claim tests exist. The gate is:
+The gate is:
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run build
+npx tsc --noEmit && npm run lint && npm run build && npm test
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same on Node 22, plus `npm audit` and a Gitleaks secret scan. A push to `main` deploys production.
+`npm test` runs the Node built-in test runner over `tests/**/*.test.mjs`: upstream parsers against checked-in fixtures, market filtering, Wire interleaving, the Releases dataset and schema failure paths, the search index (shape, size budget, anchors, grouping), and the bilingual toggle/hreflang mapping. `npm run validate:digests` and `npm run validate:releases` validate the content datasets and print summaries; CI runs the digest validator on every PR.
+
+CI (`.github/workflows/ci.yml`) runs node 22: type check, lint, `npm test`, build, digest validation, a non-blocking `npm audit`, and a Gitleaks secret scan. A push to `main` deploys production.
 
 ## Automation you must not disturb
 
@@ -193,10 +255,11 @@ Single-context: one `GLOSSARY.md` at the repo root plus decisions in `docs/adr/`
 
 ## Background reading
 
-- `docs/RUNBOOK.md` — the loops we run (change → deploy → verify) and pitfalls already paid for
+- `docs/RUNBOOK.md` — the loops we run (change → deploy → verify), local proxy setup, unofficial-endpoint caveats, and pitfalls already paid for
 - `docs/ARCHITECTURE.md` — full system design and API contract
 - `docs/PRD.md` — product requirements and success criteria
 - `docs/digest-contract.md` — the markdown/JSON boundary the digest producer must honour
+- `docs/releases.md` — the Model Releases dataset contract and curation policy
 - `docs/adr/` — why the architecture is shaped this way; read before proposing changes
 - `GLOSSARY.md` — the vocabulary issues, ADRs and code should use
 - `CHANGELOG.md` — what has shipped

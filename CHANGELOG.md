@@ -4,6 +4,46 @@ All notable changes to The Tech Ledger.
 
 ---
 
+## 2026-11-29 — Front Page v2
+
+A rebuild of the site around a broadsheet **Front Page** built from the day's Digest Issue, with a zero-key signal pipeline, a Markets feed, a curated Model Releases archive, search that includes both content types, and an English mirror of the chrome-heavy pages.
+
+### Added
+- **Front Page as today's Digest Issue** — masthead with volume/issue, date and edition; lead story plus 3–4 secondary Digest Items; falls back to the latest issue with an explicit notice when today has none, and renders an honest empty state until the first Publish.
+- **The Wire from three zero-key Sources** — GitHub Trending (HTML), arXiv (official export API) and Hugging Face (models API), each with its own adapter, a fixture-tested pure parser, per-Source health, the existing per-Source normalisation and half-life decay, and a `stale` fallback to the last good hourly payload.
+- **Markets** — three Eastmoney index quotes plus the THS AI-chain hot list, filtered through a reviewable concept allow-list kept as content. Factual fields only, no vendor commentary, attribution and a not-investment-advice disclaimer in both editions, and graceful degradation (an unhealthy feed hides the strip instead of showing fabricated rows).
+- **Market-index ticker** on the Front Page, replacing the retired source-count strip.
+- **Inside Index** — an editorial index to News, Signals, Releases, Reports and About.
+- **`/signals`** — the complete Wire grouped by Source, with Source tabs and the Markets table.
+- **Model Releases dataset** — a curated, validated `content/releases/<year>.json` archive from 2022-11 onward (172 entries through 2026-11), one bilingual note and one official announcement link per release.
+- **`/releases`** — a chronological timeline with year anchors and `?lab=` filter chips.
+- **Search includes Model Releases** — the build-time index (v2) carries Digest Items and Model Releases; the ⌘K overlay groups results and deep-links releases to `/releases#<slug>`, with a 1 MB build-time size guard. The `/news` inline search stays Digest-only.
+- **English mirror** — seven chrome-heavy routes under `/en`, a remembered language toggle, `hreflang` pairs and localized metadata; chrome copy lives in central dictionaries. Content is not translated.
+- **Tests** — Node's built-in runner now covers the three Source parsers and market parsers against checked-in fixtures, Wire interleaving, market filtering, the Releases schema/dataset failure paths, the search-index contract, and the bilingual toggle/hreflang mapping. CI runs `npm test`.
+- **Decision records** — ADR-0005 (zero-key signal Sources), ADR-0006 (Front Page / archive IA), ADR-0007 (English-chrome i18n), ADR-0008 (curated Model Releases); ADR-0002 amended for Model Releases in the search index.
+- **Runbook** — local proxy requirements, the hourly-window freshness model, and the unofficial finance endpoints' risks and fallbacks.
+
+### Changed
+- **Front-page cache** — the daily key is replaced by a UTC hourly window (`trending:hourly:v3:…`, `markets:hourly:v1:…`); a failed or empty fetch is never cached.
+- **Signal cap** — up to 30 Signals are kept so the complete Wire fits; the Front Page shows ten interleaved across Sources, `/signals` shows the unedited ranking.
+- **Navigation** — News / Signals / Releases / Reports / About, logo as home, a search trigger and the GitHub link; the API page moved to the footer.
+- **About and API pages** — rewritten for the current stack and the five public endpoints; the three paid API keys are documented as reserved.
+- **Markets legal copy** — attribution and disclaimer are `{ zh, en }` objects, and heat units follow the edition (`万/亿` vs `K/M/B`).
+- **Search metadata** — the index advertises its version (`?v=2`) so a long-cached payload cannot be read by a mismatched client.
+
+### Removed
+- **Firecrawl, Tavily and Exa** — no longer called by any code path; their keys stay provisioned as reserved for later evaluation.
+- **Hacker News and engineering-blog Sources** — they produced listing pages, aggregators and years-old threads through a general search API.
+- **`/status` and `/search` pages** — retired with 301 redirects to `/` and `/news`; search is now an overlay, and Source health lives on `/signals`.
+- **Dead components** — the unused report-preview component.
+
+### Fixed
+- **Empty hourly cache** — a failed fetch no longer blanks the Wire until the next hour; the last good payload is served with a stale flag and nothing unhealthy is written to KV.
+- **Market rows never fabricated** — a partial or failed Markets fetch hides the module and reports the feed unhealthy rather than showing filler.
+- **Search index drift** — index and pages are generated from the same build, and the payload size is a build-time failure instead of a silent regression.
+
+---
+
 ## 2026-11-29
 
 ### Added

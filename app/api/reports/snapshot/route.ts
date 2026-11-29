@@ -4,6 +4,8 @@ import { isValidDate, snapshotDaily, utcDateString } from "@/lib/reports";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// 读取旧快照与 Wire 都走 KV 的 fetch：必须绕开 Data Cache，否则节流比较会读到旧值。
+export const fetchCache = "force-no-store";
 export const maxDuration = 60;
 
 /**
