@@ -13,8 +13,13 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { getChrome } from "@/lib/chrome";
 import type { Locale } from "@/lib/i18n";
-import { SEARCH_INDEX_PATH, type SearchIndexPayload } from "@/lib/search-types";
-import { searchItems } from "@/lib/search-query";
+import { countSearchItems, groupSearchItems } from "@/lib/search-query";
+import type { SearchResult } from "@/lib/search-query";
+import {
+  SEARCH_INDEX_PATH,
+  SEARCH_INDEX_VERSION,
+  type SearchIndexPayload,
+} from "@/lib/search-types";
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
 
@@ -25,10 +30,16 @@ let indexRequest: Promise<SearchIndexPayload> | null = null;
 function loadIndex(): Promise<SearchIndexPayload> {
   if (indexCache) return Promise.resolve(indexCache);
   if (!indexRequest) {
-    indexRequest = fetch(SEARCH_INDEX_PATH)
+    // `?v=` 把索引格式版本写进 URL：旧的长缓存响应不会被新客户端误读。
+    indexRequest = fetch(`${SEARCH_INDEX_PATH}?v=${SEARCH_INDEX_VERSION}`)
       .then(async (response) => {
         if (!response.ok) throw new Error(`search index: HTTP ${response.status}`);
         const payload = (await response.json()) as SearchIndexPayload;
+        if (payload.version !== SEARCH_INDEX_VERSION) {
+          throw new Error(
+            `search index: expected version ${SEARCH_INDEX_VERSION}, got ${payload.version}`,
+          );
+        }
         indexCache = payload;
         return payload;
       })
@@ -52,7 +63,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -110,9 +121,19 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
     };
   }, [open]);
 
-  const results = useMemo(
-    () => (status === "ready" && index ? searchItems(index.items, query) : []),
-    [status, index, query],
+  // 两类结果各自打分、各自封顶；扁平列表用于键盘上下移动。
+  const groups = useMemo(
+    () => (status === "ready" && index ? groupSearchItems(index.items, query, locale) : []),
+    [status, index, query, locale],
+  );
+  const flatResults = useMemo((): SearchResult[] => {
+    const all: SearchResult[] = [];
+    for (const group of groups) all.push(...group.results);
+    return all;
+  }, [groups]);
+  const counts = useMemo(
+    () => countSearchItems(index?.items ?? []),
+    [index],
   );
 
   useEffect(() => {
@@ -131,6 +152,13 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
   const navigateTo = useCallback(
     (href: string) => {
       closeSearch();
+      // 同一页内的锚点（模型发布结果）只改 hash，让浏览器自己滚到卡片；
+      // 跨页跳转交给 router，Next 会在导航后解析 hash。
+      const [path, hash] = href.split("#");
+      if (hash && path === window.location.pathname) {
+        window.location.hash = hash;
+        return;
+      }
       router.push(href);
     },
     [closeSearch, router],
@@ -144,17 +172,17 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
     }
 
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (results.length === 0) return;
+      if (flatResults.length === 0) return;
       event.preventDefault();
       setActiveIndex((current) => {
         const delta = event.key === "ArrowDown" ? 1 : -1;
-        return (current + delta + results.length) % results.length;
+        return (current + delta + flatResults.length) % flatResults.length;
       });
       return;
     }
 
     if (event.key === "Enter" && document.activeElement === inputRef.current) {
-      const target = results[activeIndex];
+      const target = flatResults[activeIndex];
       if (!target) return;
       event.preventDefault();
       navigateTo(target.href);
@@ -180,7 +208,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
   }
 
   const showEmptyHint = status === "ready" && query.trim().length === 0;
-  const showNoResults = status === "ready" && query.trim().length > 0 && results.length === 0;
+  const showNoResults = status === "ready" && query.trim().length > 0 && flatResults.length === 0;
 
   return (
     <>
@@ -243,11 +271,11 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={copy.placeholder}
                   role="combobox"
-                  aria-expanded={results.length > 0}
+                  aria-expanded={flatResults.length > 0}
                   aria-controls="search-results"
                   aria-autocomplete="list"
                   aria-activedescendant={
-                    results.length > 0 ? `search-result-${activeIndex}` : undefined
+                    flatResults.length > 0 ? `search-result-${activeIndex}` : undefined
                   }
                   autoComplete="off"
                   spellCheck={false}
@@ -281,7 +309,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                 {showEmptyHint && (
                   <div className="px-4 py-8">
                     <p className="text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[#737373]">
-                      {copy.indexed(index?.items.length ?? 0)}
+                      {copy.indexed(counts.digests, counts.releases)}
                     </p>
                     <p className="mt-2 text-center font-body text-sm text-[#525252]">
                       {copy.emptyHint}
@@ -307,65 +335,129 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                   </p>
                 )}
 
-                {status === "ready" && results.length > 0 && (
-                  <>
-                    <p className="border-b border-[#E5E5E0] bg-[#F5F5F5] px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]">
-                      {copy.resultsLabel} &middot; {results.length}
-                    </p>
-                    <ul id="search-results" ref={listRef} role="listbox" aria-label="Digest Items">
-                      {results.map((result, index) => {
-                        const active = index === activeIndex;
-                        return (
-                          <li key={result.href} role="presentation">
-                            <a
-                              id={`search-result-${index}`}
-                              role="option"
-                              aria-selected={active}
-                              data-result-index={index}
-                              href={result.href}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                navigateTo(result.href);
-                              }}
-                              onMouseEnter={() => setActiveIndex(index)}
-                              className={`flex items-start gap-3 border-b border-[#E5E5E0] px-4 py-3 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111] ${
-                                active
-                                  ? "bg-[#111111] text-[#F9F9F7]"
-                                  : "text-[#111111] hover:bg-[#F5F5F5]"
-                              }`}
-                            >
-                              <span
-                                className={`mt-0.5 flex-shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] ${
-                                  active ? "text-[#E5E5E0]" : "text-[#CC0000]"
-                                }`}
-                              >
-                                {result.item.date}
-                              </span>
-                              <span className="min-w-0">
-                                <span className="block font-serif text-sm font-black leading-snug">
-                                  {result.item.title}
-                                </span>
-                                <span
-                                  className={`mt-1 block font-body text-xs leading-relaxed line-clamp-1 ${
-                                    active ? "text-[#A3A3A3]" : "text-[#737373]"
-                                  }`}
-                                >
-                                  {result.item.summary}
-                                </span>
-                                <span
-                                  className={`mt-1 block font-mono text-[9px] uppercase tracking-[0.12em] ${
-                                    active ? "text-[#A3A3A3]" : "text-[#737373]"
-                                  }`}
-                                >
-                                  {result.item.sourceName}
-                                </span>
-                              </span>
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </>
+                {status === "ready" && flatResults.length > 0 && (
+                  <div id="search-results" ref={listRef}>
+                    {groups.map((group) => (
+                      <section
+                        key={group.kind}
+                        aria-labelledby={`search-group-${group.kind}`}
+                      >
+                        <p
+                          id={`search-group-${group.kind}`}
+                          className="border-b border-[#E5E5E0] bg-[#F5F5F5] px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
+                        >
+                          {copy.groups[group.kind]} &middot; {group.results.length}
+                        </p>
+                        <ul role="listbox" aria-label={copy.groups[group.kind]}>
+                          {group.kind === "digest"
+                            ? group.results.map((result) => {
+                                const index = flatResults.indexOf(result);
+                                const active = index === activeIndex;
+                                return (
+                                  <li key={result.href} role="presentation">
+                                    <a
+                                      id={`search-result-${index}`}
+                                      role="option"
+                                      aria-selected={active}
+                                      data-result-index={index}
+                                      href={result.href}
+                                      onClick={(event) => {
+                                        event.preventDefault();
+                                        navigateTo(result.href);
+                                      }}
+                                      onMouseEnter={() => setActiveIndex(index)}
+                                      className={`flex items-start gap-3 border-b border-[#E5E5E0] px-4 py-3 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111] ${
+                                        active
+                                          ? "bg-[#111111] text-[#F9F9F7]"
+                                          : "text-[#111111] hover:bg-[#F5F5F5]"
+                                      }`}
+                                    >
+                                      <span
+                                        className={`mt-0.5 flex-shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] ${
+                                          active ? "text-[#E5E5E0]" : "text-[#CC0000]"
+                                        }`}
+                                      >
+                                        {result.item.date}
+                                      </span>
+                                      <span className="min-w-0">
+                                        <span className="block font-serif text-sm font-black leading-snug">
+                                          {result.item.title}
+                                        </span>
+                                        <span
+                                          className={`mt-1 block font-body text-xs leading-relaxed line-clamp-1 ${
+                                            active ? "text-[#A3A3A3]" : "text-[#737373]"
+                                          }`}
+                                        >
+                                          {result.item.summary}
+                                        </span>
+                                        <span
+                                          className={`mt-1 block font-mono text-[9px] uppercase tracking-[0.12em] ${
+                                            active ? "text-[#A3A3A3]" : "text-[#737373]"
+                                          }`}
+                                        >
+                                          {result.item.sourceName}
+                                        </span>
+                                      </span>
+                                    </a>
+                                  </li>
+                                );
+                              })
+                            : group.results.map((result) => {
+                                const index = flatResults.indexOf(result);
+                                const active = index === activeIndex;
+                                return (
+                                  <li key={result.href} role="presentation">
+                                    <a
+                                      id={`search-result-${index}`}
+                                      role="option"
+                                      aria-selected={active}
+                                      data-result-index={index}
+                                      href={result.href}
+                                      onClick={(event) => {
+                                        event.preventDefault();
+                                        navigateTo(result.href);
+                                      }}
+                                      onMouseEnter={() => setActiveIndex(index)}
+                                      className={`flex items-start gap-3 border-b border-[#E5E5E0] px-4 py-3 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111] ${
+                                        active
+                                          ? "bg-[#111111] text-[#F9F9F7]"
+                                          : "text-[#111111] hover:bg-[#F5F5F5]"
+                                      }`}
+                                    >
+                                      <span
+                                        className={`mt-0.5 flex-shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] ${
+                                          active ? "text-[#E5E5E0]" : "text-[#CC0000]"
+                                        }`}
+                                      >
+                                        {result.item.date}
+                                      </span>
+                                      <span className="min-w-0">
+                                        <span className="block font-serif text-sm font-black leading-snug">
+                                          {result.item.model}
+                                        </span>
+                                        <span
+                                          className={`mt-1 block font-body text-xs leading-relaxed line-clamp-1 ${
+                                            active ? "text-[#A3A3A3]" : "text-[#737373]"
+                                          }`}
+                                        >
+                                          {result.item.summary[locale]}
+                                        </span>
+                                        <span
+                                          className={`mt-1 block font-mono text-[9px] uppercase tracking-[0.12em] ${
+                                            active ? "text-[#A3A3A3]" : "text-[#737373]"
+                                          }`}
+                                        >
+                                          {result.item.lab}
+                                        </span>
+                                      </span>
+                                    </a>
+                                  </li>
+                                );
+                              })}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
                 )}
               </div>
 

@@ -49,9 +49,11 @@ export interface ChromeCopy {
     error: string;
     retry: string;
     emptyHint: string;
-    indexed: (count: number) => string;
+    /** 索引里两类条目各有多少 */
+    indexed: (digests: number, releases: number) => string;
     noResults: (query: string) => string;
-    resultsLabel: string;
+    /** 结果分组标题，按 kind 区分 */
+    groups: { digest: string; release: string };
     footerKeys: string;
     itemCount: (count: number) => string;
     suggestions: string[];
@@ -93,17 +95,19 @@ const zh: ChromeCopy = {
     panelLabel: "Search the archive",
     closeAria: "Close search",
     eyebrow: "Search",
-    placeholder: "Search Digest Items — 标题、摘要或来源",
+    placeholder: "检索日报条目与模型发布 — 标题、摘要、来源、模型或实验室",
     loading: "Loading index…",
     error: "Search index unavailable.",
     retry: "Try again",
-    emptyHint: "输入关键词开始检索——标题、摘要与来源名都可匹配。",
-    indexed: (count) => `${count} Digest Items indexed`,
-    noResults: (query) => `No Digest Items match “${query}”.`,
-    resultsLabel: "Digest Items",
+    emptyHint:
+      "输入关键词开始检索——日报条目的标题、摘要、来源，以及模型发布的模型名、实验室与短注都可匹配。",
+    indexed: (digests, releases) =>
+      `已索引 ${digests} 条日报条目 · ${releases} 条模型发布`,
+    noResults: (query) => `没有找到与「${query}」匹配的日报条目或模型发布。`,
+    groups: { digest: "日报条目", release: "模型发布" },
     footerKeys: "↑↓ navigate · ↵ open · esc close",
-    itemCount: (count) => `${count} items`,
-    suggestions: ["模型", "芯片", "Agent", "开源"],
+    itemCount: (count) => `${count} 条结果`,
+    suggestions: ["模型", "芯片", "Agent", "OpenAI"],
   },
 };
 
@@ -142,17 +146,19 @@ const en: ChromeCopy = {
     panelLabel: "Search the archive",
     closeAria: "Close search",
     eyebrow: "Search",
-    placeholder: "Search Digest Items — title, summary or source",
+    placeholder: "Search Digest Items and Model Releases — title, summary, source, model or lab",
     loading: "Loading index…",
     error: "Search index unavailable.",
     retry: "Try again",
-    emptyHint: "Start typing to search — titles, summaries and source names all match.",
-    indexed: (count) => `${count} Digest Items indexed`,
-    noResults: (query) => `No Digest Items match “${query}”.`,
-    resultsLabel: "Digest Items",
+    emptyHint:
+      "Start typing — Digest Item titles, summaries and sources, plus Model Release names, labs and notes all match.",
+    indexed: (digests, releases) =>
+      `${digests} Digest Items · ${releases} Model Releases indexed`,
+    noResults: (query) => `No Digest Items or Model Releases match “${query}”.`,
+    groups: { digest: "Digest Items", release: "Model Releases" },
     footerKeys: "↑↓ navigate · ↵ open · esc close",
-    itemCount: (count) => `${count} items`,
-    suggestions: ["AI", "Agent", "NVIDIA", "OpenAI"],
+    itemCount: (count) => `${count} results`,
+    suggestions: ["GPT", "Claude", "DeepSeek", "OpenAI"],
   },
 };
 
