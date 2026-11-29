@@ -32,6 +32,7 @@ export function Nav({ locale }: { locale: Locale }) {
 
   const links = [
     { href: localizedHref(locale, "/news"), label: copy.nav.news },
+    { href: localizedHref(locale, "/signals"), label: copy.nav.signals },
     { href: localizedHref(locale, "/reports"), label: copy.nav.reports },
     { href: localizedHref(locale, "/about"), label: copy.nav.about },
   ];

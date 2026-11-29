@@ -99,6 +99,7 @@ export const config = {
   matcher: [
     "/",
     "/news",
+    "/signals",
     "/about",
     "/api",
     "/reports",

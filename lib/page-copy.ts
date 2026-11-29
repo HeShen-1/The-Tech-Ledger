@@ -125,12 +125,51 @@ export interface MarketsCopy {
   conceptsLabel: string;
 }
 
+export interface SignalsTabsCopy {
+  tabs: { all: string; github: string; arxiv: string; huggingface: string; markets: string };
+  groups: { github: string; arxiv: string; huggingface: string };
+  allHeading: string;
+  signalCountLabel: string;
+  marketCountLabel: string;
+  emptyAll: string;
+  emptySource: string;
+  marketsUnavailable: string;
+  marketsHeading: string;
+  marketColumns: {
+    rank: string;
+    name: string;
+    change: string;
+    heat: string;
+    concepts: string;
+    quote: string;
+  };
+  quoteLabel: string;
+}
+
+export interface SignalsCopy extends SignalsTabsCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  updated: (wire: string, markets: string) => string;
+  stale: string;
+  healthHeading: string;
+  feedHeading: string;
+  feedHealthy: string;
+  feedUnhealthy: string;
+  statusLabels: { ok: string; error: string; timeout: string; skipped: string; unknown: string };
+  marketsHeading: string;
+  backHome: string;
+}
+
 export interface PageCopy {
   insideIndex: InsideIndexCopy;
   frontPage: FrontPageCopy;
   wire: WireCopy;
   markets: MarketsCopy;
   news: NewsCopy;
+  signals: SignalsCopy;
 }
 
 const zh: PageCopy = {
@@ -201,6 +240,58 @@ const zh: PageCopy = {
     empty: "行情数据暂不可用。",
     tickerLabel: "Markets",
     conceptsLabel: "概念",
+  },
+  signals: {
+    metaTitle: "Signals — The Tech Ledger",
+    metaDescription:
+      "完整的 Wire：GitHub Trending、arXiv 与 Hugging Face 的全部信号，以及 AI 产业链行情表。",
+    eyebrow: "The Wire",
+    title: "Signals",
+    intro:
+      "每小时从三个公开平台抓取的完整信号列表：代码、论文与模型。Markets 标签页给出 AI 产业链的公开行情表，只保留事实字段。",
+    updated: (wire, markets) => `Wire ${wire} · Markets ${markets}`,
+    stale: "上游刚刚失联，本轮显示最近一次成功的 Wire。",
+    healthHeading: "Source Health",
+    feedHeading: "Market Feed",
+    feedHealthy: "行情接口本轮正常",
+    feedUnhealthy: "行情接口本轮不可用",
+    statusLabels: {
+      ok: "正常",
+      error: "失败",
+      timeout: "超时",
+      skipped: "跳过",
+      unknown: "未知",
+    },
+    tabs: {
+      all: "全部",
+      github: "GitHub",
+      arxiv: "arXiv",
+      huggingface: "Hugging Face",
+      markets: "Markets",
+    },
+    groups: {
+      github: "GitHub Trending",
+      arxiv: "arXiv 最新论文",
+      huggingface: "Hugging Face Trending",
+    },
+    allHeading: "全部信号",
+    signalCountLabel: "条信号",
+    marketCountLabel: "只个股",
+    emptyAll: "这一轮三个来源都没有返回信号。The Wire is quiet.",
+    emptySource: "这一轮没有返回可用信号。",
+    marketsUnavailable:
+      "行情数据本轮不可用，因此不显示任何行情行——不会用假数据填空。",
+    marketColumns: {
+      rank: "序号",
+      name: "名称",
+      change: "涨跌",
+      heat: "热度",
+      concepts: "概念",
+      quote: "行情",
+    },
+    quoteLabel: "行情 →",
+    marketsHeading: "AI 产业链行情",
+    backHome: "← 回到头版",
   },
   news: {
     metaDescription:
@@ -356,6 +447,58 @@ const en: PageCopy = {
     empty: "Market data is unavailable right now.",
     tickerLabel: "Markets",
     conceptsLabel: "Concepts",
+  },
+  signals: {
+    metaTitle: "Signals — The Tech Ledger",
+    metaDescription:
+      "The complete Wire: every GitHub Trending, arXiv and Hugging Face signal, plus the AI-chain markets table.",
+    eyebrow: "The Wire",
+    title: "Signals",
+    intro:
+      "Every signal fetched from three public platforms each hour — code, papers and models. The Markets tab carries the AI-chain quote table, factual fields only.",
+    updated: (wire, markets) => `Wire ${wire} · Markets ${markets}`,
+    stale: "An upstream just dropped out — showing the last good Wire.",
+    healthHeading: "Source Health",
+    feedHeading: "Market Feed",
+    feedHealthy: "Market feed healthy this hour",
+    feedUnhealthy: "Market feed unavailable this hour",
+    statusLabels: {
+      ok: "OK",
+      error: "Error",
+      timeout: "Timeout",
+      skipped: "Skipped",
+      unknown: "Unknown",
+    },
+    tabs: {
+      all: "All",
+      github: "GitHub",
+      arxiv: "arXiv",
+      huggingface: "Hugging Face",
+      markets: "Markets",
+    },
+    groups: {
+      github: "GitHub Trending",
+      arxiv: "Latest arXiv papers",
+      huggingface: "Hugging Face Trending",
+    },
+    allHeading: "All signals",
+    signalCountLabel: "signals",
+    marketCountLabel: "names",
+    emptyAll: "All three Sources returned nothing this hour. The Wire is quiet.",
+    emptySource: "returned no usable signals this hour.",
+    marketsUnavailable:
+      "The market feed is unavailable this hour, so no market rows are shown — no fabricated numbers.",
+    marketColumns: {
+      rank: "Rank",
+      name: "Name",
+      change: "Change",
+      heat: "Heat",
+      concepts: "Concepts",
+      quote: "Quote",
+    },
+    quoteLabel: "Quote →",
+    marketsHeading: "AI-chain markets",
+    backHome: "← Back to the front page",
   },
   news: {
     metaDescription:

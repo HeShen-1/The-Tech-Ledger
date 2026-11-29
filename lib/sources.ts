@@ -1,5 +1,5 @@
 import type { RawSignal, SourceKey, SourceRun, SourceStatus } from "./types";
-import { getCachedTrending } from "./cache";
+import { getCachedTrending, getLastGoodTrending } from "./cache";
 import {
   parseArxivFeed,
   parseGitHubTrending,
@@ -139,7 +139,8 @@ export async function fetchAllSources(): Promise<FetchAllResult> {
 
 /** Source Desk：读缓存里的真实运行结果，不再编造「全部 ok、延迟 0ms」 */
 export async function getSourceStatuses(): Promise<SourceStatus[]> {
-  const cached = await getCachedTrending();
+  // 小时窗口刚过期时也尽量给出最近一次真实结果，而不是「unknown」。
+  const cached = (await getCachedTrending()) ?? (await getLastGoodTrending());
   const bySource = new Map((cached?.sources ?? []).map((run) => [run.source, run]));
   return SOURCE_DEFINITIONS.map(({ key, name }) => {
     const run = bySource.get(key);
