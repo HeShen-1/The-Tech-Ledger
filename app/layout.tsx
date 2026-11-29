@@ -1,23 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { ScrollProgress } from "@/components/scroll-progress";
-import { RefreshToast } from "@/components/refresh-toast";
 import { validateConfig } from "@/lib/startup";
 import "./globals.css";
 
 validateConfig();
 
 export const metadata: Metadata = {
-  title: "The Tech Ledger — Real-Time Tech Intelligence",
-  description: "Real-time technology pulse from GitHub, Hacker News, and the open web. No noise. Just signal.",
+  title: "The Tech Ledger — Daily Tech Intelligence",
+  description: "A daily technology ledger: one ranked edition from GitHub, Hacker News and arXiv, plus one curated AI digest per day.",
   openGraph: {
-    title: "The Tech Ledger — Real-Time Tech Intelligence",
-    description: "Real-time technology pulse from GitHub, Hacker News, and the open web.",
+    title: "The Tech Ledger — Daily Tech Intelligence",
+    description: "One ranked edition and one curated AI digest per day. No noise. Just signal.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "The Tech Ledger",
-    description: "Real-time tech intelligence. No noise. Just signal.",
+    description: "Daily tech intelligence. No noise. Just signal.",
   },
   alternates: {
     types: {
@@ -45,7 +44,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         }}
       >
         <ScrollProgress />
-        <RefreshToast />
         {children}
       </body>
     </html>

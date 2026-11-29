@@ -6,6 +6,10 @@ import { Footer } from "@/components/footer";
 import { getTrending } from "@/lib/aggregator";
 import { getSourceStatuses } from "@/lib/sources";
 
+// 每日刊发模型：页面按小时重新验证，真相仍由 rankScore 与缓存层决定；
+// 真正的「新一期」由 digest 合并触发的部署带来。
+export const revalidate = 3600;
+
 export default async function HomePage() {
   const [trending, sources] = await Promise.all([
     getTrending(),
