@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { bilingualAlternates } from "@/lib/hreflang";
 import { localizedHref, type Locale } from "@/lib/i18n";
+import { getPageCopy } from "@/lib/page-copy";
 
 export function aboutMetadata(locale: Locale): Metadata {
+  const { title, description } = getPageCopy(locale).aboutMeta;
   return {
-    title: "About — The Tech Ledger",
-    description:
-      "About The Tech Ledger — a real-time technology news aggregator styled as a digital newspaper.",
+    title,
+    description,
     alternates: bilingualAlternates(locale, "/about"),
   };
 }

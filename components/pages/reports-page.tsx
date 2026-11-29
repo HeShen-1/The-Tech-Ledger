@@ -7,13 +7,14 @@ import { getTrending } from "@/lib/aggregator";
 import { bilingualAlternates } from "@/lib/hreflang";
 import type { Locale } from "@/lib/i18n";
 import { getReportDates, isoWeekKey, utcDateString, weekStartUtc } from "@/lib/reports";
+import { getPageCopy } from "@/lib/page-copy";
 import { getSourceStatuses } from "@/lib/sources";
 
 export function reportsMetadata(locale: Locale): Metadata {
+  const { title, description } = getPageCopy(locale).reportsMeta;
   return {
-    title: "Reports — The Tech Ledger",
-    description:
-      "Daily snapshots of trending Signals, plus weekly and monthly synthesis editions.",
+    title,
+    description,
     alternates: bilingualAlternates(locale, "/reports"),
   };
 }

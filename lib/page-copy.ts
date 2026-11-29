@@ -4,8 +4,16 @@ import type { ReleaseType } from "./releases/schema";
 /**
  * Page copy for the mirrored pages that carry Chinese prose today (front page and
  * the news archive). Reports, About and API are already written in English, so their
- * body copy stays inline and only the chrome around them is localized.
+ * body copy stays inline and only the chrome around them is localized. Their
+ * metadata still has to say the right thing on each edition, so a `MetaCopy` per
+ * page lives here even though the body copy does not.
  */
+
+/** Localized `<title>` and description for a mirrored page. */
+export interface MetaCopy {
+  title: string;
+  description: string;
+}
 
 export interface InsideIndexCopy {
   heading: string;
@@ -202,6 +210,9 @@ export interface PageCopy {
   news: NewsCopy;
   releases: ReleasesCopy;
   signals: SignalsCopy;
+  reportsMeta: MetaCopy;
+  aboutMeta: MetaCopy;
+  apiMeta: MetaCopy;
 }
 
 const zh: PageCopy = {
@@ -446,6 +457,21 @@ const zh: PageCopy = {
         `只渲染前 ${shown} 条命中；用更具体的关键词或来源筛选缩小范围。`,
       groupSummary: (matches) => `${matches} 条命中 · 打开这一期 →`,
     },
+  },
+  reportsMeta: {
+    title: "报告 — The Tech Ledger",
+    description:
+      "每天存下的信号快照，以及每周、每月的综述版；报告随当天的日报刊发后生成。",
+  },
+  aboutMeta: {
+    title: "关于 — The Tech Ledger",
+    description:
+      "关于 The Tech Ledger —— 以数字报纸版面呈现的实时科技情报：The Wire、Markets 与模型发布年表。",
+  },
+  apiMeta: {
+    title: "API — The Tech Ledger",
+    description:
+      "The Tech Ledger 的公开 JSON 接口：The Wire、Source 健康度、Markets 行情与报告快照。",
   },
 };
 
@@ -700,6 +726,20 @@ const en: PageCopy = {
         `Only the first ${shown} matches are rendered; narrow the search with a more specific keyword or a source filter.`,
       groupSummary: (matches) => `${plural(matches, "match", "matches")} · open this issue →`,
     },
+  },
+  reportsMeta: {
+    title: "Reports — The Tech Ledger",
+    description: "Daily snapshots of trending Signals, plus weekly and monthly synthesis editions.",
+  },
+  aboutMeta: {
+    title: "About — The Tech Ledger",
+    description:
+      "About The Tech Ledger — a real-time technology news aggregator styled as a digital newspaper.",
+  },
+  apiMeta: {
+    title: "API — The Tech Ledger",
+    description:
+      "The public endpoints behind The Wire and Markets: GitHub Trending, arXiv, Hugging Face, THS and Eastmoney.",
   },
 };
 

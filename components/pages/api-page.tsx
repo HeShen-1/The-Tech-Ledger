@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowUpRight, FileText, Flame, Github, LineChart, TrendingUp } from "lucide-react";
 import { bilingualAlternates } from "@/lib/hreflang";
 import { localizedHref, type Locale } from "@/lib/i18n";
+import { getPageCopy } from "@/lib/page-copy";
 
 export function apiMetadata(locale: Locale): Metadata {
+  const { title, description } = getPageCopy(locale).apiMeta;
   return {
-    title: "API — The Tech Ledger",
-    description:
-      "The public endpoints behind The Wire and Markets: GitHub Trending, arXiv, Hugging Face, THS and Eastmoney.",
+    title,
+    description,
     alternates: bilingualAlternates(locale, "/api"),
   };
 }

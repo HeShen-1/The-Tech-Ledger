@@ -1,4 +1,5 @@
 import { formatPrice, formatSignedPercent, moveColor } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
 import type { MarketsResponse } from "@/lib/types";
 
 /**
@@ -6,14 +7,18 @@ import type { MarketsResponse } from "@/lib/types";
  * source-count ticker; hovering pauses it, and `prefers-reduced-motion` turns
  * the animation off entirely (the first copy stays readable and static).
  *
- * A failed feed hides the ticker — no error bar.
+ * A failed feed hides the ticker — no error bar. Attribution and the
+ * "not investment advice" disclaimer ride along, because the ticker is a
+ * Markets surface too, not just decoration.
  */
 export default function MarketTicker({
   markets,
   label,
+  locale,
 }: {
   markets: MarketsResponse;
   label: string;
+  locale: Locale;
 }) {
   if (!markets.healthy || markets.indices.length === 0) return null;
 
@@ -53,6 +58,13 @@ export default function MarketTicker({
           </div>
         </div>
       </div>
+      <p className="mx-auto max-w-screen-xl px-4 pb-1.5 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">
+        {markets.attribution[locale]}
+        <span className="mx-2" aria-hidden="true">
+          &middot;
+        </span>
+        <span className="font-bold uppercase text-[#525252]">{markets.disclaimer[locale]}</span>
+      </p>
     </section>
   );
 }

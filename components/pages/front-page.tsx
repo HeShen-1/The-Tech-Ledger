@@ -101,7 +101,7 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
     <main>
       <Masthead issueDate={latest?.date ?? null} issueNo={issueNo} issueCount={issueCount} />
 
-      <MarketTicker markets={markets} label={copy.markets.tickerLabel} />
+      <MarketTicker markets={markets} label={copy.markets.tickerLabel} locale={locale} />
 
       {latest === null ? (
         // 无任何已刊发期数：宁可空着，也不摆占位故事
