@@ -202,7 +202,7 @@ function IssueFrontPage({
               Today&apos;s Issue
             </h2>
             <Link
-              href={`/news#${issue.date}`}
+              href={`/news?date=${issue.date}`}
               className="font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#111111] underline-offset-4 transition-colors duration-200 hover:text-[#CC0000] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
             >
               All {issue.items.length} stories &rarr;

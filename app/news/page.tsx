@@ -2,7 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { getAllDigests, digestItemHref } from "@/lib/digest";
+import { NewsControls } from "@/components/news-controls";
+import { NewsIssueList } from "@/components/news-issue-list";
+import { NewsSearchResults } from "@/components/news-search-results";
+import { getAllDigests } from "@/lib/digest";
+import { rankSearchItems } from "@/lib/search-query";
+import { toSearchItems } from "@/lib/search";
+import {
+  NEWS_MAX_RESULTS,
+  countSources,
+  defaultIssueDate,
+  groupSearchResults,
+  isFallbackEdition,
+  isValidDateKey,
+  issueNeighbours,
+  issueNumber,
+  newsHref,
+  parseNewsFilters,
+  utcToday,
+  withSelectedSource,
+} from "@/lib/news";
 
 export const metadata: Metadata = {
   title: "News — The Tech Ledger",
@@ -10,48 +29,181 @@ export const metadata: Metadata = {
     "每日 AI 行业资讯日报：大模型、AI 芯片、Agent、应用落地、行业政策与投融资动态，每条附原始来源。",
 };
 
-export default function NewsPage() {
-  const digests = getAllDigests();
-  const latest = digests[0];
-  const totalItems = digests.reduce((acc, d) => acc + d.items.length, 0);
+interface NewsPageProps {
+  searchParams: { [key: string]: string | string[] | undefined };
+}
+
+/** 顶部报头：期数/条数/RSS，保持原有版面 */
+function NewsHeader({
+  issueCount,
+  itemCount,
+  latestDate,
+}: {
+  issueCount: number;
+  itemCount: number;
+  latestDate: string | null;
+}) {
+  return (
+    <div className="mb-8 ml-4 border-l-[3px] border-[#CC0000] pl-4 sm:ml-8">
+      <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
+        The News
+      </p>
+      <h1 className="mb-3 font-serif text-4xl font-black tracking-tight text-[#111111] sm:text-5xl">
+        AI 行业日报
+      </h1>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
+        <span>每日 10:00 刊发</span>
+        {issueCount > 0 && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <span>
+              {issueCount} 期 / {itemCount} 条
+            </span>
+          </>
+        )}
+        {latestDate && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <span>最新一期 {latestDate}</span>
+          </>
+        )}
+        <span aria-hidden="true">&middot;</span>
+        <a
+          href="/feed/digest.xml"
+          className="font-bold text-[#111111] underline-offset-4 transition-colors hover:text-[#CC0000] hover:underline"
+          style={{ textDecorationColor: "#CC0000" }}
+        >
+          RSS 订阅 ↗
+        </a>
+      </p>
+    </div>
+  );
+}
+
+/** 一个日期在存档里不存在时，如实说明，不编造内容 */
+function MissingDateState({
+  date,
+  latestDate,
+  q,
+  source,
+}: {
+  date: string;
+  latestDate: string | null;
+  q: string;
+  source: string | null;
+}) {
+  const valid = isValidDateKey(date);
+  return (
+    <div className="border-2 border-[#111111] px-6 py-16 text-center">
+      <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
+        Not In The Archive
+      </p>
+      <h2 className="mb-4 font-serif text-2xl font-black leading-tight text-[#111111] sm:text-3xl">
+        {valid ? `${date} 没有刊发日报` : "日期格式无效"}
+      </h2>
+      <p className="mx-auto max-w-xl font-body text-base leading-relaxed text-[#525252]">
+        {valid
+          ? "存档里只有真正刊发过的期数，这一天没有 Digest Issue。选择其它日期，或回到今天这一期。"
+          : "日期需要是 YYYY-MM-DD 形式的真实日历日。从上方日期选择器里挑一期即可。"}
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link
+          href="/news"
+          className="inline-flex min-h-[44px] items-center border border-[#111111] bg-[#111111] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#F9F9F7] transition-colors duration-200 hover:bg-[#F9F9F7] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+        >
+          回到今天
+        </Link>
+        {latestDate && (
+          <Link
+            href={newsHref({ date: latestDate })}
+            className="inline-flex min-h-[44px] items-center border border-[#111111] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          >
+            打开最近一期 {latestDate}
+          </Link>
+        )}
+        {q && (
+          <Link
+            href={newsHref({ source, q })}
+            className="inline-flex min-h-[44px] items-center border border-[#111111] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          >
+            在全部期数中检索「{q}」
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function NewsPage({ searchParams }: NewsPageProps) {
+  const filters = parseNewsFilters(searchParams);
+  const digests = getAllDigests(); // 新 → 旧，且已剔除无法解析的期数
+  const dates = digests.map((digest) => digest.date);
+  const issuesByDate = new Map(digests.map((digest) => [digest.date, digest]));
+  const today = utcToday();
+  const latest = digests[0] ?? null;
+  const totalItems = digests.reduce((total, digest) => total + digest.items.length, 0);
+  const issueCounts = Object.fromEntries(
+    digests.map((digest) => [digest.date, digest.items.length]),
+  );
+
+  // URL 里显式写下的 date 决定视图；默认（无参数）打开今天，今天没刊发就回落到最近一期
+  const explicitDate = filters.date;
+  const explicitIssue = explicitDate ? issuesByDate.get(explicitDate) ?? null : null;
+  const missingDate = explicitDate !== null && explicitIssue === null ? explicitDate : null;
+  const fallbackToLatest = explicitDate === null && isFallbackEdition(dates, today);
+  const anchorDate = missingDate
+    ? null
+    : explicitDate ?? defaultIssueDate(dates, today);
+  const issue = anchorDate ? issuesByDate.get(anchorDate) ?? null : null;
+
+  const searchMode = filters.q.length > 0 && missingDate === null;
+
+  // 检索视图：先按日期收窄索引，再打分；来源选项来自来源筛选之前的命中
+  const search = searchMode
+    ? (() => {
+        const indexItems = toSearchItems(digests);
+        const scoped = explicitDate
+          ? indexItems.filter((item) => item.date === explicitDate)
+          : indexItems;
+        const matches = rankSearchItems(scoped, filters.q);
+        const sourceOptions = withSelectedSource(
+          countSources(matches.map((match) => match.item)),
+          filters.source,
+        );
+        const filtered = filters.source
+          ? matches.filter((match) => match.item.sourceName === filters.source)
+          : matches;
+        const shown = filtered.slice(0, NEWS_MAX_RESULTS);
+        return {
+          groups: groupSearchResults(shown),
+          totalMatches: filtered.length,
+          shownCount: shown.length,
+          sourceOptions,
+        };
+      })()
+    : null;
+
+  // 期刊视图：来源选项只列这一期实际出现的来源
+  const issueSourceOptions =
+    issue !== null
+      ? withSelectedSource(countSources(issue.items), filters.source)
+      : withSelectedSource([], filters.source);
+  const visibleItems =
+    issue !== null && filters.source
+      ? issue.items.filter((item) => item.sourceName === filters.source)
+      : issue?.items ?? [];
+
+  const neighbours = anchorDate ? issueNeighbours(dates, anchorDate) : { older: null, newer: null };
 
   return (
     <>
       <Nav />
       <main className="mx-auto max-w-screen-xl px-4 pb-24 pt-28">
-        <div className="mb-10 ml-4 border-l-[3px] border-[#CC0000] pl-4 sm:ml-8">
-          <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
-            The News
-          </p>
-          <h1 className="mb-3 font-serif text-4xl font-black tracking-tight text-[#111111] sm:text-5xl">
-            AI 行业日报
-          </h1>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-            <span>每日 10:00 刊发</span>
-            {digests.length > 0 && (
-              <>
-                <span aria-hidden="true">&middot;</span>
-                <span>
-                  {digests.length} 期 / {totalItems} 条
-                </span>
-              </>
-            )}
-            {latest && (
-              <>
-                <span aria-hidden="true">&middot;</span>
-                <span>最新一期 {latest.date}</span>
-              </>
-            )}
-            <span aria-hidden="true">&middot;</span>
-            <a
-              href="/feed/digest.xml"
-              className="font-bold text-[#111111] underline-offset-4 transition-colors hover:text-[#CC0000] hover:underline"
-              style={{ textDecorationColor: "#CC0000" }}
-            >
-              RSS 订阅 ↗
-            </a>
-          </p>
-        </div>
+        <NewsHeader
+          issueCount={dates.length}
+          itemCount={totalItems}
+          latestDate={latest?.date ?? null}
+        />
 
         {digests.length === 0 ? (
           <div className="border border-[#111111] py-16 text-center">
@@ -60,60 +212,65 @@ export default function NewsPage() {
             </p>
           </div>
         ) : (
-          digests.map((digest) => (
-            <section key={digest.date} id={digest.date} className="mb-16">
-              <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#111111] pb-2">
-                <h2 className="font-serif text-2xl font-black text-[#111111]">
-                  {digest.date}
-                </h2>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
-                  Vol. {digest.date.replace(/-/g, ".")} — {digest.items.length}{" "}
-                  条
-                </span>
-              </div>
-              <div>
-                {digest.items.map((item) => (
-                  <article
-                    key={item.n}
-                    className="group border-b border-[#E5E5E0] py-5 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0px_0px_#111111]"
-                  >
-                    <div className="flex items-baseline gap-3 pl-2">
-                      <span className="min-w-[36px] font-serif text-2xl font-black leading-none text-[#111111]">
-                        {String(item.n).padStart(2, "0")}
+          <>
+            <NewsControls
+              dates={dates}
+              issueCounts={issueCounts}
+              date={searchMode ? explicitDate : anchorDate}
+              dateParam={explicitDate}
+              missingDate={missingDate}
+              searchMode={searchMode}
+              source={filters.source}
+              sourceOptions={searchMode && search ? search.sourceOptions : issueSourceOptions}
+              q={filters.q}
+              older={searchMode ? null : neighbours.older}
+              newer={searchMode ? null : neighbours.newer}
+            />
+
+            {missingDate ? (
+              <MissingDateState
+                date={missingDate}
+                latestDate={latest?.date ?? null}
+                q={filters.q}
+                source={filters.source}
+              />
+            ) : searchMode && search ? (
+              <NewsSearchResults
+                q={filters.q}
+                groups={search.groups}
+                totalMatches={search.totalMatches}
+                shownCount={search.shownCount}
+                date={explicitDate}
+                source={filters.source}
+              />
+            ) : issue ? (
+              <>
+                {fallbackToLatest && (
+                  <div className="mb-8 border-y border-[#111111] bg-[#F5F5F5] px-4 py-2">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#525252]">
+                      <span className="font-bold text-[#CC0000]">Not yet published</span>
+                      <span className="mx-2" aria-hidden="true">
+                        &middot;
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-serif text-base font-black leading-tight text-[#111111] lg:text-lg">
-                          <Link
-                            href={digestItemHref(digest.date, item.n)}
-                            className="transition-colors duration-200 hover:text-[#CC0000]"
-                          >
-                            {item.title}
-                          </Link>
-                        </h3>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                          <span className="font-mono text-[10px] text-[#737373]">
-                            发布 {item.date}
-                          </span>
-                          <a
-                            href={item.sourceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-[10px] text-[#737373] underline-offset-2 hover:text-[#CC0000] hover:underline"
-                            style={{ textDecorationColor: "#CC0000" }}
-                          >
-                            {item.sourceName} ↗
-                          </a>
-                        </div>
-                        <p className="mt-2 font-body text-sm leading-relaxed text-[#525252] line-clamp-3">
-                          {item.summary}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                      今日尚未刊发，显示最近一期 {issue.date}
+                    </p>
+                  </div>
+                )}
+                <NewsIssueList
+                  issue={issue}
+                  items={visibleItems}
+                  issueNo={issueNumber(dates, issue.date)}
+                  source={filters.source}
+                />
+              </>
+            ) : (
+              <div className="border border-[#111111] py-16 text-center">
+                <p className="font-serif text-lg italic text-[#737373]">
+                  尚未刊发任何日报。The presses are warming up.
+                </p>
               </div>
-            </section>
-          ))
+            )}
+          </>
         )}
       </main>
       <Footer />

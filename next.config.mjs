@@ -12,8 +12,10 @@ const nextConfig = {
   experimental: {
     // content/digest 需要打进 serverless bundle：reports 页面与快照 API 在运行时读取。
     // 头版按小时重新验证（ISR），重新渲染同样要读 content/digest，所以 "/" 也在列表里。
+    // /news 按 searchParams 动态渲染（日期、来源、关键词都在 URL 里），运行时同样要读。
     outputFileTracingIncludes: {
       "/": ["./content/digest/**"],
+      "/news": ["./content/digest/**"],
       "/reports/**": ["./content/digest/**"],
       "/api/reports/**": ["./content/digest/**"],
     },

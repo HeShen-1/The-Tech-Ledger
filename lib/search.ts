@@ -1,4 +1,4 @@
-import { getAllDigests } from "./digest";
+import { getAllDigests, type Digest } from "./digest";
 import {
   SEARCH_INDEX_VERSION,
   type DigestSearchItem,
@@ -12,11 +12,11 @@ import {
 const EXCERPT_CHARS = 140;
 
 /**
- * 构建期搜索索引：只来自已刊发的 Digest Issues，因此索引与页面永远同版本，
- * 不需要运行时检索服务，也不会出现「索引里有、页面上没有」的条目。
+ * 把已刊发的 Digest Issues 摊平成索引记录。搜索面板、/search-index.json
+ * 与 /news 的检索结果都走这条路径，保证索引与页面、与服务端过滤三处同源。
  */
-export function buildSearchIndex(): SearchIndexPayload {
-  const items: DigestSearchItem[] = getAllDigests().flatMap((issue) =>
+export function toSearchItems(digests: Digest[]): DigestSearchItem[] {
+  return digests.flatMap((issue) =>
     issue.items.map((item) => ({
       kind: "digest" as const,
       date: issue.date,
@@ -26,6 +26,12 @@ export function buildSearchIndex(): SearchIndexPayload {
       sourceName: item.sourceName,
     })),
   );
+}
 
-  return { version: SEARCH_INDEX_VERSION, items };
+/**
+ * 构建期搜索索引：只来自已刊发的 Digest Issues，因此索引与页面永远同版本，
+ * 不需要运行时检索服务，也不会出现「索引里有、页面上没有」的条目。
+ */
+export function buildSearchIndex(): SearchIndexPayload {
+  return { version: SEARCH_INDEX_VERSION, items: toSearchItems(getAllDigests()) };
 }

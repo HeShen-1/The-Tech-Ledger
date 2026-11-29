@@ -11,24 +11,13 @@ import {
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import {
-  SEARCH_INDEX_PATH,
-  type SearchIndexPayload,
-  type SearchItem,
-} from "@/lib/search-types";
-
-/** 单次最多展示的结果数；索引本身约 280 KB，过滤与打分都是本地同步完成 */
-const MAX_RESULTS = 20;
+import { SEARCH_INDEX_PATH, type SearchIndexPayload } from "@/lib/search-types";
+import { searchItems } from "@/lib/search-query";
 
 /** 输入框里的示例检索词（只是入口提示，不改索引） */
 const SUGGESTIONS = ["模型", "芯片", "Agent", "开源"];
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
-
-interface SearchResult {
-  item: SearchItem;
-  href: string;
-}
 
 /** 索引只在第一次打开搜索时取一次，同一页面会话内复用 */
 let indexCache: SearchIndexPayload | null = null;
@@ -49,54 +38,6 @@ function loadIndex(): Promise<SearchIndexPayload> {
       });
   }
   return indexRequest;
-}
-
-function resultHref(item: SearchItem): string {
-  switch (item.kind) {
-    case "digest":
-      return `/digest/${item.date}/${item.n}`;
-  }
-}
-
-/**
- * 一个词只要出现在标题、来源或摘要里就算命中；标题命中权重最高，
- * 全部词都命中才进结果。不做分词服务，中文按子串匹配。
- */
-function scoreItem(item: SearchItem, tokens: string[]): number | null {
-  const title = item.title.toLowerCase();
-  const summary = item.summary.toLowerCase();
-  const source = item.sourceName.toLowerCase();
-
-  let total = 0;
-  for (const token of tokens) {
-    const titleAt = title.indexOf(token);
-    if (titleAt >= 0) {
-      total += 10 - Math.min(titleAt, 8);
-      continue;
-    }
-    if (source.indexOf(token) >= 0) {
-      total += 4;
-      continue;
-    }
-    if (summary.indexOf(token) >= 0) {
-      total += 2;
-      continue;
-    }
-    return null;
-  }
-  return total;
-}
-
-function searchItems(items: SearchItem[], query: string): SearchResult[] {
-  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return [];
-
-  return items
-    .map((item) => ({ item, score: scoreItem(item, tokens) }))
-    .filter((hit): hit is { item: SearchItem; score: number } => hit.score !== null)
-    .sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date))
-    .slice(0, MAX_RESULTS)
-    .map(({ item }) => ({ item, href: resultHref(item) }));
 }
 
 export function SearchOverlay() {
