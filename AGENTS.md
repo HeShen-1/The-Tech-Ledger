@@ -117,7 +117,7 @@ GLOSSARY.md          Domain vocabulary — use these terms
 - Components: PascalCase file, default export. Lib utilities: camelCase file, named exports.
 - No `console.log` in production paths — `console.error` only.
 - `process.env` reads only in server code. Route handlers export `runtime = "nodejs"` and `dynamic = "force-dynamic"`.
-- Data flows one way: SSR props → components. No client-side fetching (avoids hydration mismatch); client state is limited to `useScroll`, `useInView`, and toast visibility.
+- Data flows one way: SSR props → components. The single exception is the nav's city label (`ipapi.co`), which must stay non-essential; do not add data fetching to components. Client state is limited to `useScroll` and `useInView`.
 - Only animate `transform`/`opacity`; respect `prefers-reduced-motion`.
 
 ## Design system — non-negotiable

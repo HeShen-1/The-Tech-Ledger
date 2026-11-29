@@ -25,7 +25,7 @@ Rules the converter relies on:
 
 - The H1 line is `# AI行业资讯摘要（YYYY-MM-DD）` and supplies the issue date. Half-width or full-width parentheses both parse.
 - Each `## ` line starts a **Digest Item**. Item order in the file becomes `n`, starting at 1.
-- The four `**字段**：` lines are matched by label, not position, and only the first occurrence inside an item counts.
+- The five `**字段**：` lines are matched by label, not position, and only the first occurrence inside an item counts.
 - `**来源**` must be a markdown link whose URL starts with `http://` or `https://`.
 - `**主题**` is a comma-separated list of **Topic** keys. Required for new issues.
 - Blank lines are ignored; any other line is ignored.
@@ -53,7 +53,7 @@ Rules the converter relies on:
 
 - `date` equals the filename stem, always.
 - `n` is contiguous from 1 with no gaps and no duplicates.
-- `topics` contains 1–2 keys, each present in `content/topics.json`. Unknown keys are rejected, not dropped.
+- `topics` contains 1–3 keys, each present in `content/topics.json`. Unknown keys are rejected, not dropped.
 - Field order is fixed as above and output is UTF-8 with two-space indentation and a trailing newline, so diffs stay reviewable.
 
 ## 3. Topics vocabulary
