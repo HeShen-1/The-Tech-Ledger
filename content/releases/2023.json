@@ -1,0 +1,336 @@
+[
+  {
+    "slug": "2023-12-12-microsoft-phi-2",
+    "date": "2023-12-12",
+    "lab": "microsoft",
+    "model": "Phi-2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "2.7B",
+    "officialUrl": "https://www.microsoft.com/en-us/research/blog/phi-2-the-surprising-power-of-small-language-models/",
+    "note": {
+      "zh": "微软研究院发布的 27 亿参数小型语言模型，以高质量教科书级数据训练，权重公开可下载。",
+      "en": "A 2.7-billion-parameter small language model trained on high-quality textbook-like data, with downloadable weights."
+    }
+  },
+  {
+    "slug": "2023-12-11-mistral-mixtral-8x7b",
+    "date": "2023-12-11",
+    "lab": "mistral",
+    "model": "Mixtral 8x7B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "8x7B MoE",
+    "officialUrl": "https://mistral.ai/news/mixtral-of-experts/",
+    "note": {
+      "zh": "Mistral AI 发布的稀疏混合专家模型，每层含 8 个前馈专家，每个 token 只激活其中两个。",
+      "en": "A sparse mixture-of-experts model from Mistral AI with eight feedforward experts per layer, activating two per token."
+    }
+  },
+  {
+    "slug": "2023-12-06-google-gemini-1-0",
+    "date": "2023-12-06",
+    "lab": "google",
+    "model": "Gemini 1.0",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/technology/ai/google-gemini-ai/",
+    "note": {
+      "zh": "谷歌发布的首个 Gemini 模型系列，包含 Ultra、Pro、Nano 三种尺寸，原生支持文本、图像与音频等输入。",
+      "en": "Google's first Gemini model family, covering Ultra, Pro and Nano sizes with native multimodal input across text, image and audio."
+    }
+  },
+  {
+    "slug": "2023-12-01-alibaba-qwen-72b",
+    "date": "2023-12-01",
+    "lab": "alibaba",
+    "model": "Qwen-72B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "72B",
+    "officialUrl": "https://www.alibabanews.com/%E9%98%BF%E9%87%8C%E9%9B%B2%E9%96%8B%E6%BA%90%E5%A4%9A%E7%A8%AE%E5%8F%83%E6%95%B8%E5%8F%8A%E5%A4%9A%E6%A8%A1%E6%85%8B%E5%A4%A7%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B/",
+    "note": {
+      "zh": "阿里云开源的 720 亿参数大语言模型，基于超过 3 万亿 token 训练，同时开源 18 亿参数版本与音频模型 Qwen-Audio。",
+      "en": "Alibaba Cloud's open 72-billion-parameter language model trained on over 3 trillion tokens, released with an 18B model and Qwen-Audio."
+    }
+  },
+  {
+    "slug": "2023-11-21-stability-stable-video-diffusion",
+    "date": "2023-11-21",
+    "lab": "stability",
+    "model": "Stable Video Diffusion",
+    "type": "video",
+    "openWeights": true,
+    "officialUrl": "https://stability.ai/news-updates/stable-video-diffusion-open-ai-video-model",
+    "note": {
+      "zh": "Stability AI 发布的首个生成式视频基础模型，提供 14 帧与 25 帧两个图生视频版本，权重开放。",
+      "en": "Stability AI's first generative video foundation model, released as open 14-frame and 25-frame image-to-video versions."
+    }
+  },
+  {
+    "slug": "2023-11-06-openai-gpt-4-turbo",
+    "date": "2023-11-06",
+    "lab": "openai",
+    "model": "GPT-4 Turbo",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/new-models-and-developer-products-announced-at-devday/",
+    "note": {
+      "zh": "OpenAI 在 DevDay 发布的 GPT-4 升级版，支持 128K 上下文并降低价格，同时在 API 中加入视觉能力。",
+      "en": "An upgraded GPT-4 released at DevDay with 128K context, lower prices and vision support in the API."
+    }
+  },
+  {
+    "slug": "2023-10-27-zhipu-chatglm3",
+    "date": "2023-10-27",
+    "lab": "zhipu",
+    "model": "ChatGLM3",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "6B",
+    "officialUrl": "https://zhipu-ai.feishu.cn/wiki/ISDvwNQJYi5V2zkPsAJcRmv7nks",
+    "note": {
+      "zh": "智谱 AI 推出的第三代基座大模型及开源对话模型 ChatGLM3-6B，首次支持代码解释器等工具调用能力。",
+      "en": "Zhipu AI's third-generation foundation model, with the open ChatGLM3-6B chat model adding tool use such as a code interpreter."
+    }
+  },
+  {
+    "slug": "2023-09-27-mistral-mistral-7b",
+    "date": "2023-09-27",
+    "lab": "mistral",
+    "model": "Mistral 7B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B",
+    "officialUrl": "https://mistral.ai/news/announcing-mistral-7b/",
+    "note": {
+      "zh": "Mistral AI 发布的首个开源语言模型，70 亿参数，采用分组查询注意力与滑动窗口注意力。",
+      "en": "Mistral AI's first open language model, a 7-billion-parameter model using grouped-query and sliding-window attention."
+    }
+  },
+  {
+    "slug": "2023-09-25-openai-gpt-4v",
+    "date": "2023-09-25",
+    "lab": "openai",
+    "model": "GPT-4V",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/gpt-4v-system-card/",
+    "note": {
+      "zh": "OpenAI 发布的 GPT-4V 系统卡，正式将图像输入能力开放给 GPT-4，并公布相关安全评估结果。",
+      "en": "OpenAI's GPT-4V system card documenting the broad release of image input to GPT-4 along with its safety evaluations."
+    }
+  },
+  {
+    "slug": "2023-09-20-shanghai-ai-lab-internlm-20b",
+    "date": "2023-09-20",
+    "lab": "shanghai-ai-lab",
+    "model": "InternLM-20B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "20B",
+    "officialUrl": "https://www.shlab.org.cn/news/5443489",
+    "note": {
+      "zh": "上海人工智能实验室联合商汤等机构开源的书生·浦语 200 亿参数模型，支持 16K 上下文并免费商用。",
+      "en": "A 20-billion-parameter InternLM model open-sourced by Shanghai AI Lab and partners, with 16K context and free commercial use."
+    }
+  },
+  {
+    "slug": "2023-09-20-openai-dall-e-3",
+    "date": "2023-09-20",
+    "lab": "openai",
+    "model": "DALL·E 3",
+    "type": "image",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/dall-e-3/",
+    "note": {
+      "zh": "OpenAI 发布的文生图模型，可更准确理解细粒度描述，并与 ChatGPT 整合用于生成图像。",
+      "en": "OpenAI's text-to-image model with finer prompt understanding, integrated into ChatGPT for image generation."
+    }
+  },
+  {
+    "slug": "2023-09-07-tencent-hunyuan",
+    "date": "2023-09-07",
+    "lab": "tencent",
+    "model": "Hunyuan",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.tencent.com/en-us/articles/2201685.html",
+    "note": {
+      "zh": "腾讯在数字生态大会上发布的自研混元大模型，参数规模超千亿，通过腾讯云对外提供服务。",
+      "en": "Tencent's proprietary Hunyuan foundation model, with over 100 billion parameters, offered through Tencent Cloud."
+    }
+  },
+  {
+    "slug": "2023-08-15-iflytek-spark-v2-0",
+    "date": "2023-08-15",
+    "lab": "iflytek",
+    "model": "Spark V2.0",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://edu.iflytek.com/about-us/news/company-news/791.html",
+    "note": {
+      "zh": "科大讯飞升级的星火认知大模型 V2.0，重点提升代码与多模态能力，并推出面向教育等场景的应用。",
+      "en": "iFlytek's upgraded Spark V2.0 model, improving coding and multimodal abilities and adding education-focused applications."
+    }
+  },
+  {
+    "slug": "2023-08-03-alibaba-qwen-7b",
+    "date": "2023-08-03",
+    "lab": "alibaba",
+    "model": "Qwen-7B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B",
+    "officialUrl": "https://www.alibabanews.com/%E9%98%BF%E9%87%8C%E9%9B%B2%E9%96%8B%E6%BA%9070%E5%84%84%E5%8F%83%E6%95%B8%E5%A4%A7%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B/",
+    "note": {
+      "zh": "阿里云开源的通义千问 70 亿参数模型 Qwen-7B 及对话版本，代码、权重与文档均可免费获取。",
+      "en": "Alibaba Cloud's open 7-billion-parameter Qwen-7B model and its chat version, with code, weights and docs freely available."
+    }
+  },
+  {
+    "slug": "2023-07-26-stability-sdxl-1-0",
+    "date": "2023-07-26",
+    "lab": "stability",
+    "model": "SDXL 1.0",
+    "type": "image",
+    "openWeights": true,
+    "officialUrl": "https://stability.ai/news-updates/stable-diffusion-sdxl-1-announcement",
+    "note": {
+      "zh": "Stability AI 发布的开源文生图模型，采用双文本编码器与更大的 UNet，原生输出 1024 像素图像。",
+      "en": "An open text-to-image model from Stability AI with dual text encoders and a larger UNet, generating native 1024-pixel images."
+    }
+  },
+  {
+    "slug": "2023-07-18-meta-llama-2",
+    "date": "2023-07-18",
+    "lab": "meta",
+    "model": "Llama 2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B-70B",
+    "officialUrl": "https://about.fb.com/news/2023/07/llama-2/",
+    "note": {
+      "zh": "Meta 发布的开源可商用大模型系列，提供 70 亿、130 亿与 700 亿参数版本及对话微调模型。",
+      "en": "Meta's open, commercially usable model family with 7B, 13B and 70B versions plus chat-tuned models."
+    }
+  },
+  {
+    "slug": "2023-07-11-anthropic-claude-2",
+    "date": "2023-07-11",
+    "lab": "anthropic",
+    "model": "Claude 2",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-2",
+    "note": {
+      "zh": "Anthropic 发布的第二代 Claude 模型，支持 10 万 token 上下文，并首次通过 claude.ai 向公众开放测试。",
+      "en": "Anthropic's second Claude model, offering a 100K-token context window and a public beta at claude.ai."
+    }
+  },
+  {
+    "slug": "2023-07-07-huawei-pangu-3-0",
+    "date": "2023-07-07",
+    "lab": "huawei",
+    "model": "Pangu 3.0",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.huawei.com/mx/news/2023/huawei-lanza-pangu-3",
+    "note": {
+      "zh": "华为云发布的盘古大模型 3.0，采用 5+N+X 三层解耦架构，面向行业客户提供预训练模型。",
+      "en": "Huawei Cloud's Pangu Models 3.0, a layered 5+N+X architecture of pretrained models offered to industry customers."
+    }
+  },
+  {
+    "slug": "2023-07-07-alibaba-tongyi-wanxiang",
+    "date": "2023-07-07",
+    "lab": "alibaba",
+    "model": "Tongyi Wanxiang",
+    "type": "image",
+    "openWeights": false,
+    "officialUrl": "https://www.alibabacloud.com/tc/press-room/alibaba-cloud-unveils-ai-image-generation-model",
+    "note": {
+      "zh": "阿里云发布的 AI 绘画大模型通义万相，支持中英文文生图、图像风格化与风格迁移。",
+      "en": "Alibaba Cloud's Tongyi Wanxiang image generation model, supporting text-to-image, image stylization and style transfer."
+    }
+  },
+  {
+    "slug": "2023-07-06-shanghai-ai-lab-internlm-7b",
+    "date": "2023-07-06",
+    "lab": "shanghai-ai-lab",
+    "model": "InternLM-7B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "7B",
+    "officialUrl": "https://www.shlab.org.cn/news/5443477",
+    "note": {
+      "zh": "上海人工智能实验室在 WAIC 2023 开源的书生·浦语 70 亿参数轻量版模型，允许免费商用。",
+      "en": "The 7-billion-parameter lightweight InternLM model open-sourced by Shanghai AI Lab at WAIC 2023, free for commercial use."
+    }
+  },
+  {
+    "slug": "2023-05-10-google-palm-2",
+    "date": "2023-05-10",
+    "lab": "google",
+    "model": "PaLM 2",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/products/google-palm-2-ai-large-language-model/",
+    "note": {
+      "zh": "谷歌发布的新一代大语言模型，强化多语言、推理与代码能力，并接入 25 项以上谷歌产品。",
+      "en": "Google's next-generation language model with stronger multilingual, reasoning and coding skills, integrated into more than 25 products."
+    }
+  },
+  {
+    "slug": "2023-05-06-iflytek-spark",
+    "date": "2023-05-06",
+    "lab": "iflytek",
+    "model": "Spark",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://edu.iflytek.com/about-us/news/company-news/83",
+    "note": {
+      "zh": "科大讯飞发布的星火认知大模型，具备文本生成、语言理解、知识问答、逻辑推理、数学与代码等七项能力。",
+      "en": "iFlytek's Spark cognitive model, covering seven capabilities including text generation, understanding, reasoning, math and coding."
+    }
+  },
+  {
+    "slug": "2023-04-11-alibaba-tongyi-qianwen",
+    "date": "2023-04-11",
+    "lab": "alibaba",
+    "model": "Tongyi Qianwen",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.alibabacloud.com/press-room/alibaba-cloud-unveils-new-ai-model-to-support",
+    "note": {
+      "zh": "阿里云发布的大语言模型通义千问，具备中英文能力，并率先接入钉钉与天猫精灵等业务。",
+      "en": "Alibaba Cloud's Tongyi Qianwen language model, with Chinese and English ability, first deployed in DingTalk and Tmall Genie."
+    }
+  },
+  {
+    "slug": "2023-03-14-openai-gpt-4",
+    "date": "2023-03-14",
+    "lab": "openai",
+    "model": "GPT-4",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/gpt-4-research/",
+    "note": {
+      "zh": "OpenAI 发布的多模态大模型，可接受文本与图像输入，在专业与学术基准上接近人类水平。",
+      "en": "OpenAI's multimodal model accepting text and image input, approaching human-level performance on professional and academic benchmarks."
+    }
+  },
+  {
+    "slug": "2023-03-14-anthropic-claude",
+    "date": "2023-03-14",
+    "lab": "anthropic",
+    "model": "Claude",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/introducing-claude",
+    "note": {
+      "zh": "Anthropic 发布的首个 Claude 模型，包含 Claude 与 Claude Instant 两个版本，通过聊天界面与 API 提供。",
+      "en": "Anthropic's first Claude models, offered as Claude and Claude Instant through a chat interface and API."
+    }
+  }
+]

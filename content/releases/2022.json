@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "2022-11-30-openai-chatgpt",
+    "date": "2022-11-30",
+    "lab": "openai",
+    "model": "ChatGPT",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/chatgpt/",
+    "note": {
+      "zh": "OpenAI 发布的对话式聊天机器人，以网页研究预览形式开放，基于 GPT-3.5 系列模型并加入人类反馈强化学习。",
+      "en": "A conversational chatbot released as a web research preview, built on GPT-3.5 models and tuned with reinforcement learning from human feedback."
+    }
+  },
+  {
+    "slug": "2022-11-24-stability-stable-diffusion-2-0",
+    "date": "2022-11-24",
+    "lab": "stability",
+    "model": "Stable Diffusion 2.0",
+    "type": "image",
+    "openWeights": true,
+    "officialUrl": "https://stability.ai/news-updates/stable-diffusion-v2-release",
+    "note": {
+      "zh": "Stability AI 开源的文生图模型，采用全新的 OpenCLIP 文本编码器，并同时发布放大与深度条件模型。",
+      "en": "An open-source text-to-image model using a new OpenCLIP text encoder, released alongside upscaling and depth-conditioned variants."
+    }
+  }
+]
