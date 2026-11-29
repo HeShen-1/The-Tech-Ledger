@@ -7,7 +7,11 @@
       "date": "2026-11-21",
       "summary": "Anthropic数学家Levent Alpöge发文称，自己与Claude在约六周内协作完成黎曼猜想的证明，并以Lean形式化证明的形式发布。MIT数学家Andrew Sutherland等独立研究者报告称该Lean代码可通过编译、多个核心定理被独立内核接受；数学家陶哲轩表示完整验证仍需时间。同日另有研究者发布了不借助AI的独立证明，两者均待数学界审核，千禧年大奖的认定还需经过同行评审与多年考察。",
       "sourceName": "BBC",
-      "sourceUrl": "https://www.bbc.com/news/articles/c6pqr2g7w059o"
+      "sourceUrl": "https://www.bbc.com/news/articles/c6pqr2g7w059o",
+      "topics": [
+        "research",
+        "llm"
+      ]
     },
     {
       "n": 2,
@@ -15,7 +19,11 @@
       "date": "2026-11-21",
       "summary": "人民日报11月21日刊文称，11月9日至15日中国模型在全球开源模型聚合平台OpenRouter的周调用量达119.1万亿词元，连续29周居全球首位；工信部数据显示，我国人工智能开源大模型全球累计下载量突破100亿次。报道还指出，我国日均词元调用量已突破500万亿，DeepSeek的MoE架构创新、Kimi K3混合线性注意力机制等底层技术持续突破，开源模型正通过云端推理、智能体平台等方式形成可持续的商业模式。",
       "sourceName": "人民日报",
-      "sourceUrl": "http://paper.people.com.cn/rmrb/pc/content/202611/21/content_30192380.html"
+      "sourceUrl": "http://paper.people.com.cn/rmrb/pc/content/202611/21/content_30192380.html",
+      "topics": [
+        "open-source",
+        "llm"
+      ]
     },
     {
       "n": 3,
@@ -23,7 +31,10 @@
       "date": "2026-11-21",
       "summary": "11月21日上午，2026世界计算大会安全计算论坛在长沙国际会议中心举行，主题为\"AI时代下的安全防御技术与行业应用\"，政府部门、高校科研院所、国家互联网应急机构及电力等重点行业企业代表参会。论坛现场发布\"AI攻防·智御未来\"行业安全计算应用成果，AI安全平台、保护AI平台两款新品同步亮相，并通过真实攻防场景实战演示，展现AI技术在威胁检测、安全响应、风险防护方面的能力。",
       "sourceName": "华声在线",
-      "sourceUrl": "https://hunan.voc.com.cn/news/202611/34316148.html"
+      "sourceUrl": "https://hunan.voc.com.cn/news/202611/34316148.html",
+      "topics": [
+        "security"
+      ]
     },
     {
       "n": 4,
@@ -31,7 +42,11 @@
       "date": "2026-11-21",
       "summary": "据彭博社报道，SpaceX完成320亿美元与AI芯片挂钩的债券发售，大部分收益率高于8%，债券分三部分发行。交易由Apollo管理的特殊目的载体运作，所购英伟达芯片以新一代Rubin为主，由SpaceX以约五年期租约租用，债务不进入其资产负债表。这笔发行是超过400亿美元融资计划的一部分，覆盖约473亿美元GPU设备，交付预计明年1月开始，或成为同类AI算力融资交易的模板。",
       "sourceName": "The Edge Malaysia",
-      "sourceUrl": "https://theedgemalaysia.com/node/826725"
+      "sourceUrl": "https://theedgemalaysia.com/node/826725",
+      "topics": [
+        "funding",
+        "infra"
+      ]
     },
     {
       "n": 5,
@@ -39,7 +54,10 @@
       "date": "2026-11-21",
       "summary": "上海证券报报道，今年\"双十一\"期间Token（词元）以标准化套餐形式进入直播间，面向个人消费者销售。天猫上线Token充值中心\"AI空间站\"，首批接入阿里云、智谱、MiniMax、DeepSeek等厂商，AI模型充值入口已与话费、水电燃气缴费入口并列。业内分析指出，算力正从企业生产资料转向个人可直接购买的数字服务，购买方式包括按量付费充值券与包月包年订阅，AI服务分层供给趋势显现，计量核算与定价机制仍待规范。",
       "sourceName": "新浪财经（上海证券报）",
-      "sourceUrl": "https://finance.sina.com.cn/stock/t/2026-11-21/doc-iniznxqa3352704.shtml"
+      "sourceUrl": "https://finance.sina.com.cn/stock/t/2026-11-21/doc-iniznxqa3352704.shtml",
+      "topics": [
+        "apps"
+      ]
     },
     {
       "n": 6,
@@ -47,7 +65,11 @@
       "date": "2026-11-21",
       "summary": "据VitalLaw报道，畅销书《Don't Sweat the Small Stuff》系列版权方在美国联邦法院起诉Anthropic与Meta，称两家公司未经授权使用该系列20余册图书训练AI模型。原告此前已选择退出与Anthropic的图书作者集体诉讼和解，转为单独起诉。这是近期又一起将两家AI公司并列列为被告的训练数据版权诉讼，案件聚焦AI训练数据获取的合规边界，尚待法院审理。",
       "sourceName": "VitalLaw",
-      "sourceUrl": "https://www.vitallaw.com/news/copyright-news-anthropic-and-meta-self-helped-themselves-to-ai-training-materials-new-lawsuit-asserts/ipm01eea3882904794aa786ea89a4f8e8a780"
+      "sourceUrl": "https://www.vitallaw.com/news/copyright-news-anthropic-and-meta-self-helped-themselves-to-ai-training-materials-new-lawsuit-asserts/ipm01eea3882904794aa786ea89a4f8e8a780",
+      "topics": [
+        "policy",
+        "llm"
+      ]
     },
     {
       "n": 7,
@@ -55,7 +77,11 @@
       "date": "2026-11-21",
       "summary": "据卫报11月21日刊发的分析报道，AI云服务商CoreWeave债务义务总额达470亿美元，其中逾100亿美元将于2027年到期，近250亿美元以GPU设备与客户合同作为抵押。这一模式通过设备抵押与预收款为扩张融资，但公司同时暴露于芯片贬值、客户付款能力变化与数据中心建设延期等风险。CoreWeave回应称，客户正在为上一代GPU签署超出其折旧年限的多年期合约，且价格高于原始合同，其融资策略正在降低平均借贷成本。",
       "sourceName": "Superpower Daily（卫报）",
-      "sourceUrl": "https://superpowerdaily.com/posts/coreweave-owes-47-billion-as-analysts-scrutinize-its-ai-cloud-financing"
+      "sourceUrl": "https://superpowerdaily.com/posts/coreweave-owes-47-billion-as-analysts-scrutinize-its-ai-cloud-financing",
+      "topics": [
+        "funding",
+        "infra"
+      ]
     }
   ]
 }
