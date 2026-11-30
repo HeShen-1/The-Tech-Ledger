@@ -1,0 +1,124 @@
+{
+  "date": "2026-11-30",
+  "items": [
+    {
+      "n": 1,
+      "title": "阿里千问发布Qwen-Audio-Jev音频模型：一次前向推理直接输出判断结果",
+      "date": "2026-11-30",
+      "summary": "凤凰网科技11月30日消息，阿里千问音频团队发布音频模型Qwen-Audio-Jev。该模型采用专用决策头，仅需一次前向推理即可直接输出判断结果、概率或评分，无需逐字生成答案，提供多选分类、命题真假判断和等级评分三种任务接口，覆盖语音活动检测、声纹验证、合成语音检测等场景。Base版基于Qwen3.5-35B-A3B，在MMAU音频问答测试中准确率达79.23%；Tiny版基于Qwen3.5-0.8B。目前模型权重、技术报告及推理接口已公开，支持单GPU推理。",
+      "sourceName": "凤凰网科技",
+      "sourceUrl": "https://original.ifeng.com/c/8ySxc8g2JpZ",
+      "topics": [
+        "llm",
+        "open-source",
+        "research"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "腾讯定于11月30日正式发布AI原生语音助手Chatterfly",
+      "date": "2026-11-30",
+      "summary": "凤凰网科技11月30日AI早班车消息，腾讯宣布将于11月30日上午10点通过\"腾讯AI发布间\"直播发布AI原生语音助手Chatterfly，直播中多位员工将挑战不用键盘工作一天，尝试通过语音写周报、做策划、写邮件和进行AI编程。据IT之家援引产品官网介绍，Chatterfly除语音转文字外，还尝试理解上下文和用户意图以协助执行任务；产品此前已开启内测，支持Windows、macOS，后续推出安卓版本。此次发布的具体功能、开放范围和价格仍需等正式发布确认。",
+      "sourceName": "凤凰网科技",
+      "sourceUrl": "https://original.ifeng.com/c/8yQ8hviRCEf",
+      "topics": [
+        "apps"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "雷军：小米前9个月研发投入274亿元，同步公布自研芯片、大模型与机器人进展",
+      "date": "2026-11-30",
+      "summary": "快科技11月30日消息，雷军发文表示，小米持续加大研发投入，今年第三季度研发投入为92亿元，前9个月累计达到274亿元，同比增长17%，已超过2024年全年的241亿元。2020年至2025年，公司全年研发投入分别为93亿元、132亿元、160亿元、191亿元、241亿元和331亿元，连续增长。与投入同步公布的还有自研芯片、大模型和机器人方面的进展：小米已发布玄戒O3、玄戒O100和玄戒D100三款芯片，分别定位AI旗舰SoC、高带宽AI加速芯片和智能驾驶高算力AI芯片。",
+      "sourceName": "新浪财经",
+      "sourceUrl": "https://finance.sina.com.cn/tech/roll/2026-11-30/doc-inkanhcq3672837.shtml",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "21名密码学家成立\"密码学事件审查小组\"，回应AI破解加密传闻",
+      "date": "2026-11-30",
+      "summary": "CyberScoop 11月30日报道，一个由学术界和产业界密码学家组成的团体宣布成立\"密码学事件审查小组\"（CIRG），旨在审查密码分析领域的进展，并帮助组织应对可能出现的加密破解。小组共21名成员，包括斯坦福大学的Dan Boneh、约翰斯·霍普金斯大学的Matthew Green和MIT的Yael Tauman Kalai。CIRG未说明其工作是否与当前关于AI的讨论有关，网站也未明确事件筛选标准、结果发布方式或是否具有正式权限。此前《卫报》11月28日报道了关于前沿AI实验室或存在密码学相关发现的传闻，尚无公司公告确认。",
+      "sourceName": "CyberScoop",
+      "sourceUrl": "https://cyberscoop.com/cryptography-incident-review-group-ai-encryption-rumors",
+      "topics": [
+        "security",
+        "research"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Aschenbrenner致投资者信披露投资Physical Intelligence，押注机器人最早明年迎来\"ChatGPT时刻\"",
+      "date": "2026-11-30",
+      "summary": "Business Insider 11月30日报道，Leopold Aschenbrenner在致投资者的167页信件中披露，其基金于今年春季投资了机器人初创公司Physical Intelligence；该信件先被泄露给《华尔街日报》，随后由一名股票分析师发布到网上。Aschenbrenner认为下一个\"ChatGPT时刻\"不会出现在屏幕上，智能机器人最早可能在明年到来。报道称，这笔押注反映了硅谷日益增强的判断，即AI的下一个大市场将是物理世界；他还通过基金持有的大量Anthropic股份，押注通用AI模型在机器人能力上的提升。",
+      "sourceName": "Business Insider",
+      "sourceUrl": "https://www.businessinsider.com/leopold-aschenbrenner-says-robotics-chatgpt-moment-could-come-in-2027-2026-11",
+      "topics": [
+        "embodied-ai",
+        "funding"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "杨立昆：仅靠文本训练AI永远无法达到人类水平智能",
+      "date": "2026-11-30",
+      "summary": "凤凰网科技11月30日消息，杨立昆在近日的一次访谈中表示，只用书面数据训练的系统，永远不可能产生达到人类水平的智能。他用一个简单的计算说明文本数据集与人类感官经验之间的差距：即便是训练数据达约20万亿token的大模型，其接触到的信息量也远小于一名4岁儿童通过感官所学到的内容。杨立昆据此认为，仅靠文本训练无法达到人类水平的AI。",
+      "sourceName": "凤凰网科技",
+      "sourceUrl": "https://tech.ifeng.com/c/8ySzDxm8oiH",
+      "topics": [
+        "research",
+        "llm"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "豆包大模型电视双11销售额破亿，已服务八成国内头部电视厂商",
+      "date": "2026-11-30",
+      "summary": "亿邦动力11月30日电商早报首条消息，搭载豆包大模型的电视在双11期间销售额突破1亿元。据介绍，豆包大模型目前已服务八成国内头部电视厂商，创维、长虹、海信、TCL等主流电视品牌均推出了搭载豆包大模型的量产机型。",
+      "sourceName": "亿邦动力",
+      "sourceUrl": "https://www.ebrun.com/20261130/727304.shtml",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "加拿大AI算力访问基金追加7亿加元，总规模达10亿加元",
+      "date": "2026-11-30",
+      "summary": "Pulse 2.0 11月30日报道，加拿大为其AI算力访问基金追加7亿加元，使该项目总资金达到10亿加元，此次追加建立在\"主权AI算力战略\"下首期3亿加元投资的基础上。加拿大AI与数字创新部长Evan Solomon于11月26日宣布了这一扩容。扩容后的项目将面向优先领域发起提案征集，首批面向医疗与生命科学领域，向开发相关AI工具的加拿大企业和机构开放申请。Solomon同时宣布通过该基金首期向45家公司提供超过5200万加元，使其对89家公司的承诺总额超过1.18亿加元。",
+      "sourceName": "Pulse 2.0",
+      "sourceUrl": "https://pulse2.com/canada-adds-c700-million-to-ai-compute-access-fund-and-opens-health-sector-applications/",
+      "topics": [
+        "infra",
+        "policy"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "天津发布35个算力赋能标杆应用场景案例，覆盖12个重点领域",
+      "date": "2026-11-30",
+      "summary": "天津日报11月30日报道，以\"数算融合·智启未来\"为主题的算力产业创新发展与区域协同交流活动在天津武清举办，活动集中发布35个算力赋能标杆应用场景案例，覆盖生物医药、智能制造等12个重点领域。入选案例中，智能制造、智慧医疗等领域占比超七成，多数案例依托高质量专业数据集训练专用模型。案例包括飞鸽集团依托天河算力实现精细化仿真设计、天津港\"视频云脑\"、AI辅助诊断将微小病灶检出率提升10%—30%等。天津市数据局表示，后续将通过算力券支持更多企业开展应用创新。",
+      "sourceName": "天津日报",
+      "sourceUrl": "https://epaper.tianjinwe.com/tjrb/html/2026-11/30/content_143078_4061286.htm",
+      "topics": [
+        "infra",
+        "apps"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "The Information：AI数据公司Mercor计划明年在亚洲设立办公室",
+      "date": "2026-11-30",
+      "summary": "The Information 11月30日报道，AI数据初创公司Mercor计划明年在亚洲开设办公室，以扩大其在亚洲地区的客户群，其中包括中国的AI模型公司。该报道以\"Mercor Plans Asia Expansion as Demand for AI Training Data Grows\"为题，指出此轮扩张的背景是市场对AI训练数据的需求持续增长。",
+      "sourceName": "The Information",
+      "sourceUrl": "https://www.theinformation.com/articles/mercor-plans-asia-expansion-demand-ai-training-data-grows",
+      "topics": [
+        "business"
+      ]
+    }
+  ]
+}
