@@ -10,6 +10,8 @@
 #   GH_TOKEN          GitHub token（首选）
 #   GH_TOKEN_FILE     token 文件路径（默认 <repo>/.ai-news-github-token）
 #   FORCE_REPUBLISH   设为 1 才允许覆盖已刊发的同日 JSON（默认禁止）
+#   ISSUE_KEY         Multica issue 编号（如 RIVER-170）。设置后作为 PR 标题前缀，
+#                     Multica 据此把 PR 自动挂到该 issue；不设或格式无效则标题不变
 #
 # 成功 exit 0；失败 exit 1 —— 调用方应降级并告警。
 set -euo pipefail
@@ -22,6 +24,19 @@ cd "$REPO"
 
 PYTHON="$(command -v python3 || command -v python || true)"
 [ -n "$PYTHON" ] || { echo "错误：找不到 python3 或 python" >&2; exit 1; }
+
+# ---- PR 标题：带 issue 编号时加前缀，Multica 按标题里的编号自动挂 PR ----
+# 编号会去空白、转大写；只接受 <PREFIX>-<number> 形式，其余值告警后忽略，不阻断发布。
+ISSUE_KEY="$(printf '%s' "${ISSUE_KEY:-}" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')"
+if [ -n "$ISSUE_KEY" ]; then
+  if printf '%s' "$ISSUE_KEY" | grep -Eq '^[A-Z][A-Z0-9_]*-[0-9]+$'; then
+    PR_TITLE="$ISSUE_KEY news: digest"
+  else
+    echo "警告：ISSUE_KEY 格式无效（期望 RIVER-170 这类编号），PR 标题不加前缀" >&2
+    ISSUE_KEY=""
+  fi
+fi
+PR_TITLE="${PR_TITLE:-news: digest}"
 
 # ---- 凭据：环境变量优先，其次 token 文件 ----
 TOKEN="${GH_TOKEN:-}"
@@ -100,7 +115,7 @@ echo "→ 已推送分支 digest/$DAY"
 # ---- 开 PR；CI 通过后由 digest-auto-merge 工作流合并 ----
 if command -v gh >/dev/null 2>&1; then
   gh pr create --base main --head "digest/$DAY" \
-    --title "news: digest $DAY" \
+    --title "$PR_TITLE $DAY" \
     --body "自动生成：$DAY 期。CI 校验 schema 与 topics，通过后自动合并。" \
     || echo "提示：PR 可能已存在" >&2
 else
