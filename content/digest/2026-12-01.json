@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-01",
+  "items": [
+    {
+      "n": 1,
+      "title": "Anthropic发布格密码学理论论文：找到攻击格基加密的新方法，但尚不构成现实威胁",
+      "date": "2026-12-01",
+      "summary": "NPR 12月1日报道，Anthropic发布一组格密码学理论论文，称借助未发布的Claude模型找到了针对格基加密的新攻击思路，后量子密码的主流标准即基于结构化格。论文发布前已以草稿形式共享给外部密码学家和美国政府。Anthropic表示，对现实密钥规模该方法仍远慢于现有方法，测试确认无法对已部署方案构成实际威胁；审阅论文的研究人员指出，攻击需至少2^1000个量子比特的量子计算机，完全不可行。公司建议继续向后量子密码过渡，采用可快速切换的混合方案。",
+      "sourceName": "NPR",
+      "sourceUrl": "https://www.npr.org/2026/11/30/nx-s1-6058206/anthropic-ai-lattice-advanced-encryption",
+      "topics": [
+        "security",
+        "research"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Anthropic将下一代前沿模型预训练推迟至少六周，Amodei发文提议AI立法框架",
+      "date": "2026-12-01",
+      "summary": "美联社12月1日报道，Anthropic CEO Amodei表示，原定11月启动的下一代前沿模型预训练推迟至少六周、最早2027年1月开始，用于加强模型权重安全与对齐工作，进展不足则继续延长；他称此举并非因特定安全事件。Amodei在长文中呼吁行业放缓开发并加强政府监管，提出对商业模型开展风险评估、由政府或其授权的第三方机构进行强制性测试、在AI公司内嵌入拥有\"员工级访问权限\"的独立评估者，并在训练出推进前沿的模型后等待14天再用于训练后续系统。",
+      "sourceName": "美联社",
+      "sourceUrl": "https://apnews.com/article/anthropic-amodei-ai-slowdown-ef0593546fb705014b86591e35887f81",
+      "topics": [
+        "llm",
+        "security",
+        "policy"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "OpenAI发文回应Amodei：提议对超智能设\"动态上限\"，建立共享安全标准",
+      "date": "2026-12-01",
+      "summary": "TechCrunch 12月1日消息，在Amodei发布详细立法提案数小时后，OpenAI CEO Altman与总裁Brockman发表博文，提议对\"超智能相对人类的智能水平\"设置随安全、安保与对齐技术信心而调整的动态上限，并要求开发者在跨越各能力阈值前证明相应防护措施。OpenAI提出以perplexity作为阈值标准的可能基础，首席科学家Pachocki承认该指标难以跨实验室比较；公司称9月曾以竞争代价暂停最强模型的训练与评估，并主张可监控性应是推进的核心要求。博文未提及政府参与。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/",
+      "topics": [
+        "llm",
+        "security",
+        "policy"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "ChatGPT 6.2 Astra约20分钟锁定1808年无名画册作者，历史学家核实确认",
+      "date": "2026-12-01",
+      "summary": "TokenPost 12月1日报道，加拿大劳里埃大学历史学家Mark Humphries在用加拿大毛皮贸易原始史料测试ChatGPT 6.2 Astra时，模型约20分钟内将耶鲁大学贝内克图书馆一本1808年匿名画册归因于法国贵族Vicomte de Chabot。关键线索是2014年一篇关于法国大革命难民的博士论文脚注，其中引用了已在两家档案馆数字化但鲜为人知的Chabot日记；Humphries核对日记，发现一条记录详细描述了绘制其中一幅画的过程。Humphries称模型尚不能完成高层历史解读，Astra找到线索用了20分钟，而他撰写验证花了三个工作日。",
+      "sourceName": "TokenPost",
+      "sourceUrl": "https://www.tokenpost.com/news/technology/65347",
+      "topics": [
+        "apps",
+        "llm"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "何小鹏：人形机器人业务利润预计三五年内超过汽车，IRON明年1月量产、售价超30万元",
+      "date": "2026-12-01",
+      "summary": "凤凰网12月1日消息，据彭博社报道，小鹏集团CEO何小鹏在接受采访时表示，预计未来三到五年内公司人形机器人业务利润将超过汽车业务。小鹏计划2027年1月开始量产IRON人形机器人，第二季度发售，约98%的机器人将供外部商业合作伙伴使用。何小鹏称机器人售价将超过30万元人民币，与高端GX车型相近，机器人业务利润率可能达到约50%，接近汽车业务的四倍；他还表示\"汽车行业未来一两年日子将很难过\"，公司不仅需要规模也需要利润。",
+      "sourceName": "凤凰网",
+      "sourceUrl": "https://original.ifeng.com/c/8yUhyyH4R4Z",
+      "topics": [
+        "embodied-ai",
+        "business"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Hugging Face秋季开源报告：开源模型落后闭源前沿2至5个月，成本约十分之一",
+      "date": "2026-12-01",
+      "summary": "Hugging Face 12月1日发布《State of Open Source》秋季报告：平台现有超300万个公开模型、100万个数据集和150万个Space，2026年前十个月新增约200万个仓库。报告估计开源模型整体落后专有前沿约2至5个月，成本约为十分之一；Qwen3.8-27B发布首月获超1.3万点赞，为史上最快，最受关注的开源模型多数来自Qwen、Kimi、DeepSeek等中国实验室。编程方面，DeepSWE榜单上GLM-5.3与Kimi K3解决率均为69%，Claude Fable 5为70%，榜首为74%；Terminal-Bench-Science上DeepSeek V4.1 Flash 1017为13%，GPT-6 Astra为63%。",
+      "sourceName": "Hugging Face",
+      "sourceUrl": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+      "topics": [
+        "open-source",
+        "research"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "英国首相Burnham称AI正逼近\"临界点\"，计划推动各国明年达成新保障措施",
+      "date": "2026-12-01",
+      "summary": "BBC 12月1日报道，英国首相Andy Burnham警告AI正逼近可能造成\"重大伤害\"的临界点，并表示将在明年推动世界各国领导人就新的保障措施达成一致。他分享的专家建议称，AI工具脱离人类参与自主发展的前景\"近几个月来已大幅逼近\"。英国明年将接任G20轮值主席国，Burnham希望现在启动相关工作，争取在曼彻斯特领导人峰会上批准一项协议。报道同时提及Amodei当日发表的AI立法原则文章。",
+      "sourceName": "BBC",
+      "sourceUrl": "https://www.bbc.com/news/articles/cmx28pdqp3r3o",
+      "topics": [
+        "policy"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "Vuon获1000万美元种子轮，为AI Agent查询结果做数值校验",
+      "date": "2026-12-01",
+      "summary": "PR Newswire 12月1日消息，由Stripe前员工创立的Vuon宣布完成1000万美元种子轮融资，由前GitHub CEO Nat Friedman与Daniel Gross领投。Vuon的方案是将企业AI Agent发出的每次查询与企业的指标定义进行比对，在错误数字进入决策前予以拦截，以解决企业用AI处理内部及外部数据时面临的\"验证税\"问题。公司称资金将用于扩充团队、建设销售基础设施并扩展对Agent答案的校验范围。",
+      "sourceName": "PR Newswire（Morningstar）",
+      "sourceUrl": "https://www.morningstar.com/news/pr-newswire/20261130ny08196/vuon-founded-by-stripe-alums-raises-10m-so-ai-agents-stop-getting-company-numbers-wrong",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "美国数据中心建设引发技工短缺：科技巨头以3倍工资争抢电工",
+      "date": "2026-12-01",
+      "summary": "36氪12月1日援引央视财经报道，美国数据中心行业正面临熟练建筑工人短缺：科技巨头高薪争抢电工、管道工等工种，推高当地建设成本并拉长工期。得克萨斯州阿比林市有电气公司一天流失40多名电工，数据中心开出的薪资至少是本地分包商的三倍。自2025年起大批技术工人涌入得州参与数据中心建设，包括软银、OpenAI与甲骨文共同投资的5000亿美元\"星际之门\"项目。美国建筑商与承包商协会估算，2026年全美建筑业需净增34.9万名工人才能满足用工需求。",
+      "sourceName": "36氪",
+      "sourceUrl": "https://www.36kr.com/p/4092914968298246",
+      "topics": [
+        "infra"
+      ]
+    }
+  ]
+}
