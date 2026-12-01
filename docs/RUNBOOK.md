@@ -85,6 +85,12 @@ It converts to `content/digest/<date>.json`, validates (`scripts/validate-digest
 pushes `digest/<date>`, and opens a PR. CI validates schema and Topics; `digest-auto-merge`
 squash-merges when green; the merge job then calls `/api/reports/snapshot`.
 
+Set `ISSUE_KEY=<identifier>` (for example `ISSUE_KEY=RIVER-170`) when the run belongs to a
+Multica issue: the script prefixes the PR title with it (`RIVER-170 news: digest <date>`), and
+Multica auto-links the PR to that issue from the title. Without it the title stays
+`news: digest <date>` and the PR has to be linked by hand. A malformed value is warned about
+and ignored, never a publish failure.
+
 Rules the producer must honour: `docs/digest-contract.md`. Same-day republish is refused
 unless `FORCE_REPUBLISH=1`; the archive is append-only (ADR-0004 is withdrawn).
 
