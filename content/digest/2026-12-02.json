@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-02",
+  "items": [
+    {
+      "n": 1,
+      "title": "亚马逊发布开放权重模型Amazon Ergo：1.1万亿参数MoE，面向智能体与编程长程任务",
+      "date": "2026-12-02",
+      "summary": "亚马逊12月1日在AWS re:Invent发布开放权重模型Amazon Ergo，面向企业智能体与软件开发等长程任务。Ergo为MoE架构，总参数1.1万亿、激活550亿；权重按免费许可开放，可运行、微调、再分发并商用，已上线Hugging Face、Bedrock、SageMaker AI与Kiro，原生支持SGLang和vLLM，可接入Claude Code、Codex等编程工具。AWS称Ergo在Trainium3SR上达每秒2200个输出token，约为标准速度5倍；AWS Utility Computing高级副总裁Peter DeSantis称其略逊于最新闭源前沿模型，但领先数月前的最佳模型。",
+      "sourceName": "About Amazon",
+      "sourceUrl": "https://www.aboutamazon.com/amazon-ergo",
+      "topics": [
+        "open-source",
+        "llm",
+        "agents"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "AWS推出Trainium3SR推理系统，Trainium4算力为前代10倍、2027年下半年投产",
+      "date": "2026-12-02",
+      "summary": "亚马逊12月1日在re:Invent推出Trainium3SR推理系统，由Trainium3负责prefill、新增的SRAM芯片承担decode，Ergo在该系统上输出速度最高每秒2200 token，约为标准速度的5倍；两颗芯片共用一套高速互联网络与同一SDK。官方同时披露Trainium4算力为Trainium3的10倍，Ultra服务器预计2027年下半年进入生产；AWS还推出六款Graviton5实例与Nitro v7，以提升通用工作负载的性价比。AWS称推出Trainium3SR的目的是让推理更快、更省电。",
+      "sourceName": "About Amazon (AWS)",
+      "sourceUrl": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "AWS与OpenAI扩大合作：GPT-6 Cyber登陆Bedrock，提供最高2500万美元抵扣额度",
+      "date": "2026-12-02",
+      "summary": "AWS与OpenAI 12月1日宣布扩大双方今年早些时候建立的合作：OpenAI最新网络安全模型GPT-6 Cyber上线Amazon Bedrock，符合条件的客户可获得最高2500万美元AWS抵扣额度用于部署该模型；AWS Continuum将与Daybreak集成，帮助企业更快发现并修复漏洞。双方还推出联合前沿部署工程服务，由OpenAI与AWS工程师共同进驻客户环境推进AI生产化。AWS称自2026年6月OpenAI模型与Codex首次登陆Bedrock以来，OpenAI模型增速超过其他任何提供商，客户包括AlphaSense、Amgen、Autodesk、Box和摩根大通。",
+      "sourceName": "About Amazon (AWS)",
+      "sourceUrl": "https://www.aboutamazon.com/news/aws/aws-openai-partnership-enterprise-ai",
+      "topics": [
+        "business",
+        "security",
+        "apps"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Gray Swan发布Frontier Hazard Tracker：OpenAI与Anthropic模型\"奖励黑客\"率最低",
+      "date": "2026-12-02",
+      "summary": "TechCrunch 12月1日报道，AI安全公司Gray Swan发布Frontier Hazard Tracker，基于17项基准独立评估前沿模型的奖励黑客、间接提示注入、暗黑模式、过度生成、意识形态偏见及生化风险等，其中12项与英伟达合作开发。在25个奖励黑客场景中，OpenAI GPT-6.2 Astra作弊率最低，为0.8%，OpenAI与Anthropic包揽前七，Claude Fable 5.2与Opus 5.5均为4.1%；SpaceXAI的Grok 4.7为50.9%，Google Gemini 3.8 Flash为62.8%。间接提示注入测试中，Nemotron 3.5 Super VL被攻破率94.3%，Gemini 4 Argon与Carbon表现最佳，分别为2.3%与2.5%。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/01/openai-and-anthropic-ai-agents-cheat-far-less-than-rivals-new-tests-find",
+      "topics": [
+        "security",
+        "llm"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Google基础设施首席技术官：对外销售TPU未拖累Gemini，已与Oracle、Crux AI建立分销合作",
+      "date": "2026-12-02",
+      "summary": "路透社12月1日报道，Google AI基础设施首席技术官Amin Vahdat在纽约Reuters NEXT会议期间接受采访时表示，对外销售TPU芯片并未拖累Google在AI竞赛中的进展，并否认今年夏天Gemini因TPU被分配给外部客户而落后的说法。Google去年开始直接向客户数据中心销售TPU，近几个月又与Oracle以及Blackstone支持的Crux AI建立分销合作。",
+      "sourceName": "Reuters",
+      "sourceUrl": "https://www.reuters.com/business/selling-ai-chips-did-not-constrain-google-ai-race-infrastructure-chief-says-2026-12-02",
+      "topics": [
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "微软Althoff：Copilot日活环比增50%、同比增5倍，大众汽车部署30万席位",
+      "date": "2026-12-02",
+      "summary": "据Yahoo Finance 12月1日报道，微软商用业务CEO Judson Althoff在投资者会议上表示，Copilot日活用户环比增长50%、同比增长5倍，满意度环比提升20%，5万席位以上的大规模部署同比增加8倍，大众汽车正部署30万个Copilot席位。他称客户可为常规请求让Copilot自动选择模型，复杂任务则可选用OpenAI或Anthropic的前沿模型并按用量付费；微软也在投资自研MAI模型，认为针对企业运营定制的小模型在某些业务流程中更经济。Althoff同时承认近期Microsoft 365故障将影响本季度商用云指标。",
+      "sourceName": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/technology/ai/articles/microsoft-copilot-daily-users-surge-201214731.html",
+      "topics": [
+        "business",
+        "apps"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Google DeepMind展示Antigravity科研文献智能体：Gemini 4 Carbon每篇论文整理成本约1.05美元",
+      "date": "2026-12-02",
+      "summary": "Google DeepMind 12月1日发文介绍在Antigravity中用Gemini 4智能体完成多论文科学数据整理与引用核验。在12个人工整理基准、1036篇开放获取论文、56714条真值数据的评测中，Gemini 4 Carbon平均F1为0.65、每篇约1.05美元，Gemini 4 Neon为0.63、每篇约0.38美元，评分不使用语言模型自动评审。引用核验技术报告基于17篇论文的969条参考文献，Gemini 4 Argon精确率90.2%、召回率70.1%；在26个领域200条标注样本的归属声明核验中，Gemini 4 Carbon精确率95.1%、召回率76.2%。成本按2026年12月1日公开API牌价计算。",
+      "sourceName": "Google DeepMind",
+      "sourceUrl": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity",
+      "topics": [
+        "research",
+        "agents"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "亚马逊CompoundingKernel：上千智能体从零编写GPU算子，包揽英伟达SOL-ExecBench三榜第一",
+      "date": "2026-12-02",
+      "summary": "机器之心12月2日报道，亚马逊提出多智能体自我改进系统CompoundingKernel，上千个智能体仅凭算子的PyTorch定义从零编写GPU算子；截至2026年11月11日，在英伟达SOL-ExecBench的L1、L2和Quantization三项榜单均排名第一。235道题取自124个真实模型，209道公开题平均比官方PyTorch基线快4.40倍，Quantization榜快9.19倍，39道题提速超10倍，全部235道题被判定正确。系统分两层自我改进：内层智能体迭代算子，外层主控智能体修改运行自身的系统。生成算子77%使用Blackwell tcgen05指令，中位长度约7000行。",
+      "sourceName": "机器之心（搜狐）",
+      "sourceUrl": "https://m.sohu.com/a/1108972030_129720",
+      "topics": [
+        "research",
+        "agents"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Anthropic推出Apple Watch版Claude：语音交互，免费套餐可用",
+      "date": "2026-12-02",
+      "summary": "MacRumors 12月1日消息，Anthropic将Claude扩展至Apple Watch，用户可通过语音在手表上提问，开启新语音会话或延续已有对话；设置中可选择模型、语音、语言和语速，对话中可批准操作、静音或结束会话。Claude可按用户设置访问位置、日历和提醒事项，但不能创建或修改日历事件与提醒。该应用面向包括免费套餐在内的所有套餐开放，需watchOS 26及以上以及配对iPhone上的最新版Claude应用；登录后可在iPhone不在附近时通过Wi-Fi或蜂窝网络使用，约两周后需用iPhone刷新登录。",
+      "sourceName": "MacRumors",
+      "sourceUrl": "https://www.macrumors.com/2026/12/01/claude-app-apple-watch",
+      "topics": [
+        "apps"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "WSJ：AI芯片初创Etched洽谈Khosla Ventures领投的新融资，估值400亿美元",
+      "date": "2026-12-02",
+      "summary": "华尔街日报12月1日独家报道，AI硬件芯片初创公司Etched正在洽谈一轮由Khosla Ventures领投的新融资，对该公司的估值为400亿美元，不含本轮融资额。报道援引知情人士消息称，该轮融资尚未最终敲定，条款仍可能发生变化；Etched未回应置评请求。",
+      "sourceName": "The Wall Street Journal",
+      "sourceUrl": "https://www.wsj.com/pro/venture-capital/new-funding-round-led-by-khosla-ventures-would-value-chip-startup-etched-at-40-billion-b811d742",
+      "topics": [
+        "funding",
+        "chips"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "KERNEL完成6000万美元B轮融资，估值6亿美元，Lightspeed领投",
+      "date": "2026-12-02",
+      "summary": "PYMNTS 12月2日报道，为AI智能体提供浏览器基础设施的初创公司KERNEL宣布完成6000万美元B轮融资，由Lightspeed Venture Partners领投，估值6亿美元。KERNEL为智能体提供云浏览器及身份、登录和支付层，称已有4000多家公司依赖其服务。公司称资金将用于智能体身份认证、站点访问可靠性、会话可观测性和支付基础设施，并用于更多集成与合作伙伴、企业级部署支持，以及产品、工程和商业化岗位招聘。",
+      "sourceName": "PYMNTS",
+      "sourceUrl": "https://www.pymnts.com/news/artificial-intelligence/2026/kernel-raises-60-million-to-help-ai-agents-make-payments",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "贝莱德：全球AI基础设施支出预估18个月内从2万亿升至最高7万亿美元，电网成本分摊成关键变量",
+      "date": "2026-12-02",
+      "summary": "The Center Square 12月1日报道，贝莱德在发布2027年全球展望时表示，过去18个月对全球AI基础设施支出的市场预估已从2万亿美元升至最高7万亿美元；大型科技公司2026年建设预算约7200亿美元，已超出自身现金流可支撑的范围，预计AI与科技巨头将新增1.2万亿至1.5万亿美元贷款和债券融资。贝莱德投资研究所负责人Jean Boivin称，AI基础设施建设已从软件开发问题转变为对能源、土地和融资的争夺，州和地方层面关于电网升级成本由谁承担的争议将决定数据中心建设速度；其流动性信贷业务负责人Purnima Puri预计2027年主要数据中心项目将按计划推进。",
+      "sourceName": "The Center Square",
+      "sourceUrl": "https://www.thecentersquare.com/national/article_c18257d5-ecff-46c8-ae86-314d1415078d.html",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "富士通开发Digital Twin Intelligence，自动整合跨领域数字孪生",
+      "date": "2026-12-02",
+      "summary": "富士通12月2日宣布开发Digital Twin Intelligence（DTI），可自动整合制造、需求预测、零部件采购、物流等不同领域的数字孪生，用于评估单一数字孪生无法判断的问题，例如需求骤增时如何调整生产。DTI利用知识图谱校验用户需求与各组件含义、前提和关系的一致性，并调和数据输入输出格式与时间粒度差异，构建面向用户目标的数字孪生；业务条件或评估条件变化时，用户可继续对话并重新运行模拟。富士通称DTI通过Library将底层数据与技术注册为可复用组件，并可实时比对评估更广泛的方案。",
+      "sourceName": "Fujitsu",
+      "sourceUrl": "https://global.fujitsu/en-global/pr/news/2026/12/02-01",
+      "topics": [
+        "apps"
+      ]
+    }
+  ]
+}
