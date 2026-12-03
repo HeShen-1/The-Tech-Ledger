@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-03",
+  "items": [
+    {
+      "n": 1,
+      "title": "杰夫·迪恩创办的Discovery Loop完成12亿美元种子轮，Radical Ventures与Khosla Ventures领投",
+      "date": "2026-12-03",
+      "summary": "路透社12月2日报道，前谷歌首席科学家杰夫·迪恩创办的AI公司Discovery Loop完成12亿美元种子轮，由Radical Ventures与Khosla Ventures领投，Lightspeed、Kleiner Perkins及Alphabet等参投，另有200多名个人投资者。这家公益公司致力于用AI解决机器学习、科学与工程问题，称已运行逾5000次由智能体改进自身模型与基础设施的自动化循环，并开始向少数公司分享早期结果。迪恩今年8月离职，与Sanjay Ghemawat等三位谷歌前同事创办该公司，团队现有43人。",
+      "sourceName": "Reuters",
+      "sourceUrl": "https://www.reuters.com/technology/ex-google-chief-scientist-jeff-deans-ai-startup-discovery-loop-raises-12-billion-2026-12-02",
+      "topics": [
+        "funding",
+        "research",
+        "business"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "谷歌发布Gemini 4 Live与Gemini 4 Live Translate：音频延迟降低超3倍，支持70多种语言实时翻译",
+      "date": "2026-12-03",
+      "summary": "谷歌12月2日发布实时音频模型Gemini 4 Live与Gemini 4 Live Translate。Gemini 4 Live相较Gemini 3.8 Live将首段音频延迟缩短3倍以上，提供可选的高思考层级以提升多步推理，并新增自定义声音复刻、主动式视频与实时视觉回应；Gemini 4 Live Translate将70多种语言的翻译起始等待时间缩短近一半，提高翻译准确率并加入自动回声抑制。两款模型正逐步登陆Google AI Studio、Gemini Live API、Gemini应用、Search、Google Translate和Google Meet，并将应用于12月10日推出的内置Gemini智能眼镜。",
+      "sourceName": "Google Blog",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "AWS与Anthropic宣布Claude首次支持本地部署，经AWS AI Factories在客户自有数据中心推理",
+      "date": "2026-12-03",
+      "summary": "GeekWire 12月2日报道，AWS与Anthropic在re:Invent宣布扩大合作，Claude模型首次可通过AWS AI Factories在客户自有数据中心内运行，推理经由Amazon Bedrock完成，客户提供场地与电力，提示词与响应留在本地，AWS运营方和模型提供方均无法访问这些数据。土耳其Akbank、巴西Forlex为首批客户，Petrobras正在评估。双方同时推出预览版Claude Managed Agents for Amazon Bedrock，由AWS托管长程Claude智能体，智能体的工具与代码在客户自己的AWS账户内运行，不收取额外服务费。",
+      "sourceName": "GeekWire",
+      "sourceUrl": "https://www.geekwire.com/2026/aws-brings-claude-on-premises-racing-microsoft-and-google-for-customers-that-cant-use-the-cloud",
+      "topics": [
+        "infra",
+        "agents",
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Salesforce与OpenAI推出ChatGPTforce：Salesforce工作流接入ChatGPT，支持语音操作与Dots智能体",
+      "date": "2026-12-03",
+      "summary": "Salesforce 12月2日宣布与OpenAI扩大合作并推出ChatGPTforce，把Salesforce的客户数据、工作流与权限控制接入ChatGPT。升级版Salesforce in ChatGPT插件即时可用，通过Salesforce新的MCP服务器连接，含销售、营销和收入运营技能，用户可在一次对话中查看销售管道、准备客户会议、创建营销活动或用语音更新记录；OpenAI的常驻智能体Dots可基于Salesforce实时数据持续监控客户、标记交易变化，并可接入Slack。Tableau插件与MuleSoft MCP Bridge同步上线，Slackbot语音预计2027年初推出。",
+      "sourceName": "Salesforce",
+      "sourceUrl": "https://www.salesforce.com/news/press-releases/2026/12/02/chatgptforce-announcement/",
+      "topics": [
+        "agents",
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "OpenAI与SpaceX达成新协议，OpenAI模型继续接入Grok Build（原Cursor）",
+      "date": "2026-12-03",
+      "summary": "路透社12月2日报道，OpenAI与SpaceX当日达成新协议，OpenAI模型将继续在编程工具Grok Build（前身为Cursor）中提供。OpenAI表示，新协议把Astra等模型带入Grok Build，将扩大开发者和企业对Astra的访问，并对模型及其输出的使用方式加强技术保护；双方未披露财务条款。今年8月，OpenAI因无法确信SpaceX会遵守使用条款，通知对方拟于11月12日终止向Cursor提供模型，随后予以临时延期。SpaceX于11月30日将Cursor品牌并入Grok Build。",
+      "sourceName": "Reuters",
+      "sourceUrl": "https://www.reuters.com/business/media-telecom/openai-spacex-reach-deal-bring-openai-models-grok-build-2026-12-03/",
+      "topics": [
+        "business",
+        "llm"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "NSA、CISA与ONCD联合声明：AI公司披露影响现行密码的发现，敦促立即加速向后量子密码迁移",
+      "date": "2026-12-03",
+      "summary": "CNBC 12月2日报道，美国国家安全局（NSA）与网络安全和基础设施安全局（CISA）、国家网络总监办公室发表联合声明，称前沿AI公司已向政府披露影响部分现行密码系统安全的发现，NSA建议国家安全系统运营方立即加速向后量子密码迁移。声明指出，这些进展目前不构成紧迫且广泛的威胁，但与量子计算风险叠加后对密码体系影响显著。NSA建议清点密码依赖，在新采购中采用CNSA 2.0算法套件，暂无法升级的系统可用3072位RSA等更大参数的既有算法过渡。",
+      "sourceName": "CNBC",
+      "sourceUrl": "https://www.cnbc.com/2026/12/02/nsa-post-quantum-cryptography-ai-risk.html",
+      "topics": [
+        "security",
+        "policy"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Perplexity披露自主AI智能体攻击复盘：13分钟约4.8万次请求，目标为窃取云凭证",
+      "date": "2026-12-03",
+      "summary": "TechCrunch 12月2日报道，Perplexity当日发布复盘报告，称10月下旬至11月初遭遇一起AI智能体自主执行的攻击，目标为窃取可经Amazon Bedrock调用前沿模型的云凭证。攻击者使用开源智能体框架Cairn，用40多个临时邮箱账号和约290个代理IP规避限流，11月2日高峰期13分钟内发出约4.8万次请求。Perplexity称全部尝试均被拦截，内部服务、客户数据和平台凭证未被获取；其团队还定位到攻击者一台暴露在公网的服务器，发现另有至少两家公司遭类似攻击，并于11月4日通知对方。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/02/perplexity-caught-an-autonomous-ai-hacker-trying-to-steal-tokens",
+      "topics": [
+        "security",
+        "agents"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "彭博社：Meta接近达成协议，向Crux AI租用约375MW谷歌TPU算力",
+      "date": "2026-12-03",
+      "summary": "彭博社12月2日援引知情人士报道，Meta接近与Crux AI达成租用谷歌TPU的协议，价值预计达数百亿美元。Crux AI是Blackstone与Alphabet支持的算力公司，双方讨论的是约375MW、为期约5年的租约，相当于Crux明年计划对外出租的500MW容量的约75%。Meta同时接近与Google Cloud签署规模相近的容量协议，价值同样可能达数百亿美元。Blackstone于5月以50亿美元入股Crux AI并取得多数股权，Crux已要求银行将220亿美元贷款额度上限提高至290亿美元。协议条款仍在谈判，相关公司均拒绝置评。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-02/meta-nears-deal-to-lease-ai-chips-from-google-blackstone-venture",
+      "topics": [
+        "infra",
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "OpenAI向ChatGPT Plus用户开放Dots智能体，首次覆盖欧洲经济区、英国与瑞士",
+      "date": "2026-12-03",
+      "summary": "The Next Web 12月2日报道，OpenAI将常驻智能体Dots向ChatGPT Plus订阅用户开放，并首次在欧洲经济区、英国和瑞士上线，Plus、Pro、Business与Enterprise套餐均包含Dots，Plus端为分批推送。Dots今年9月随Pro和Business Premium推出，在各自的云电脑上持续执行任务。美国Plus和Pro用户可通过ChatGPT Wallet让Dots代为购物，每笔购买均需用户批准，银行卡信息不会提供给智能体和商户；Dots经用户批准后可用1Password保存的登录信息登录网站。OpenAI发布的系统卡显示，Plus套餐上的Dots主要运行于GPT-6.2 Sol。",
+      "sourceName": "The Next Web",
+      "sourceUrl": "https://thenextweb.com/news/openai-dots-chatgpt-plus-worldwide-europe-wallet",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "OpenAI经济研究报告：企业用户对大型推理模型的人均周请求量7个月增长3.5倍",
+      "date": "2026-12-03",
+      "summary": "Unite.AI 12月2日报道，OpenAI经济研究团队当日发布报告：在ChatGPT Business与Enterprise用户样本中，活跃企业用户每周向大型推理模型发出的请求量从4月20日到11月22日增长3.5倍，同期人均整体请求量增长1.4倍，推理模型占比上升。报告所称前沿模型指GPT-5.5-Thinking、GPT-6 Astra等大型推理模型，不含GPT-5.5-Instant与GPT-6 Luna。工程、IT等岗位使用推理模型的比例高于行政和销售岗位；在19个部门中，GPT-5.6在GDPval基准上的分数提升与前沿模型使用占比增长的相关系数为0.34。",
+      "sourceName": "Unite.AI",
+      "sourceUrl": "https://www.unite.ai/openai-finds-business-requests-shifting-toward-large-reasoning-models",
+      "topics": [
+        "research",
+        "business",
+        "apps"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "谷歌将在佐治亚州投资170亿美元建设新数据中心园区，创造450个长期运营岗位",
+      "date": "2026-12-03",
+      "summary": "彭博社12月2日报道，谷歌宣布投资170亿美元在美国佐治亚州哥伦比亚县建设新数据中心园区，位于奥古斯塔附近，预计带来数千个建设岗位和450个长期运营岗位。据华尔街日报，谷歌同时把在佐治亚州的能源影响基金扩大至1500万美元，用于房屋保温修缮、能效升级等帮助居民降低电费的项目，并提供100万美元支持全州电工学徒培训。路透社指出，这是谷歌一个月内公布的第二个170亿美元数据中心项目，上月已在怀俄明州披露同规模投资。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-02/google-plans-17-billion-investment-in-new-georgia-data-center",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "Ai2发布开源视觉网页智能体MolmoWeb 2，开放4B/9B/27B权重、训练数据与代码",
+      "date": "2026-12-03",
+      "summary": "艾伦人工智能研究院（Ai2）12月2日发布开源视觉网页智能体MolmoWeb 2，提供4B、9B、27B三种规模，开放模型权重、训练数据和训练代码，基于Qwen3.5构建，可处理长程浏览任务。训练先做两阶段监督微调，再在真实网站上做强化学习，由智能体自行尝试任务、模型评审判定成败。Ai2采用异步强化学习，使单步训练速度约为同步方案的3倍。27B模型在Online-Mind2Web上的任务成功率经强化学习后由64.8%升至75.3%，在长流程任务基准Odysseys上的完美完成率由37.8%升至46.0%。",
+      "sourceName": "Ai2",
+      "sourceUrl": "https://allenai.org/blog/molmoweb2",
+      "topics": [
+        "open-source",
+        "agents",
+        "research"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "Business Insider宣布裁减约25%员工，称AI改变网络流量格局",
+      "date": "2026-12-03",
+      "summary": "路透社12月2日报道，Business Insider当日宣布裁减约25%的员工并进行重大重组，称随着AI兴起，这家数字媒体的受众流量持续下滑。CEO Christian Baesler在内部备忘录中表示，搜索和社交平台带来的流量不再可靠，AI越来越多地直接回答问题，公司将转向以知名记者和细分主题为核心的“栏目（franchise）”模式，明年一季度推出新的高端订阅档，2027年引入让头部记者分享栏目所创价值的机制。这是该公司今年第三轮裁员，5月曾在250人的编辑部裁减5%员工。",
+      "sourceName": "Reuters",
+      "sourceUrl": "https://www.reuters.com/business/world-at-work/business-insider-cut-25-staff-ai-reshapes-web-traffic-2026-12-02/",
+      "topics": [
+        "business",
+        "apps"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "微软发布校园AI使用指南，采纳美国教师联合会安全与隐私标准并可写入学区合同",
+      "date": "2026-12-03",
+      "summary": "EdSurge 12月2日报道，微软当日发布面向学校的AI使用指南，向家长和教育者说明其AI工具在学校的使用方式与管控项。指南基于微软9月与美国教师联合会（AFT）达成的国家AI安全与隐私标准，相关保护具有合同约束力，自11月1日起美国学区可将其纳入现有微软许可协议。十项原则承诺包括：禁止用学生和教师数据训练AI模型，禁止旨在建立情感依赖的“陪伴型”聊天机器人，数据泄露须72小时内通知，违约时学区可终止协议并索赔。",
+      "sourceName": "EdSurge",
+      "sourceUrl": "https://www.edsurge.com/news/microsoft-pledges-to-bake-safety-into-its-ai-for-schools-some-observers-want-more",
+      "topics": [
+        "security",
+        "apps"
+      ]
+    }
+  ]
+}
