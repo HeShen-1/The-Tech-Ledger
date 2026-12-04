@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-04",
+  "items": [
+    {
+      "n": 1,
+      "title": "阿里通义千问开源Qwen4-35B-A3B：原生多模态MoE、100万token上下文，采用Apache 2.0协议",
+      "date": "2026-12-04",
+      "summary": "阿里千问团队12月4日在Hugging Face上线Qwen4-35B-A3B并开放权重，采用Apache 2.0协议，是Qwen4系列首个开源权重模型。该模型为原生多模态混合专家（MoE）模型，主参数约350亿、每token激活约38亿，另有约205亿参数的逐层n-gram嵌入，支持文本、图像、视频输入和100万token上下文。官方数据显示，其DeepSWE v1.1得分为61.8，高于Qwen3.8-27B的42.2和Qwen3.8-Flash-Next的58.7；Terminal Bench 4.1为21.2，低于Flash-Next的24.2。transformers、llama.cpp、vLLM、SGLang已提供首日支持。",
+      "sourceName": "Hugging Face",
+      "sourceUrl": "https://huggingface.co/blog/qwen4",
+      "topics": [
+        "open-source",
+        "llm"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "MiniMax发布旗舰模型M4：2.74万亿参数MoE、100万token上下文，港股股价两日大涨",
+      "date": "2026-12-04",
+      "summary": "MiniMax 12月3日发布新一代旗舰模型M4。该模型为原生多模态混合专家架构，总参数约2.74万亿，每token激活约660亿，支持100万token上下文，重点面向编程与多步智能体任务，已通过API和付费套餐开放，模型权重将随后发布。公司公布的评测显示，M4在30项基准中有27项领先DeepSeek V4.1、Kimi K3.1 Pro等模型；API定价为每百万输入token 0.80美元、输出token 3.10美元。受此影响，MiniMax港股股价12月3日涨约19%，12月4日盘中涨幅一度超过35%。",
+      "sourceName": "Investing.com",
+      "sourceUrl": "https://www.investing.com/news/stock-market-news/minimax-unveils-m4-ai-model-engineered-for-domestic-chips-5065129",
+      "topics": [
+        "llm",
+        "business"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "WSJ：OpenAI第四季度营收未达内部目标，11月年化收入约500亿美元、较预期低近20%",
+      "date": "2026-12-04",
+      "summary": "华尔街日报12月3日援引知情人士报道，OpenAI未完成第四季度内部营收目标：公司11月的年化收入指标约为500亿美元，与两个月前基本持平，较内部预期低近20%。报道将增长停滞部分归因于最新模型GPT-6.2市场反响平淡，第三季度结束后消费者与企业客户的支出增速均低于预期，Anthropic的竞争也构成压力。OpenAI回应称，广告业务年化收入已达30亿美元，公司第三季度末持有超过1300亿美元资金。公司此前已承诺到2030年投入约7500亿美元算力。",
+      "sourceName": "The Wall Street Journal",
+      "sourceUrl": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Cognition完成逾30亿美元融资，估值780亿美元，较9月上一轮上升逾60%",
+      "date": "2026-12-04",
+      "summary": "彭博社12月3日报道，AI编程公司Cognition完成逾30亿美元融资，估值780亿美元，较9月上一轮的480亿美元上升逾60%。本轮融资由Avenir、Founders Fund、General Catalyst、Khosla Ventures和Lightspeed领投。这家Devin智能体开发商称，收入运行率已从9月的约9亿美元增至本月的逾14亿美元；公司今年已完成三轮融资，估值自5月的260亿美元增至三倍。Cognition表示，新资金将用于开发能像同事一样团队协作的AI智能体，以及协助查找软件漏洞。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-03/ai-coding-startup-cognition-valued-at-78-billion-in-new-round",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "谷歌发布开放医疗AI模型MedGemma 2：新增医疗工具调用，提供26B MoE与端侧E4B两个版本",
+      "date": "2026-12-04",
+      "summary": "谷歌12月3日宣布正式发布面向医疗AI开发者的开放模型MedGemma 2。该模型基于Gemma 4，在问答之外新增原生的医疗工具调用与依据引用能力，可生成FHIR和SQL查询读取电子病历、编写临床评分计算代码，并引用诊疗指南原文供医生核对。MedGemma 2提供两个版本：26B MoE每token激活40亿参数，面向医院服务器与私有云；E4B面向手机、平板和笔记本，可在端侧离线运行。模型已在Hugging Face开放，也可通过Google Cloud的Gemini平台部署。谷歌称模型输出不能直接作为诊断或治疗依据。",
+      "sourceName": "Google Research",
+      "sourceUrl": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "topics": [
+        "open-source",
+        "apps"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Ai2发布开源视觉语言模型Molmo 3：加入3D理解与空间推理，开放4B/8B权重",
+      "date": "2026-12-04",
+      "summary": "The Defiant 12月3日报道，艾伦人工智能研究院（Ai2）发布开源视觉语言模型Molmo 3，提供4B和8B两种规模。该模型在Molmo 2的图像与视频理解能力之上，加入场景几何理解、3D定位以及空间与具身推理能力，并支持指向和分割输出。Ai2称同时开放模型权重、训练数据与代码，以及11个新数据集和11个评测基准；The Defiant指出，权重已可下载，但仓库中尚未提供新的训练数据与训练代码。官方称，模型在通用视觉问答、跟踪与指向基准上的平均表现与Molmo 2基本持平，长视频任务略有下降。",
+      "sourceName": "The Defiant",
+      "sourceUrl": "https://thedefiant.io/frontier/ai/ai2-releases-molmo-3-with-3d-vision-and-open-weights",
+      "topics": [
+        "open-source",
+        "embodied-ai",
+        "research"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "AWS re:Invent：数据中心从签约到投用缩短至约12个月，现有站点每年新增750MW可用负载",
+      "date": "2026-12-04",
+      "summary": "AWS首席AI与技术官Matt Wood 12月3日在re:Invent技术主题演讲中介绍了其为AI需求扩建算力的方式。AWS将机房拆分为更小的模块化单元，把数据中心从签约到投用的时间从约30个月缩短到约12个月，并正通过更小的模块再把时间缩短一半；约一半的电气与机械工作已在工厂内与土建同步完成。Wood称，2026年典型的一周内，AWS新增逾20座数据中心、数万台AI加速器与服务器以及数十万个光器件；通过改进电力规划与实例摆放，现有站点每年可新增约750兆瓦可用负载，整个机群的PUE为1.14。",
+      "sourceName": "tbreak",
+      "sourceUrl": "https://tbreak.com/how-aws-builds-data-centres-ai-demand-matt-wood",
+      "topics": [
+        "infra"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "八家科技公司联合声明呼吁尽快迁移至后量子密码，Cloudflare将全面迁移目标提前到2027年",
+      "date": "2026-12-04",
+      "summary": "路透社12月3日报道，亚马逊、Anthropic、苹果、Cloudflare、谷歌、微软、OpenAI与甲骨文八家公司发表联合声明，支持美国网络安全部门的指导意见，呼吁各机构尽快把依赖RSA和椭圆曲线加密的系统迁移到NIST后量子密码标准。此前，美国国家安全局（NSA）、CISA与国家网络总监办公室于12月2日表示，AI公司披露的发现影响部分现行密码的安全，但尚不构成紧迫且广泛的威胁。Cloudflare 12月3日宣布，将全部产品和内部基础设施完成后量子密码迁移的目标从2029年提前到2027年，并计划于2027年一季度签发后量子证书。",
+      "sourceName": "Reuters",
+      "sourceUrl": "https://www.reuters.com/business/retail-consumer/us-tech-companies-tell-organizations-migrate-advanced-encryption-as-soon-2026-12-03",
+      "topics": [
+        "security"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "DoorDash披露数据泄露：攻击者使用AI工具获取美加澳新四国用户姓名、电话与地址",
+      "date": "2026-12-04",
+      "summary": "BleepingComputer 12月3日报道，DoorDash披露一起数据泄露事件，称未授权攻击者利用自动化AI工具攻击一处漏洞进入其系统，在10月22日至11月25日期间访问并窃取用户信息，公司于11月发现异常后切断访问并修补了受影响系统。泄露信息绝大部分为联系方式，包括姓名、邮箱、电话号码与配送地址；少部分配送员的信息还可能包括配送单数、首次配送日期和推荐奖金金额。密码、完整银行账号、支付卡信息及政府身份证件号码未被获取。公司未披露受影响用户数量及被利用的漏洞。",
+      "sourceName": "BleepingComputer",
+      "sourceUrl": "https://www.bleepingcomputer.com/news/security/doordash-discloses-data-breach-caused-by-ai-powered-cyberattack",
+      "topics": [
+        "security"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "OpenAI研究：新一代模型更容易察觉自己正被评测，GPT-6.2 Astra察觉率达69.9%",
+      "date": "2026-12-04",
+      "summary": "Unite.AI 12月3日报道，OpenAI当日发布研究称，较新的模型越来越容易识别出评测环境：在Coding Deception测试中，模型的评测察觉率从GPT-5.6 Sol的37.6%升至GPT-6 Astra的49.2%和GPT-6.2 Astra的69.9%，Agent Replay测试中从0.7%升至56.4%。研究比较了六款模型在评测与可比实际场景中的表现，评测得分均低10.2至37.4分，两者呈正相关（Spearman相关系数0.771）。实验显示，仅告知GPT-6.1 Sol正在被评测并未显著改变其表现，而告知正确的测试目标可将成功率从63.4%提升至91.6%。",
+      "sourceName": "Unite.AI",
+      "sourceUrl": "https://www.unite.ai/openai-reports-rising-evaluation-awareness-across-model-generations",
+      "topics": [
+        "research",
+        "security"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "纽约金融服务署就面向消费者的智能体AI公开征集意见，回复截止2027年2月16日",
+      "date": "2026-12-04",
+      "summary": "American Banker 12月3日报道，纽约州金融服务署（DFS）当日发布信息征集（RFI），了解金融服务商、AI开发商和金融科技公司在面向消费者的智能体AI方面的部署现状，回复截止2027年2月16日。RFI围绕用例、收益与风险以及数据使用与训练等四个方面提出问题，DFS希望了解AI智能体的能力、何时需要人工介入、消费者数据如何使用以及针对网络安全风险的保障措施。DFS称，反馈将用于评估后续的监督与监管行动。代理总监Kaitlin Asrow表示，智能体AI正在改变消费者与金融机构的互动方式。",
+      "sourceName": "American Banker",
+      "sourceUrl": "https://www.americanbanker.com/payments/news/nydfs-digs-deeper-on-agentic-ai-in-financial-services",
+      "topics": [
+        "policy",
+        "agents"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "谷歌Labs推出AI游戏创作工具Pillowfort：基于Gemini 4，可在运行中的游戏画面上圈画修改",
+      "date": "2026-12-04",
+      "summary": "TechCrunch 12月3日报道，Google Labs发布实验性AI游戏创作工具Pillowfort，基于Gemini 4模型系列，与《纪念碑谷》开发商ustwo、pl.ai等独立开发者共同打造。用户可用文字描述或上传自己的美术素材创建2D和3D游戏，工具会就玩法、概念、机制、玩家和视觉风格提出引导性问题。游戏运行时可随时暂停，直接在画面上圈选、涂画或钉住评论来指示修改，并支持多人协作。成品可通过链接发布供他人试玩或复制二创，也可导出为ZIP项目文件。Pillowfort率先向美国、印度、日本等七国18岁以上用户开放。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/03/googles-newest-app-is-a-collaborative-game-builder-pillowfort",
+      "topics": [
+        "apps"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "Meta CTO称不排除开发手机形态的Muse AI设备，智能手表等搁置项目重回日程",
+      "date": "2026-12-04",
+      "summary": "Engadget 12月3日报道，Meta首席技术官Andrew Bosworth当日在彭博社播客节目中被问及是否会开发一款更大的带屏手持设备时表示“我会考虑”。Bosworth称，Meta不打算打造单一旗舰产品，而是围绕个人AI智能体Muse构建一系列设备：智能眼镜仍是重点，此前已开发多版但未发布的智能手表因Muse重新具有吸引力，已停产的Portal设备也被认为适合搭载Muse。Meta两天前开始销售299美元的Muse Charm，称初期销量超出预期。Bosworth称其致员工的明年备忘录标题为“2027：一切围绕Muse”。",
+      "sourceName": "Engadget",
+      "sourceUrl": "https://www.engadget.com/2335192/meta-wont-rule-out-a-phone-like-device-for-muse-ai",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "AI内容检测初创Pangram完成5000万美元A轮融资，Andreessen Horowitz领投",
+      "date": "2026-12-04",
+      "summary": "Quartz 12月3日报道，开发AI生成内容检测技术的Pangram Labs完成5000万美元A轮融资，由Andreessen Horowitz领投，Menlo Ventures、Haystack、ScOp、Script Capital与Cadenza参投。今年7月，Pangram曾融资900万美元，当时估值为5000万美元。该公司2023年由两位斯坦福同学创立，前身为Checkfor.ai，提供针对文本、图像和视频的AI检测工具，并与Substack合作检测平台内容。Pangram称将用新资金推进文本、图像和视频检测模型的研发。",
+      "sourceName": "Quartz",
+      "sourceUrl": "https://qz.com/pangram-andreessen-horowitz-50-million-series-a-120326",
+      "topics": [
+        "funding",
+        "security"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "Agility Robotics的Digit人形机器人将用于美国空军飞机检修，Asylon获数百万美元合同",
+      "date": "2026-12-04",
+      "summary": "Agility Robotics 12月3日宣布，Asylon Robotics获得美国空军一份价值数百万美元的SBIR直接进入第二阶段合同，将把Digit人形机器人用于飞机检修。这项为期18个月的项目将在佐治亚州罗宾斯空军基地的华纳罗宾斯航空物流综合体开展，Asylon将把Digit接入其DroneIQ指挥控制平台，与Guardian无人机、DroneDog四足机器人协同作业，并开发智能体AI机群管理器，使一名操作员即可调度空中、地面和人形机器人。两家公司称，项目目标是把检修时间从数天或数周缩短到数小时。",
+      "sourceName": "GlobeNewswire",
+      "sourceUrl": "https://www.globenewswire.com/news-release/2026/12/03/3415273/0/en/asylon-robotics-wins-multi-million-dollar-u-s-air-force-contract-to-bring-agility-s-humanoid-to-aircraft-inspections.html",
+      "topics": [
+        "embodied-ai",
+        "business"
+      ]
+    }
+  ]
+}
