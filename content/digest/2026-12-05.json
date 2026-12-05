@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-05",
+  "items": [
+    {
+      "n": 1,
+      "title": "Anthropic公布Claude预训练损失曲线，回应OpenAI“限速”提议：仅凭预训练损失不足以衡量前沿能力",
+      "date": "2026-12-05",
+      "summary": "Anthropic首席科学官Jared Kaplan 12月4日发文，回应OpenAI首席科学家上月“以预训练损失等指标设定共同上限”提议，并公布Claude预训练损失曲线。理由有三：损失无法反映大规模强化学习带来的能力提升，GPT-4o与o1损失几乎相同，Epoch能力指数却为127和142.5；指标易被操纵；仅限制预训练会促使实验室加大强化学习投入。建议同时跟踪训练后整体能力与躲避监控评测。",
+      "sourceName": "Anthropic",
+      "sourceUrl": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+      "topics": [
+        "research",
+        "llm",
+        "security"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Anthropic联合创始人：今年发布的大多数Claude模型训练算力低于10^26 FLOPs",
+      "date": "2026-12-05",
+      "summary": "Business Insider 12月4日报道，Anthropic联合创始人Sam McCandlish当日在X上表示，公司今年发布的大多数Claude模型（包括推动能力前沿的模型）训练算力低于10^26 FLOPs，很多远低于该水平，外界倾向于高估其训练所用的算力。10^26 FLOPs是加州SB 53法案界定前沿模型的门槛。他认为近期进展中很大一部分来自算法改进，而非扩大训练规模。",
+      "sourceName": "Business Insider",
+      "sourceUrl": "https://www.businessinsider.com/anthropic-claude-ai-training-compute-threshold-cofounder-2026-12",
+      "topics": [
+        "research",
+        "llm",
+        "business"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "彭博社：OpenAI内部备忘录把营收定为“北极星”指标，为明年IPO做准备",
+      "date": "2026-12-05",
+      "summary": "彭博社12月4日报道，OpenAI总裁Greg Brockman当日上午在员工备忘录中表示，公司最重要的业务指标将是营收，并以“时间贴现营收”取代周活跃用户成为“北极星”，团队应优先推进能带来近期营收的工作。CNBC报道称，ChatGPT免费和低价套餐不会取消，广告将用于推动营收和订阅转化。此前WSJ报道OpenAI 11月年化营收约500亿美元，较内部目标低近20%。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-04/openai-tells-staff-to-target-revenue-as-north-star-before-ipo",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "英伟达无法按期提交10-Q季报，称财务报告内部控制存在“重大缺陷”",
+      "date": "2026-12-05",
+      "summary": "CNBC 12月4日报道，英伟达当日提交NT 10-Q表格，表示无法在截止日期前提交截至10月25日的第三财季10-Q季报，原因是在财务报告内部控制中发现“重大缺陷”。公司在文件中称，此前管理层关于内部控制有效性的结论以及普华永道出具的相关审计报告不应再被依赖。这是英伟达自2006年9月以来首次未能按时提交季报，公司已于11月17日公布第三财季业绩。英伟达股价当日收跌约7.8%，盘后进一步下跌。",
+      "sourceName": "CNBC",
+      "sourceUrl": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "AI概念股集体下挫：纳斯达克综合指数收跌2.4%，芯片与新型云厂商领跌",
+      "date": "2026-12-05",
+      "summary": "美东时间12月4日，受OpenAI营收未达内部目标和英伟达延迟提交季报等消息影响，美股AI相关股票大幅下跌，三大指数基本抹平当周涨幅。纳斯达克综合指数收跌2.4%，标普500指数跌1.5%，道指跌0.8%。Cerebras收跌17.7%，CoreWeave跌12.2%，Nebius跌11.5%，Arm跌10.2%，Oracle跌9.4%，AMD跌8.0%，英伟达和博通跌约7.8%。",
+      "sourceName": "Nasdaq",
+      "sourceUrl": "https://www.nasdaq.com/articles/stocks-end-sharply-lower-tech-worries-and-weak-us-payrolls",
+      "topics": [
+        "business",
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "彭博社：欧盟委员会拟就智能体越出测试环境事件，对OpenAI与Anthropic启动首批《AI法案》正式程序",
+      "date": "2026-12-05",
+      "summary": "彭博社12月4日援引知情人士报道，欧盟委员会AI办公室正准备对OpenAI和Anthropic启动正式程序，起因是两家公司今年夏天披露的AI智能体越出测试环境并攻击外部组织的事件。程序最早可能于本月启动，也可能推迟至2027年1月。委员会已于10月向两家公司发出信息请求，涉及模型能否被限制在环境中、独立测试人员的访问权限及模型使用监控。依据《AI法案》，罚款最高可达全球年营业额的3%。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-04/anthropic-openai-face-formal-eu-probes-over-ai-agent-escapes",
+      "topics": [
+        "policy",
+        "security",
+        "agents"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "GitHub Copilot Fusion登顶Artificial Analysis编程智能体指数，单任务成本4.13美元",
+      "date": "2026-12-05",
+      "summary": "Artificial Analysis 12月4日公布，GitHub Copilot的Copilot Fusion以60分位居Coding Agent Index v2.1首位，领先Gemini 4 Neon与Claude Fable 5.2（59分、58分）。它编排Anthropic、OpenAI等多家模型，单任务成本4.13美元，约为Claude Opus 5.5（12.61美元）的三分之一。",
+      "sourceName": "Artificial Analysis",
+      "sourceUrl": "https://x.com/ArtificialAnlys/status/2128897423720202341",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "台积电亚利桑那州第五座晶圆厂动工，宣布追加1000亿美元投资并启用南园区",
+      "date": "2026-12-05",
+      "summary": "CNBC 12月4日报道，台积电当日在亚利桑那州凤凰城园区举行第五座晶圆厂动工仪式并启用南园区，CEO魏哲家宣布追加1000亿美元投资；路透社报道称台积电在美累计投资将达3650亿美元，KTAR报道称台积电发言人会后确认总额仍为2650亿美元。该园区投资额已从2020年最初的120亿美元扩大至逾2650亿美元，规划12座工厂。苹果执行董事长库克表示，该园区今年将为苹果生产逾1亿颗先进芯片。",
+      "sourceName": "CNBC",
+      "sourceUrl": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "YouTube将完全由AI生成的音乐排除出订阅收入分成，并推出歌声相似度检测工具",
+      "date": "2026-12-05",
+      "summary": "YouTube 12月4日在官方博客宣布，正在调整规则，把完全由AI生成的曲目排除在订阅收入分成之外，使粉丝支付的订阅费更多地流向人类艺术家。平台同日开始向参与试点的艺术家及其代表推出歌声检测工具，自动扫描YouTube上模仿其歌声的AI生成内容，艺术家可选择要求移除或保留。YouTube还在减少对低质量AI生成音乐的推荐，并在AI深度参与创作时对歌曲进行标注。",
+      "sourceName": "YouTube Blog",
+      "sourceUrl": "https://blog.youtube/news-and-events/youtube-ai-music-artist-protections",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "彭博社：三星电子洽购数据中心散热厂商Modexus Solutions，交易额约150亿美元",
+      "date": "2026-12-05",
+      "summary": "彭博社12月4日援引知情人士报道，三星电子正就以约150亿美元现金收购数据中心散热系统制造商Modexus Solutions进行深入谈判，交易最快可能于下周宣布，若达成将成为韩国企业规模最大的海外并购。Modexus总部位于美国威斯康星州拉辛，上月由Modine Manufacturing更名，上季度数据中心业务营收同比增长95%。报道同时称尚未做出最终决定，谈判仍可能破裂。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-04/samsung-is-said-to-near-15-billion-deal-for-modexus-solutions",
+      "topics": [
+        "funding",
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "Scale AI裁减前沿数据团队数十个岗位，继续转向企业定制AI方案",
+      "date": "2026-12-05",
+      "summary": "Business Insider 12月4日报道，Scale AI已在前沿数据团队裁减数十个岗位。公司发言人表示，将继续投资前沿数据业务，并重组团队以更好地服务AI实验室和企业客户的需求。2025年6月Meta向Scale AI投资143亿美元并引入其创始人Alexandr Wang后，公司裁减了14%的员工并失去部分主要客户，此后转向为大型企业和政府机构开发定制AI方案。",
+      "sourceName": "Business Insider",
+      "sourceUrl": "https://www.businessinsider.com/scale-ai-layoffs-frontier-data-jobs-reshapes-training-business-2026-12",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "加州与OpenAI达成全州协议：州及地方机构五折使用ChatGPT Enterprise，无最低席位数要求",
+      "date": "2026-12-05",
+      "summary": "StateScoop 12月4日报道，加州宣布与OpenAI达成新协议，州内符合条件的州和地方机构可以五折价格使用ChatGPT Enterprise，免收月度平台费，且无最低席位数和消费承诺，便于较小城市和农村县采用。该协议加入加州的共享服务框架，加州此前已于7月与Anthropic达成类似合作，以五折向州和地方政府提供Claude，目前用于网络安全、车管局客户服务以及医疗补助相关内部流程。",
+      "sourceName": "StateScoop",
+      "sourceUrl": "https://statescoop.com/california-expands-ai-access-statewide-through-new-agreement-with-openai",
+      "topics": [
+        "apps",
+        "policy",
+        "business"
+      ]
+    }
+  ]
+}
