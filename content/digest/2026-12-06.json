@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-06",
+  "items": [
+    {
+      "n": 1,
+      "title": "OpenAI与Anthropic联合声明：未发布模型分别发现互联网加密技术弱点，不影响NIST后量子标准",
+      "date": "2026-12-06",
+      "summary": "OpenAI与Anthropic 12月5日发表联合声明：双方研究人员近几个月在测试未发布模型时，分别发现保护互联网的部分加密技术存在弱点。弱点存在于底层数学原理中且一直存在，不影响NIST后量子密码标准，也不构成对公众的直接威胁；美国政府12月2日公告所指即为此事。双方支持加快向后量子密码迁移，并将自身系统迁移计划从数年后提前至2027年上半年，关键系统更早完成；具体方法与发现时间线未公开。",
+      "sourceName": "Anthropic",
+      "sourceUrl": "https://www.anthropic.com/news/joint-statement-cryptography",
+      "topics": [
+        "security",
+        "research"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "美国FBI发布公共服务公告：攻击者使用ARTEX等自主AI框架自动化实施网络入侵",
+      "date": "2026-12-06",
+      "summary": "The Hacker News 12月5日报道，美国联邦调查局（FBI）当日发布公告，警告攻击者正用自主AI框架攻击政府、执法和关键基础设施组织，活动至少自10月持续。公告称，以开源AI渗透工具ARTEX为代表的框架可自动完成从侦察到数据窃取的多个环节，但仍由人工选定目标并监督。该工具已于10月8日从GitHub下架。CISA列出五种此类“智能体攻击框架”，称11月已在美处置多起相关事件。",
+      "sourceName": "The Hacker News",
+      "sourceUrl": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html",
+      "topics": [
+        "security",
+        "agents"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "马斯克称大规模GPU集群租金明显上涨，SpaceX公开急租已上线的英伟达GB300算力用于Grok推理",
+      "date": "2026-12-06",
+      "summary": "IT之家12月6日消息，马斯克回应SemiAnalysis 12月4日“英伟达B300与GB300租金11月环比下降10%”的报告称，平均合同价掩盖了市场分化：配有高质量网络的大规模GPU集群租金明显上涨，约5000张卡以下、网络要求不高的集群价格在下探。他并公开求助，称SpaceX急需租用算力承载Grok推理，以把Colossus 2超算未出租算力全部投入训练，且只接受已上线的GB300设备。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/037/580.htm",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "SpaceX总裁Shotwell：Terafab与数据中心建设技工收入高于应届工程师，志愿支援六周可加薪20%",
+      "date": "2026-12-06",
+      "summary": "《财富》12月5日报道，SpaceX总裁兼首席运营官Gwynne Shotwell当日表示，公司在建的Terafab芯片工厂和数据中心里，焊工、水管工、电工等熟练技工的收入高于刚毕业的入门级工程师，因为他们在此阶段掌握更多实用技能。SpaceX上月发信征集志愿者赴孟菲斯协助建设数据中心；据Business Insider，参加六周建设可获20%加薪和奖金资格，有施工经验者优先。",
+      "sourceName": "Fortune",
+      "sourceUrl": "https://fortune.com/2026/12/05/welders-vs-rocket-scientists-spacex-skilled-trades-workers-pay-starting-engineers-labor-shortage",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "韩联社：AI内存需求分化，三星、SK海力士产能转向高附加值产品，其他厂商填补通用DRAM缺口",
+      "date": "2026-12-06",
+      "summary": "韩联社12月6日报道，AI数据中心带动的存储芯片景气延续，但各产品供需分化：北美云服务商在多年长约之外仍追加订购服务器DRAM，部分手机内存却库存堆积。据TrendForce，三季度全球DRAM营收环比增长24.5%，三星电子移动DRAM营收转为下滑。三星、SK海力士正把产能转向AI用高附加值产品；南亚科、华邦当季DRAM营收环比增长59.9%、48.9%，长鑫存储移动DRAM份额已与美光相近。",
+      "sourceName": "韩联社",
+      "sourceUrl": "https://www.yna.co.kr/view/AKR20261205045300003",
+      "topics": [
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "谷歌研究院开源“可验证社会推理”评测框架：基于多智能体模拟，已评测12个大模型",
+      "date": "2026-12-06",
+      "summary": "谷歌研究院12月5日发文，介绍基于多智能体模拟的社会推理评测框架，并开放框架与含2万多个样本的数据集。框架中，目标智能体被赋予隐藏动机并与包括“用户”在内的其他智能体交互，被测助手需依据用户的转述推断该动机。对12个大模型的评测显示，依赖用户的主观转述会明显加大社会推理难度，模型对用户的表述框架敏感，需要比人类更多的细节才能做出正确预测，且未能充分利用澄清提问。谷歌称正用其指导自身模型开发。",
+      "sourceName": "Google Research",
+      "sourceUrl": "https://research.google/blog/verifiable-social-reasoning-for-llm-assistants",
+      "topics": [
+        "research",
+        "llm"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "马斯克：特斯拉AI4芯片潜力尚未耗尽，AI5预计2027年二季度量产并将先供给Optimus",
+      "date": "2026-12-06",
+      "summary": "IT之家12月6日消息，马斯克在特斯拉2026年年度股东大会上表示，AI4芯片上的FSD软件效率较去年年初提升约十倍，且尚未触及性能上限；提升来自训练，特斯拉的AI训练算力约为其余所有车企总和的十倍，他对AI4达到人类驾驶安全水平十倍“非常有信心”。AI5算力相当于两块AI4芯片的五倍，预计2027年二季度量产，将先供给人形机器人Optimus；车辆几年后才切换，现有AI4车主能否升级未说明。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/037/567.htm",
+      "topics": [
+        "embodied-ai",
+        "chips"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "Omdia：全球智能头显年出货量2030年将达6000万部，AI眼镜为主要增量",
+      "date": "2026-12-06",
+      "summary": "IT之家12月6日消息，Omdia近日预测，全球智能头显年出货量将从2025年的1540万部增长至2030年的6000万部，其中AI眼镜将从830万部升至4500万部，贡献主要增量。Omdia认为，AI眼镜外观接近普通眼镜，依托手机实现轻量化和低价，已触达主流群体；早期需求主要来自免手持的第一视角拍摄，而非AI功能本身。其覆盖20国2.1万余人的调查显示，37%的消费者愿意向运营商购买智能眼镜。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/037/559.htm",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "TechCrunch体验Pebble Index 01戒指：售价75美元，一键录音接入AI智能体",
+      "date": "2026-12-06",
+      "summary": "TechCrunch 12月5日刊出Pebble Index 01戒指体验。该戒指售价75美元，只有录音键和麦克风，按键即可录音并转写为文字。云端语音识别由Wispr Flow提供，也可选本地语音模型。Pebble近期加入Plugins、MCP Sandbox和webhook，可将转写结果发给其他智能体或应用，也可将ChatGPT、Claude等设为默认智能体。仅在按键时录音，可降低误录风险。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/05/pebbles-75-ring-puts-ai-agents-at-your-fingertips",
+      "topics": [
+        "apps",
+        "agents"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "Skift：Capital One已收购AI旅行初创Outfit Labs，交易于11月下旬完成",
+      "date": "2026-12-06",
+      "summary": "Skift 12月5日报道，Capital One已收购芝加哥AI旅行初创Outfit Labs，后者开发个性化行程规划与本地探索应用。Capital One发言人在Skift获悉后确认了交易，未披露条款；这家风投支持的初创公司约有十几名员工。交易实际发生于11月下旬，此前并未公布。Outfit Labs在致用户的邮件中称已加入Capital One，其网站目前处于暂停服务状态。",
+      "sourceName": "Skift",
+      "sourceUrl": "https://skift.com/2026/12/05/capital-one-acquired-ai-travel-startup-outfit-labs-scoop",
+      "topics": [
+        "business"
+      ]
+    }
+  ]
+}
