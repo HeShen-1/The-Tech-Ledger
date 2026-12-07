@@ -1,0 +1,182 @@
+{
+  "date": "2026-12-07",
+  "items": [
+    {
+      "n": 1,
+      "title": "成都人形机器人创新中心发布2.05米全尺寸双足人形机器人“鸿鹄贰号”，74个自由度，面向工业与工程场景",
+      "date": "2026-12-07",
+      "summary": "IT之家12月7日消息，成都人形机器人创新中心发布面向工业、工程场景的全尺寸双足人形机器人“鸿鹄贰号”，身高2.05米，称为全球最高的全尺寸双足人形机器人整机。该机器人自重100千克，配置74个自由度，搭载自研“最强大脑”，可在非结构化工业场景中连续理解、决策并执行任务；关节、肢体与躯干可360°全向回转。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/037/853.htm",
+      "topics": [
+        "embodied-ai"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "财联社：三星电子将DDR5封装基板采购价上调约15%，SK海力士协商进一步涨价",
+      "date": "2026-12-07",
+      "summary": "36氪12月7日转引财联社消息，三星电子已与主要存储基板供应商达成协议，将PC和服务器用DDR5封装基板采购价格上调约15%，这是其继上半年平均涨价10%至15%后下半年再次提价，涨幅略有扩大。SK海力士也正与基板厂商协商进一步涨价。基板厂商人士称，以往价格谈判多为要求降价，此次因供应极度紧张，厂商得以提价。",
+      "sourceName": "36氪",
+      "sourceUrl": "https://www.36kr.com/newsflashes/4101515406509312",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "《印度经济时报》：AWS转向按智能体工作量计费，AWS Quick以“智能体小时”计量用量",
+      "date": "2026-12-07",
+      "summary": "《印度经济时报》12月7日报道，AWS正把企业AI定价从按员工席位授权转向按智能体完成的工作量计费。其智能体工作空间产品AWS Quick提供3美元、20美元和40美元三档授权，用量以智能体小时计量，企业可选择按实际消耗付费，或为员工设定固定预算。AWS Quick产品总监Jose Kunnackal John在拉斯维加斯活动期间向该报透露上述信息，背景是企业希望扩大智能体应用的同时控制成本。",
+      "sourceName": "The Economic Times",
+      "sourceUrl": "https://economictimes.indiatimes.com/tech/artificial-intelligence/aws-moves-beyond-per-employee-licences-to-agent-based-ai-pricing/articleshow/136504633.cms",
+      "topics": [
+        "apps",
+        "agents",
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "The Verge：古尔曼称苹果内部正讨论为AI智能体打造应用商店",
+      "date": "2026-12-07",
+      "summary": "The Verge 12月6日报道，彭博社记者Mark Gurman在最新一期Power On中称，苹果内部正讨论为AI智能体打造应用商店，其中一种设想是用户下载某款iPhone应用时，相关智能体可像iMessage扩展一样自动安装到设备上。Gurman认为，苹果近几年只在现有基于应用的系统上叠加AI与Siri功能，原因之一是颠覆应用模式可能危及其每年逾200亿美元的App Store业务。",
+      "sourceName": "The Verge",
+      "sourceUrl": "https://theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
+      "topics": [
+        "business",
+        "agents"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "TechCrunch：vibe coding初创Anything关闭AI应用搭建工具，建议用户迁移至Replit",
+      "date": "2026-12-07",
+      "summary": "TechCrunch 12月6日报道，旧金山vibe coding初创Anything周末邮件通知用户，将关闭其AI应用搭建工具：编辑器12月11日停用，托管服务于2027年1月4日终止，用户须在3月4日前导出或迁移项目，官方建议迁移至Replit。该公司去年以1亿美元估值融资1100万美元。公司称将“转向新方向”，未说明原因；其8月推出的智能体平台Skydive也将停止现有服务。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation",
+      "topics": [
+        "business",
+        "apps"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "TechCrunch：Pangram CEO称其AI检测工具并非“绝对准确”，混合文本是改进重点",
+      "date": "2026-12-07",
+      "summary": "TechCrunch 12月6日报道，AI文本检测公司Pangram首席执行官Max Spero在X上表示，不应把Pangram视为“绝对准确”，检测可能出错。他称完全由人撰写的文本有把握判定为100%人类，但完全由AI生成的文本未必总能得到100% AI评分；AI起草后经人工编辑等“混合文本”仍有改进空间，是当前重点。该公司刚完成Andreessen Horowitz领投的5000万美元融资。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/06/pangram-ceo-says-we-should-not-pretend-its-ai-detector-is-infallible",
+      "topics": [
+        "security",
+        "apps"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "英国商业贸易大臣：放缓AI开发将使英国在全球竞赛中落后",
+      "date": "2026-12-07",
+      "summary": "据土耳其阿纳多卢通讯社报道，英国商业贸易大臣Jonathan Reynolds警告，若放缓AI开发，英国将在全球AI竞赛中落后，限制措施可能使英国无法获得海外开发的先进AI技术。他12月6日在BBC节目中称，以立法拖慢AI发展将适得其反，英国将因此无法使用最新模型，这样的法律“不是任何一个国家单独就能通过的”；政府希望把监管与人工控制置于AI方针的核心。",
+      "sourceName": "Anadolu Agency",
+      "sourceUrl": "https://aa.com.tr/en/europe/uk-risks-falling-behind-in-global-ai-race-if-development-slows-business-secretary/4149783",
+      "topics": [
+        "policy",
+        "business"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "韩联社：WSJ称美国高年资岗位招聘广告一年增加18%，AI重塑企业用人结构",
+      "date": "2026-12-07",
+      "summary": "韩联社12月7日报道，《华尔街日报》6日援引招聘网站Indeed数据称，过去一年美国高年资岗位招聘广告增加18%，入门级岗位小幅减少。旧金山科技岗猎头Riviera Partners接到大量寻聘CTO、CPO等高管的委托，部分人选薪酬总包超1000万美元；一家人事与会计代理服务商新招人员约85%为高年资者。报道分析，企业把表格、演示文稿等初级工作交给AI，转而寻找能主导AI应用并核查结果的人才。",
+      "sourceName": "韩联社",
+      "sourceUrl": "https://www.yna.co.kr/view/AKR20261207003500072",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Observer特写：谷歌AI基础设施负责人Vahdat谈TPU、单机架算力与电力制约",
+      "date": "2026-12-07",
+      "summary": "Observer 12月6日刊出对谷歌AI基础设施负责人Amin Vahdat的特写：其团队今年陆续推出面向不同用途的TPU系统，着力在单个机架内提供更多算力。文章称，电力是其眼中“最根本的制约”；Alphabet预计2026年资本开支为1950亿至2050亿美元，2027年显著增加。他称芯片、数据中心和电力需提前2至4年规划，希望缩短到12至18个月。",
+      "sourceName": "Observer",
+      "sourceUrl": "https://observer.com/2026/12/google-amin-vahdat-tpu-ai-chips-data-center-power",
+      "topics": [
+        "infra",
+        "chips"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "朝鲜日报：亚马逊投资的Contoro Robotics以韩国为基地拓展AI物流机器人业务",
+      "date": "2026-12-07",
+      "summary": "朝鲜日报ChosunBiz 12月7日报道，获亚马逊投资的美国AI物流机器人公司Contoro Robotics计划以韩国为关键基地拓展全球业务。创始人Yoon Young-mok 2022年在得州奥斯汀创办该公司，方案将AI与远程人工协助结合，自动完成卡车与集装箱卸货。公司7月15日设立韩国子公司，计划与Coupang、乐天、CJ物流等合作，在韩设立研发机构并构建硬件供应链，并拓展亚洲市场。",
+      "sourceName": "ChosunBiz",
+      "sourceUrl": "https://biz.chosun.com/en/en-industry/2026/12/07/ZSHZPDU6ABGY7N5UIMIPEMIDPU",
+      "topics": [
+        "embodied-ai",
+        "business"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "36氪：机器人关节公司“零差云控”完成数亿元C++++轮融资",
+      "date": "2026-12-07",
+      "summary": "36氪12月7日消息，机器人关节公司“零差云控”近日完成数亿元C++++轮融资，投资方包括鲁信创投、海汇投资、国元创新、唐兴资本。融资资金将重点投向核心技术研发、产能扩建与自动化升级，同时用于搭建全球市场渠道、拓展海外业务。一苇资本、源式资本等共同担任本轮融资财务顾问。",
+      "sourceName": "36氪",
+      "sourceUrl": "https://www.36kr.com/newsflashes/4101506437055746",
+      "topics": [
+        "funding",
+        "embodied-ai"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "《福布斯》澳大利亚版：General Inference完成760万澳元种子轮，Blackbird领投",
+      "date": "2026-12-07",
+      "summary": "《福布斯》澳大利亚版12月7日报道，悉尼初创General Inference宣布完成超额认购的760万澳元种子轮融资，由Blackbird领投，Side Stage Ventures与Hivemind Ventures参投。公司由两位前Atlassian负责人创办，其软件可汇聚团队办公电脑的内存与算力，让更多AI在本地运行，减少为调用数据中心的前端模型而产生的成本。",
+      "sourceName": "Forbes Australia",
+      "sourceUrl": "https://forbes.com.au/news/entrepreneurs/general-inference-blackbird-seed-round",
+      "topics": [
+        "funding",
+        "infra"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "Dealroom：越南AI初创AI Hay获Gentree Fund领投新一轮融资，累计融资超2600万美元",
+      "date": "2026-12-07",
+      "summary": "Dealroom 12月7日消息，越南消费级AI初创AI Hay宣布完成由Gentree Fund领投的新一轮融资，累计融资额超过2600万美元，新投资方包括OSK-SBI Venture Partners及Spotify前CTO Andreas Ehn等。公司2024年推出应用，开发搜索、信息处理与办公辅助平台及自研HayVL模型；资金将用于推进自主AI技术、扩展产品并逐步进入国际市场。",
+      "sourceName": "Dealroom",
+      "sourceUrl": "https://dealroom.co/news/179229-vietnam-s-ai-hay-raises-26m-led-by-gentree-fund",
+      "topics": [
+        "funding"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "《印度经济时报》：HCLTech据称洽谈设立5亿美元基金，投资AI与深度科技初创",
+      "date": "2026-12-07",
+      "summary": "《印度经济时报》12月7日独家报道，知情人士称，印度第三大IT服务商HCLTech正洽谈设立一只5亿美元基金，投资深度科技与人工智能初创公司，以加深对新兴技术的布局。报道指出，这将是该公司投资方式的升级——此前它只对科技初创公司做单笔投资；大型IT服务商与企业集团正日益寻求直接投资AI公司及围绕该技术建设的基础设施。",
+      "sourceName": "The Economic Times",
+      "sourceUrl": "https://economictimes.indiatimes.com/tech/artificial-intelligence/exclusive-hcltech-plans-to-set-up-500-million-fund-for-ai-deeptech-startups-sources/articleshow/136504075.cms",
+      "topics": [
+        "funding",
+        "business"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "《印度经济时报》：YourNest推出150亿卢比第四期基金，投向物理AI等硬件深度科技",
+      "date": "2026-12-07",
+      "summary": "《印度经济时报》12月7日报道，位于古尔冈的早期投资机构YourNest Venture Capital推出第四期基金，规模150亿卢比，约为上一期基金的3倍。该基金计划投资20至25家早期公司，覆盖物理AI、先进计算与基础设施、能源硬件与电力、先进材料与纳米技术、空间系统与轨道技术、合成生物学与生物工程六个方向，并将预留更多资金继续支持现有组合中的领先企业。",
+      "sourceName": "The Economic Times",
+      "sourceUrl": "https://economictimes.indiatimes.com/tech/startups/yournest-launches-rs-1500-crore-fund-iv-nearly-three-times-its-last-for-hardware-deeptech/articleshow/136506267.cms",
+      "topics": [
+        "funding"
+      ]
+    }
+  ]
+}
