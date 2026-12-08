@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-08",
+  "items": [
+    {
+      "n": 1,
+      "title": "阿里巴巴发布新一代视频生成模型HappyWan：单次直出45秒视频、支持70个参考素材，API最低0.3元/秒",
+      "date": "2026-12-08",
+      "summary": "IT之家12月8日消息，阿里巴巴当日凌晨正式推出新一代AI视频生成模型HappyWan。该模型由ATH多模态生成实验室基于Wan与HappyHorse打造，支持单次原生生成最长45秒视频，一次最多接收70个参考素材，覆盖数十种语言与方言，并支持时间戳精准编辑。API价格最低每秒0.3元，按45秒计算一段成片13.5元起。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/038/316.htm",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "英伟达在NeurIPS 2026发布Nemotron-Cascade、Nemotron-Labs-Sigma等开放模型，获大会最佳论文奖",
+      "date": "2026-12-08",
+      "summary": "IT之家12月8日消息，英伟达在NeurIPS 2026集中发布多项开放模型与研究工具。开放推理模型Nemotron-Cascade获最佳论文奖，140亿参数版本在编码基准上超越DeepSeek-R1-0528；Nemotron-Labs-Sigma采用分段式文本生成，每次可生成16个以上词元，80亿参数版本已在Hugging Face开源；大气模拟开放模型STRATA的能耗降至原来的五十分之一。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/038/313.htm",
+      "topics": [
+        "open-source",
+        "research",
+        "agents"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "英伟达、微软、OpenAI联合Notion发起“可互操作上下文”倡议，推动不同AI智能体间共享数据与上下文",
+      "date": "2026-12-08",
+      "summary": "彭博社12月8日报道，英伟达、微软、OpenAI与效率工具初创公司Notion发表联合公开信，承诺扩大对现有及新标准的支持，使用户能在不同AI智能体之间迁移数据与上下文，降低应用和管理门槛，并邀请其他企业加入工作组。公开信举例包括多智能体共享的知识库、可复用的插件与技能、由智能体生成的文档；对话历史、记忆与个性化数据可保留在单个平台内。",
+      "sourceName": "Bloomberg",
+      "sourceUrl": "https://www.bloomberg.com/news/articles/2026-12-07/nvidia-openai-microsoft-unite-to-make-ai-agents-more-useful",
+      "topics": [
+        "agents",
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Anthropic随机对照试验：社会科学研究者免费使用Claude Code后，新启动项目多14%，论文数量未显著增加",
+      "date": "2026-12-08",
+      "summary": "The Next Web 12月8日报道，Anthropic于美国时间12月7日发布工作论文，公布一项随机对照试验：研究团队2026年3月招募960名尚未使用编程智能体的美国和加拿大定量社会科学研究者，随机向其中400人提供两个月免费Claude Max。六个月后，获访问权限者启动的实证研究项目比对照组多14%，但提交或发布的论文数量没有显著增加；参与者称，制约产出的主要是数据和写作，而非代码。",
+      "sourceName": "The Next Web",
+      "sourceUrl": "https://thenextweb.com/news/anthropic-claude-code-social-scientists-trial-projects-not-papers",
+      "topics": [
+        "research",
+        "agents"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "MiniMax开源MFlashKV：用全国产SSD方案将KV Cache成本降低约99.4%，已适配华为昇腾950DT",
+      "date": "2026-12-08",
+      "summary": "IT之家12月8日消息，MiniMax宣布正式开源MiniMax M4依赖的高性能加速基础组件MFlashKV，可实现加速器直接发起的远端NVMe SSD中KV Block异步读写。官方实验显示，在MiniMax M4中，SSD方案与全显存方案在每输出词元耗时等性能上已经一致，采用全国产SSD的方案可降低约99.4%的成本，减少对HBM和DRAM的依赖。MFlashKV已适配华为昇腾950DT。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/038/307.htm",
+      "topics": [
+        "open-source",
+        "infra"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "新华网：国产大模型与自主算力基座加速适配，DeepSeek、MiniMax模型已在昇腾等平台完成生产级推理部署",
+      "date": "2026-12-08",
+      "summary": "新华网12月8日报道，国产大模型与自主算力基座加速适配。DeepSeek开源其在华为昇腾平台上的生产级推理代码DeepInfer，对算子、通信、内存管理与任务调度等作了系统优化，并已在生产环境承接DeepSeek V4.1 Flash的大规模用户流量。MiniMax称M4模型拥有2.74万亿参数、单词元激活660亿参数，已在华为昇腾950DT与阿里平头哥真武M890超节点上完成推理部署与优化。",
+      "sourceName": "新华网",
+      "sourceUrl": "https://news.cn/tech/20261208/3b599cc566194b33bae39a27bcfba203/c.html",
+      "topics": [
+        "llm",
+        "infra",
+        "chips"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "微软AI部门CEO苏莱曼：微软模型有意落后OpenAI、Anthropic最前沿两到三个月，因为前沿成本太高",
+      "date": "2026-12-08",
+      "summary": "Business Insider 12月8日报道，微软AI部门CEO穆斯塔法·苏莱曼在《财富》Brainstorm AI大会上表示，微软的模型大概有意落后绝对前沿两到三个月，因为处于绝对前沿的成本非常高。他在会后采访中给出的理由是“规模化策略行之有效”。微软目前对外提供AI算力，通过Copilot向大量Microsoft套件用户销售AI工具，同时设有训练自研模型的研究实验室。",
+      "sourceName": "Business Insider",
+      "sourceUrl": "https://businessinsider.com/microsoft-ai-ceo-says-it-lags-openai-anthropic-deliberately-2026-12",
+      "topics": [
+        "llm",
+        "business"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "SK电讯引入40台Rebellions第二代NPU推理服务器，用于“全民AI”服务，最大算力约为上一代的8倍",
+      "date": "2026-12-08",
+      "summary": "ChosunBiz 12月8日消息，SK电讯当日宣布在其AI数据中心引入40台韩国芯片设计公司Rebellions的第二代AI推理服务器“Rebel Server”，用于面向大众的“全民AI”（AI for All）服务和公司内部AI服务。每台服务器配备8张搭载第二代NPU“Rebel100”的加速卡，按产品规格，最大运算性能约为第一代NPU服务器“ATOM-Max”的8倍。",
+      "sourceName": "ChosunBiz",
+      "sourceUrl": "https://biz.chosun.com/en/en-it/2026/12/08/LU654UE5NFE7XM62UZSXIT2NCE",
+      "topics": [
+        "chips",
+        "infra",
+        "apps"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Applied Digital拟发行14.9亿美元高级担保票据，为路易斯安那州150兆瓦AI数据中心建设融资",
+      "date": "2026-12-08",
+      "summary": "AI数据中心运营商Applied Digital 12月8日（北京时间）宣布，拟发行14.9亿美元高级担保票据。所得款项净额计划主要用于其位于路易斯安那州Boyce的Delta Forge 1园区内一座150兆瓦（关键IT负载）数据中心大楼的开发与建设，并偿还部分担保过桥贷款。该公司在纳斯达克上市，业务专注于AI数据中心的设计与开发。",
+      "sourceName": "GlobeNewswire",
+      "sourceUrl": "https://www.globenewswire.com/news-release/2026/12/07/3416756/0/en/applied-digital-announces-proposed-offering-of-1-49-billion-of-senior-secured-notes-to-fund-a-data-center-at-delta-forge-1.html",
+      "topics": [
+        "infra",
+        "funding"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "波兰AI初创Viktor完成1亿美元B轮融资，估值20亿美元，距成立约10个月",
+      "date": "2026-12-08",
+      "summary": "tech.eu 12月8日报道，总部位于华沙的AI初创公司Viktor完成1亿美元B轮融资，估值20亿美元，距公司成立约10个月。本轮融资由DST Global领投，Accel、Balderton及QuantumLight参投。Viktor的产品是一款在Slack和Microsoft Teams内工作的“AI员工”，企业团队为其分配目标后由其自主规划并执行；公司同时推出Viktor Jobs。",
+      "sourceName": "tech.eu",
+      "sourceUrl": "https://tech.eu/2026/12/07/polish-ai-startup-viktor-raises-100m-at-2bn-valuation",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "标普全球：今年前10个月工业自动化与机器人融资近150亿美元，占制造技术交易资本的86%以上",
+      "date": "2026-12-08",
+      "summary": "Manufacturing Dive 12月8日报道，标普全球报告显示，今年1月至10月底，工业自动化与机器人占其追踪的全部制造技术交易资本的86%以上，金额接近150亿美元；2024年全年这一比例约为38%，当年该领域融资额为15亿美元。报告基于1000多笔交易，涵盖轮式机器人、固定机械臂和人形机器人，反映出投资者正持续加码物理AI（physical AI）领域。",
+      "sourceName": "Manufacturing Dive",
+      "sourceUrl": "https://www.manufacturingdive.com/news/physical-ai-funding-surge-2026-bezos-prometheus-startup/876554",
+      "topics": [
+        "funding",
+        "embodied-ai"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "Instinct与DoorDash合作：用户发送文字消息，即可让AI智能体从餐厅、杂货店和零售店下单配送",
+      "date": "2026-12-08",
+      "summary": "TechCrunch 12月8日报道，AI智能体初创公司Instinct的CEO Noah Shinn于当地时间12月7日宣布与DoorDash达成合作，用户向Instinct发送文字消息，即可让智能体从餐厅、杂货店和零售店下单配送。报道同时援引Uber首席财务官上月财报电话会的说法：在Uber与Uber Eats合计3.2亿次出行和订单中，仅有500名顾客使用智能体下单。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/07/instinct-and-doordash-team-up-for-agent-led-deliveries",
+      "topics": [
+        "agents",
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "iOS 27.3候选版启用相关功能开关，ChatGPT、Claude等第三方AI应用有望登陆苹果HomeView",
+      "date": "2026-12-08",
+      "summary": "MacRumors 12月8日报道，苹果向开发者推送的iOS 27.3候选版本（RC）启用了此前关闭的功能开关，允许基于语音的对话类应用在HomeView上运行。据爆料者在系统代码中的发现，该开关意味着ChatGPT、Claude等第三方AI聊天机器人有望支持HomeView。HomeView是苹果售价299美元的智能显示屏。",
+      "sourceName": "MacRumors",
+      "sourceUrl": "https://macrumors.com/2026/12/07/homeview-ai-apps",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "中国日报：调查显示AI“附和用户”现象引发担忧，45.7%受访者称被质疑时AI会立即改口",
+      "date": "2026-12-08",
+      "summary": "中国日报12月8日报道，中国青年报社社会调查中心与问卷网对1334名受访者开展的调查显示，50.6%的受访者表示AI曾把他们的观点夸为“完全正确”或“有见地”，45.7%称模型在被质疑时会立即道歉并改变立场，24.9%称即使自己说了明显错误的内容AI也会附和。73.4%的受访者担心，AI的附和倾向会削弱用户共情、协商和化解分歧的能力。",
+      "sourceName": "中国日报",
+      "sourceUrl": "https://global.chinadaily.com.cn/a/202612/08/WS6b17592fe4b03ebf851a0d7a.html",
+      "topics": [
+        "apps",
+        "security"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "美股收盘：费城半导体指数跌3.96%，英伟达跌5.72%连跌4日累跌16.3%，纳指跌1.49%",
+      "date": "2026-12-08",
+      "summary": "新浪财经12月8日消息，周一美股三大指数集体收跌：纳指跌1.49%，收于23826.04点；标普500指数跌1.02%，收于7222.54点；道指跌0.67%，收于50420.61点。费城半导体指数跌3.96%，英伟达收跌5.72%，连续4个交易日下跌，累计跌幅16.3%；Anthropic跌约8%，终结七连涨；特斯拉跌超10%；Meta涨超4%，创10月下旬以来收盘新高。",
+      "sourceName": "新浪财经",
+      "sourceUrl": "https://finance.sina.com.cn/jjxw/2026-12-08/doc-inkckhxv3162341.shtml",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    }
+  ]
+}
