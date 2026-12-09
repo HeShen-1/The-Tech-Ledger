@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-09",
+  "items": [
+    {
+      "n": 1,
+      "title": "谷歌发布Nano Banana 3图像模型：支持图层拆分、透明背景与8K输出，Gemini应用同步改版",
+      "date": "2026-12-09",
+      "summary": "Google 12月8日发布新一代图像模型Nano Banana 3，官方称可在约一分钟内生成真8K图像，支持仅在蒙版区域内编辑，并输出带真实透明背景的抠图。据媒体报道，新模型可将图片拆分为最多六个图层并导出可编辑SVG，原生支持1K、2K生成，并可超分至4K、8K。Gemini应用内18岁以上用户均可使用、按套餐限量；Gemini API仅付费层可用，价格不变。",
+      "sourceName": "Google",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Meta发布Muse Ember 1.1：API降价30%至每百万token输入0.07美元、输出0.35美元，单任务成本约减半",
+      "date": "2026-12-09",
+      "summary": "Meta 12月8日发布最小模型Muse Ember的更新版1.1，称其在智能体、编程和多模态任务上得分更高，单任务基准成本约降一半。Meta数据显示，Ember 1.1在Artificial Analysis智能指数得40.8分、每任务0.077美元，1.0为36.1分、0.136美元。API 12月15日前免费，之后每百万token输入0.07美元、输出0.35美元，较1.0降30%。",
+      "sourceName": "VentureBeat",
+      "sourceUrl": "https://venturebeat.com/technology/meta-launches-updated-small-proprietary-model-muse-ember-1-1-cutting-per-task-costs-in-half",
+      "topics": [
+        "llm",
+        "business"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "OpenRouter年度报告：11月79%的token来自智能体，开放权重模型占78%的token但仅占约四分之一支出",
+      "date": "2026-12-09",
+      "summary": "OpenRouter 12月8日发布《State of AI 2026》报告，覆盖2025年12月至2026年11月的3.13千万亿token。11月智能体类API key发送了79%的token，上年12月为19%；开放权重模型在11月23日当周占78%的token，上年同期为31%，但约四分之三的支出仍流向闭源模型。混合价格从每百万token 0.88美元降至0.14美元，降幅84%。",
+      "sourceName": "OpenRouter",
+      "sourceUrl": "https://openrouter.ai/state-of-ai/2026",
+      "topics": [
+        "agents",
+        "open-source",
+        "infra"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "World Labs发布Atlas世界模型技术报告：140亿参数统一3D重建与生成，代码与权重计划2027年初开放",
+      "date": "2026-12-09",
+      "summary": "李飞飞联合创办的World Labs 12月8日发布Atlas技术报告。Atlas是140亿参数的自回归扩散模型，在同一架构内完成3D重建与世界生成，原生训练上下文为128个1280×720视角，约46万token。据媒体报道，Atlas可依据1至6张参考图生成1440p视频，并从2至3张照片重建3D环境；模型已通过网页应用和开发者API提供，代码与权重计划2027年初发布，公司现归AMD所有。",
+      "sourceName": "unite.ai",
+      "sourceUrl": "https://unite.ai/world-labs-details-atlas-architecture-and-plans-open-model-release",
+      "topics": [
+        "open-source",
+        "research",
+        "embodied-ai"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "英伟达优化Amazon Ergo推理：Vera Rubin NVL72单GPU最高89,500 token/秒，GB300为58,500",
+      "date": "2026-12-09",
+      "summary": "英伟达12月8日称，与亚马逊前沿模型团队、RadixArk及SGLang社区合作，为GB300和Vera Rubin NVL72优化Amazon Ergo。在AgentX编码智能体负载下，Ergo在Vera Rubin NVL72上达单GPU每秒最高89,500 token，GB300上为58,500 token；高单用户速率下每GPU吞吐最高为GB300的10倍，每美元token数约为6倍。",
+      "sourceName": "NVIDIA Developer",
+      "sourceUrl": "https://developer.nvidia.com/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/",
+      "topics": [
+        "open-source",
+        "infra",
+        "agents"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Perplexity Computer登陆英伟达加速计算：可在DGX Spark、RTX上本地运行智能体，英伟达向全球员工推广",
+      "date": "2026-12-09",
+      "summary": "英伟达12月8日在博客介绍，Perplexity Computer云端智能体运行在英伟达GPU上；面向本地敏感负载的Portable Computer可运行在DGX Spark与RTX Spark上，实现零边际成本推理，由本地Nemotron模型负责任务协调与语音。英伟达内部试点超200万次会话，平均每次15个智能体动作，覆盖现场运营、GeForce业务规划和IT等团队，随后向全球员工开放。",
+      "sourceName": "NVIDIA Blog",
+      "sourceUrl": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity",
+      "topics": [
+        "agents",
+        "infra"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Canva发布重构的AI助手Cora：可跨平台执行多步骤设计任务，称将大幅降低AI成本",
+      "date": "2026-12-09",
+      "summary": "TechCrunch 12月8日报道，Canva当日推出新一代AI助手Cora，取代原有AI助手，可在平台各功能间协同完成多步骤的设计与创建任务。Canva称Cora速度更快、交付成本更低，将大幅减少其AI成本；此次发布正值该公司裁员、增长放缓之际。据9to5Mac报道，Cora当日起逐步向包括免费用户在内的用户推送，并带有模型选择器。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/08/canva-launches-cora-a-new-ai-assistant-after-layoffs-and-slowing-growth",
+      "topics": [
+        "agents",
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "Anthropic宣布Claude Tag在Slack正式可用：面向Team与Enterprise套餐，按用量计费并新增管理控制",
+      "date": "2026-12-09",
+      "summary": "Anthropic 12月8日宣布，Slack中的Claude Tag结束测试，正式向Team和Enterprise套餐开放，用户可在频道里标记Claude并交办任务。不按席位收费，频道和群组私信中的用量按使用量计费，受支出上限约束。正式版新增多项管理功能：管理员可在Slack Connect频道中启用Claude Tag，企业管理员还获得委派管理和仍处测试阶段的Claude Tag API。",
+      "sourceName": "unite.ai",
+      "sourceUrl": "https://unite.ai/anthropic-takes-claude-tag-out-of-beta-with-new-slack-controls",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "微软年度股东大会：Copilot付费席位超3000万，GitHub Copilot用户达5000万，Foundry客户超12万",
+      "date": "2026-12-09",
+      "summary": "雅虎财经12月8日报道，微软当日举行年度股东大会，高管在会上为持续扩大的AI基础设施投入辩护，并称2026财年收入增长18%。首席财务官Amy Hood表示，Copilot付费席位已超过3000万；纳德拉补充称，GitHub Copilot拥有5000万用户，Microsoft Foundry平台客户超过12万。股东选举了全部董事人选，并否决了股东提案。",
+      "sourceName": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/technology/ai/articles/microsoft-defends-ai-spending-revenue-191241332.html",
+      "topics": [
+        "business",
+        "apps"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "智谱港股收涨超12%报387.4港元：券商称GLM-5.4“以架构换深度”，年内多次披露国产芯片适配进展",
+      "date": "2026-12-09",
+      "summary": "《科创板日报》12月9日报道，12月8日港股大模型板块走强，智谱早盘一度涨近14%，收盘涨超12%，报387.4港元。报道援引浙商证券12月7日的报告称，GLM-5.4“以架构换深度”，11月23日发布，是公司首个Loop Transformer旗舰模型，架构创新降低了单位智能的算力成本。报道还梳理了国产芯片适配进展：1月与华为联合开源GLM-Image，7月落地全部采用国产芯片的1GW算力中心。",
+      "sourceName": "科创板日报",
+      "sourceUrl": "https://163.com/dy/article/LDLR15QT0550B1DU.html",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "财联社：中科曙光即将发布搭载国产全新GPU的系列超节点产品，旗舰产品部分指标可对标英伟达GB300 NVL72",
+      "date": "2026-12-09",
+      "summary": "IT之家12月9日消息，据财联社从接近中科曙光的人士处获悉，中科曙光即将发布搭载国产全新GPU的系列超节点产品。其中，旗舰产品在峰值算力、HBM带宽等核心维度上，可部分对标英伟达GB300 NVL72；相关产品的具体规格及性能表现尚待正式发布。NVL72是英伟达提出的机柜级（Rack-scale）超节点方案，即把72颗GPU与36颗CPU通过NVLink连入同一域。",
+      "sourceName": "新浪财经",
+      "sourceUrl": "https://finance.sina.com.cn/tech/digi/2026-12-09/doc-inkcnwnr2750674.shtml",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "彭博社：苹果力争2027年底前发布带机械臂的HomeView机器人，屏幕由7英寸扩大到约9英寸",
+      "date": "2026-12-09",
+      "summary": "9to5Mac 12月8日报道，彭博社Mark Gurman称，苹果正争取在2027年底前发布带机械臂的HomeView智能屏。目前在售机型为7英寸近方形屏幕，需手动俯仰调节；新版测试中的屏幕约9英寸、更接近长方形，机械臂可在底座上垂直和水平移动，底座可让屏幕360度旋转。报道称，工程师已在软件和机械噪声方面取得进展，定价以及是否在WWDC上预览尚未确定。",
+      "sourceName": "9to5Mac",
+      "sourceUrl": "https://www.9to5mac.com/2026/12/08/report-apple-makes-progress-on-robotic-homeview-eyes-2027-launch",
+      "topics": [
+        "embodied-ai",
+        "business"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "机器人数据公司Mecka完成1.26亿美元C轮融资，估值14亿美元，距上轮融资仅两个月",
+      "date": "2026-12-09",
+      "summary": "TechCrunch 12月8日报道，AI机器人数据初创公司Mecka完成1.26亿美元C轮融资，由Lightspeed Venture Partners领投，估值14亿美元。公司两个月前刚完成由红杉领投的6000万美元B轮融资。Mecka总部位于纽约，自主研发触觉手套和身体传感器来采集机器人训练数据，年化收入运行率已突破1亿美元。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/08/robotics-startup-mecka-raises-126m-at-1-4b-valuation-just-2-months-after-last-round",
+      "topics": [
+        "funding",
+        "embodied-ai"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "Brain Co.完成1.5亿美元B轮融资，估值10亿美元，为金融、保险等受监管行业开发可审计AI智能体",
+      "date": "2026-12-09",
+      "summary": "Dealroom 12月8日报道，旧金山初创公司Brain Co.完成1.5亿美元B轮融资，由Kleiner Perkins领投，估值10亿美元，用于扩展其面向金融机构、保险和房地产等行业的AI智能体。该公司为受监管行业开发安全、可审计的AI智能体。Kleiner Perkins合伙人Ilya Fushman将加入董事会，Bezos Expeditions、Uncork Capital等参投。",
+      "sourceName": "Dealroom",
+      "sourceUrl": "https://dealroom.co/news/180078-brain-co-lands-150m-series-b-at-1b-valuation-to-scale-ai-agents",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "巴黎AI安全初创White Circle完成6000万美元融资，估值5亿美元，用于检测和监督AI模型",
+      "date": "2026-12-09",
+      "summary": "SiliconANGLE 12月8日报道，巴黎AI智能体安全初创公司White Circle完成6000万美元融资，估值5亿美元，由DST Global Partners领投，BOND、QuantumLight及现有投资方参投。该公司定位为AI安全研究实验室与控制平台，帮助企业测试、对齐并监督AI系统，其做法是用AI模型检测和监督其他AI模型。",
+      "sourceName": "SiliconANGLE",
+      "sourceUrl": "https://siliconangle.com/2026/12/08/ai-agent-safety-startup-white-circle-closes-60m-investment",
+      "topics": [
+        "funding",
+        "security"
+      ]
+    },
+    {
+      "n": 16,
+      "title": "Concept走出隐身：获a16z领投1800万美元种子轮融资，发布首款产品Operator",
+      "date": "2026-12-09",
+      "summary": "Business Wire 12月8日消息，应用AI研究公司Concept宣布走出隐身，完成1800万美元种子轮融资，由Andreessen Horowitz（a16z）领投，用于构建与公司目标对齐的AI智能体，并同步推出首款产品Operator。Abstract和Conviction Embed参投，天使投资人中包括OpenAI的研究人员。",
+      "sourceName": "Business Wire（Yahoo Finance）",
+      "sourceUrl": "https://finance.yahoo.com/technology/ai/articles/concept-raises-18-million-led-170000219.html",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 17,
+      "title": "美股收盘：三大指数V型收涨，纳指涨0.84%重回24000点，微软涨近4%，英伟达五连跌",
+      "date": "2026-12-09",
+      "summary": "新浪财经12月9日消息，当地时间周二（12月8日）美股三大股指震荡收高：道指涨0.63%，报50738.8点；标普500指数涨0.48%，报7257.08点；纳指涨0.84%，报24026.1点。微软涨近4%，苹果等大型科技股上涨，带动纳指重返24000点上方。半导体板块仍然承压，费城半导体指数跌0.65%，英伟达连续第五个交易日下跌；AMD跌超2%，美光科技跌近2%。",
+      "sourceName": "新浪财经",
+      "sourceUrl": "https://finance.sina.com.cn/roll/2026-12-09/doc-inkcnsey2498544.shtml",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    }
+  ]
+}
