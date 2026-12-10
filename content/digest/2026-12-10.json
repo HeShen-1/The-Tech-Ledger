@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-10",
+  "items": [
+    {
+      "n": 1,
+      "title": "谷歌向全球企业开放Gemini智能体并推出“minis”AI同事，可接入Claude模型，OpenAI模型下周预览",
+      "date": "2026-12-10",
+      "summary": "谷歌CEO桑达尔·皮查伊12月9日宣布，向各种规模的组织在全球范围推出Gemini智能体，并推出可用自然语言提示创建、带有形象头像的AI同事智能体minis。据CNBC报道，该智能体针对Gemini 4 Neon优化，可在Workspace、微软365和Slack中开展工作；管理员当天起即可选择启用Anthropic的Claude Opus 5.5和Sonnet 5.5，OpenAI模型将于下周进入预览。",
+      "sourceName": "Google",
+      "sourceUrl": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+      "topics": [
+        "agents",
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "小米罗福莉公布循环语言模型研究MiMiMo：7000亿参数仅增0.74%参数量，长程代码智能体基准通过率翻倍",
+      "date": "2026-12-10",
+      "summary": "凤凰网科技12月10日报道，小米MiMo大模型团队负责人罗福莉披露MiMo-V3开源前的底层研究MiMiMo，将循环语言模型扩展至7000亿参数的HySparse2混合稀疏架构。模型前半段第2至23层循环执行，仅共享路由专家，注意力、路由和归一化层在每次循环中保持独立。仅增加0.74%参数量，性能即追平增加38%参数的传统深度扩展方案；在DeepSWE基准上任务通过率由23.0%升至44.0%，每次尝试生成的token数减少32%。",
+      "sourceName": "凤凰网科技",
+      "sourceUrl": "https://tech.ifeng.com/c/8yi321pjrrB",
+      "topics": [
+        "llm",
+        "research"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Meta将AI智能体Muse引入Messenger：用户超1000万，扎克伯格称规模化后有望盈利",
+      "date": "2026-12-10",
+      "summary": "TechCrunch 12月9日报道，Meta当日宣布AI智能体Muse进入Messenger聊天，覆盖Messenger独立应用以及Facebook内的Messenger。Meta称Muse用户已超过1000万，购物是最常见的用途。扎克伯格此前对投资者表示，相信Muse在规模化后可以盈利，公司正建设未来几年服务超过10亿人的算力，并计划未来一年将成本效率提升10倍以上。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/09/as-google-launches-its-ai-agent-minis-metas-muse-comes-to-messenger",
+      "topics": [
+        "agents",
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "OpenAI为ChatGPT Dots智能体推出专属邮箱Dotmail：可通过邮件交办任务、转发附件",
+      "date": "2026-12-10",
+      "summary": "据Yahoo Tech报道，OpenAI正在推出Dotmail功能，为常驻型ChatGPT Dots智能体分配独立的@dotmail.com邮箱地址，企业账户使用“@工作区.dotmail.com”域名。用户可直接向智能体发邮件交办任务、转发带附件的邮件，或将其抄送进已有的邮件会话，且无需向智能体开放整个收件箱。该功能率先面向Pro和Business套餐用户推出，Plus套餐即将支持。",
+      "sourceName": "Yahoo Tech",
+      "sourceUrl": "https://tech.yahoo.com/ai/chatgpt/articles/chatgpt-dots-now-own-email-161339128.html",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Anthropic上线测试版Claude Explore：集中查找并复用同事用Claude构建的工具",
+      "date": "2026-12-10",
+      "summary": "据unite.ai报道，Anthropic 12月9日以测试版上线Claude Explore，面向Team和Enterprise组织提供网页与桌面入口。用户可在其中发现同事共享的artifact（文档、追踪器、小应用等），直接使用或选择“Make your own”创建私有副本再修改；组织拥有专属集合，另有Anthropic精选的公开画廊。报道援引Anthropic称，客户Klaviyo的团队今年已制作超过7000个artifact。",
+      "sourceName": "unite.ai",
+      "sourceUrl": "https://unite.ai/anthropic-launches-claude-explore-beta-for-reusing-shared-artifacts",
+      "topics": [
+        "apps",
+        "agents"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "微软Copilot Studio更新：智能体记忆正式可用，MCP应用进入预览，可在Copilot对话中展示交互界面",
+      "date": "2026-12-10",
+      "summary": "微软12月9日发布Copilot Studio更新：智能体记忆（agent memory）正式可用；MCP应用进入预览，Copilot Studio智能体可在Microsoft Copilot对话中直接展示已连接MCP服务器提供的交互界面；面向开发者的msagent命令行工具（CLI）同样进入预览。据Windows Forum总结，本次更新还包括浏览器自动化，以及让智能体拥有独立的Microsoft 365账户。",
+      "sourceName": "Microsoft",
+      "sourceUrl": "https://microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio",
+      "topics": [
+        "agents"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "OpenAI与马自达合作：Astra智能体用仿真重新设计零部件，CX-5仿真风阻降低9.3%",
+      "date": "2026-12-10",
+      "summary": "OpenAI 12月9日在博客介绍与马自达的合作：Astra在Codex中使用马自达工程师已有的工具，对零部件进行设计与仿真，以降低空气阻力并提升碰撞吸能表现。据The Next Web报道，Astra设计的吸能盒仿真吸能接近翻倍，多智能体协作使CX-5的仿真风阻降低9.3%；实验由四个各含四个智能体的团队完成，底层是一个未发布的内部模型，各团队通过公共留言板共享结果。",
+      "sourceName": "OpenAI",
+      "sourceUrl": "https://openai.com/index/mazda-openai-automotive-design-astra/",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "OpenAI首次公布ChatGPT与Codex单次查询能耗与耗水估算：中位数0.33瓦时、0.002毫升",
+      "date": "2026-12-10",
+      "summary": "OpenAI 12月9日发布报告，公布2026年7月ChatGPT与Codex单次查询耗电与耗水的实测估算，数据基于真实请求和数据中心记录。中位数查询耗电约0.33瓦时，相当于电视开机15秒；数据中心现场耗水约0.002毫升。由于高要求任务拉高均值，平均每次查询耗电约2.9瓦时，第90百分位约为2.7瓦时。",
+      "sourceName": "新浪财经",
+      "sourceUrl": "https://finance.sina.com.cn/tech/digi/2026-12-10/doc-inkcqver6095039.shtml",
+      "topics": [
+        "infra"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "博通第四财季营收354亿美元同比增97%，AI半导体收入223亿美元，下季营收指引约387亿美元",
+      "date": "2026-12-10",
+      "summary": "博通12月9日盘后公布2026财年第四财季（截至11月1日）业绩：营收354亿美元，同比增长97%；AI半导体收入223亿美元，同比增长245%，高于9月给出的217亿美元指引。公司预计2027财年第一财季营收约387亿美元，其中AI半导体收入约260亿美元。另据WSJ报道，博通获得200亿美元的股票回购授权。",
+      "sourceName": "PR Newswire",
+      "sourceUrl": "https://www.prnewswire.com/news-releases/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026-financial-results-and-quarterly-dividend-302962491.html",
+      "topics": [
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "OpenAI CFO称自研芯片项目为2027年“头号投资重点”，目标是提升每瓦特token产出并对外销售",
+      "date": "2026-12-10",
+      "summary": "据Motley Fool报道，OpenAI首席财务官Sarah Friar 12月9日在富国银行TMT峰会上表示，自研芯片项目将成为OpenAI 2027年的“头号投资重点”，目标是实现每瓦特token数量的跃升，并计划把这些芯片出售给更广泛的行业。报道指出，这些芯片是OpenAI与博通联合设计的Jalapeño，其大批量出货据报要到2027年底。",
+      "sourceName": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/technology/ai/articles/openai-reportedly-makes-chips-top-153618895.html",
+      "topics": [
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "三星电子145亿美元收购美国数据中心散热公司Modexus，加码AI数据中心",
+      "date": "2026-12-10",
+      "summary": "路透社12月9日报道，三星电子宣布以145亿美元收购美国数据中心散热方案公司Modexus，以扩充其数据中心业务能力。据法新社报道，这是韩国企业规模最大的海外并购。报道同时指出，三星与SK海力士是AI计算所用先进存储芯片的主要供应商，两者均受益于相关需求的激增。",
+      "sourceName": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/news/samsung-electronics-strikes-14-5-100000519.html",
+      "topics": [
+        "business",
+        "infra"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "Meta FAIR发布Universal Brain Model：单一基础模型统一处理五类脑活动记录，训练数据超11万小时",
+      "date": "2026-12-10",
+      "summary": "据TLDR 12月9日消息，Meta FAIR发布基础模型Universal Brain Model，在EEG、MEG、颅内EEG、fMRI和fNIRS五类脑活动记录设备的11.3万小时记录上联合训练，并在涵盖74项任务的NeuralBench基准上于每类设备均排名第一。Meta同日开放四个非商业许可的模型检查点，参数量从160万到8500万，面向研究使用。",
+      "sourceName": "TLDR",
+      "sourceUrl": "https://tldr.tech/story/9200dd2a-fc11-4e67-8bae-bb23f3375ff2",
+      "topics": [
+        "research",
+        "open-source"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "MIT提出Network of Theseus训练方法：逐层替换迁移大网络表征，让低功耗设备用上更精简的模型",
+      "date": "2026-12-10",
+      "summary": "MIT News 12月9日报道，MIT等机构的研究者提出训练方法Network of Theseus（NoT），可把一种深度学习架构学到的内部表征迁移到更适合部署的另一种架构：逐步用目标网络的层替换指导网络的层，最后对目标网络微调。与随机初始化相比，该方法将目标网络性能提升约22%。该研究面向可摄入式健康监测仪等计算能力与电量受限的设备。",
+      "sourceName": "MIT News",
+      "sourceUrl": "https://news.mit.edu/2026/designing-deep-learning-models-require-less-memory-power-when-deployed-1209",
+      "topics": [
+        "research"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "Anthropic称Claude在不到5小时内从公开望远镜数据中找到矮行星候选体",
+      "date": "2026-12-10",
+      "summary": "据CTV News 12月9日报道，Anthropic称，一名博士生让Claude搜寻假想中的“第九行星”，模型自行编写天文数据处理流程，在不到5小时内从NASA TESS望远镜约12年的存档图像中标记出一个极亮的海王星外天体，即新的矮行星候选体。Anthropic表示，它不是第九行星，按估计大小在已知矮行星及候选体中约排第20位。",
+      "sourceName": "CTV News",
+      "sourceUrl": "https://www.ctvnews.ca/sci-tech/article/claude-helped-find-dwarf-planet-candidate-anthropic-says/",
+      "topics": [
+        "apps",
+        "research"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "微软：席位5万以上的Copilot大型部署一年增长8倍，企业正从试验走向规模化",
+      "date": "2026-12-10",
+      "summary": "据Yahoo Finance报道，微软体验与设备事业部公司副总裁兼首席运营官Kirk Koenigsbauer 12月9日在巴克莱全球科技大会上表示，过去12个月，席位数不少于5万的大型Microsoft 365 Copilot部署增长了8倍，企业正在超越试验阶段。他还谈到，随着产品从对话式工具扩展到自主智能体，信任、治理和竞争成为新的挑战。",
+      "sourceName": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/technology/ai/articles/microsoft-says-large-copilot-deployments-001339261.html",
+      "topics": [
+        "business",
+        "apps"
+      ]
+    },
+    {
+      "n": 16,
+      "title": "摩根大通成立AI Market Lab，开发从海量市场数据中学习的“基础模型”以预测价格走势",
+      "date": "2026-12-10",
+      "summary": "财联社12月10日援引彭博社报道，摩根大通已成立名为AI Market Lab的人工智能实验室，开发能够从海量金融市场数据中学习的基础模型，用于预测资产价格走势，并服务做市、持仓等业务。实验室由新加盟的纽约大学教授Xi Chen领导，其此前曾任亚马逊首席研究科学家。彭博社称，这类大型机器学习模型是Hudson River Trading等自营交易公司多年投入的方向。",
+      "sourceName": "财联社",
+      "sourceUrl": "https://www.cls.cn/detail/2557876",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 17,
+      "title": "AI搜索公司Exa完成5亿美元D轮融资，估值70亿美元，较7个月前约增至3倍",
+      "date": "2026-12-10",
+      "summary": "TechCrunch 12月9日报道，为AI智能体提供搜索能力的初创公司Exa完成5亿美元D轮融资，由Menlo Ventures领投，估值70亿美元。据Fortune报道，TCV、Tiger Global、Evantic Capital等参投。此轮融资距上一轮仅7个月：当时Exa完成由Andreessen Horowitz领投的2.5亿美元C轮融资，估值为22亿美元。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/09/ai-search-startup-exa-raises-500m-at-7b-valuation-a-3x-bump-in-7-months",
+      "topics": [
+        "funding"
+      ]
+    },
+    {
+      "n": 18,
+      "title": "工程公司Amca完成9.6亿美元C轮融资：6.6亿美元股权由a16z领投，另含3亿美元债务",
+      "date": "2026-12-10",
+      "summary": "PR Newswire 12月9日消息，总部位于洛杉矶的工程与制造公司Amca完成9.6亿美元C轮融资，用于建设结合AI生成设计与实物原型测试的工程系统，重新设计难以采购的关键零部件。据媒体报道，本轮包括由Andreessen Horowitz领投的6.6亿美元股权融资，Lightspeed、Altimeter、Lux Capital等参投，另有3亿美元债务融资；据《纽约时报》，公司估值为36.5亿美元。",
+      "sourceName": "PR Newswire",
+      "sourceUrl": "https://prnewswire.com/news-releases/amca-raises-960m-to-engineer-what-america-needs-302961302.html",
+      "topics": [
+        "funding",
+        "apps"
+      ]
+    },
+    {
+      "n": 19,
+      "title": "AI安全初创Method Security完成1.4亿美元B轮融资，估值14亿美元",
+      "date": "2026-12-10",
+      "summary": "iThome 12月10日报道，美国AI安全初创公司Method Security完成1.4亿美元B轮融资，估值14亿美元。其平台整合AI模型、AI智能体及安全工具，让企业能够管控AI智能体的执行权限。据WSJ报道，本轮融资由Thrive Capital和Elad Gil领投；该公司由Palantir网络安全业务的前负责人创立，客户涵盖银行、公用事业等机构。",
+      "sourceName": "iThome",
+      "sourceUrl": "https://www.ithome.com.tw/news/181112",
+      "topics": [
+        "funding",
+        "security"
+      ]
+    },
+    {
+      "n": 20,
+      "title": "Anthropic更新使用政策并扩大网络安全防护：禁止用Claude研究破解常用加密的新方法",
+      "date": "2026-12-10",
+      "summary": "据Computerworld 12月9日报道，Anthropic在更新日志中宣布扩大网络安全防护并修改使用政策，以应对先进模型数学能力的加速提升：使用政策禁止利用Claude开发针对广泛使用的加密标准及其安全基础数学问题的新攻击方法或改进方法。新防护自12月8日起已在Claude Opus 5.5、Fable 5.2和Mythos 5.2上生效，公司预计在Opus上影响不到0.006%的会话。",
+      "sourceName": "Computerworld",
+      "sourceUrl": "https://www.computerworld.com/article/4258157/anthropic-updates-usage-policy-to-ban-breaking-of-cryptography.html",
+      "topics": [
+        "security"
+      ]
+    },
+    {
+      "n": 21,
+      "title": "由比特币矿企转型的数据中心开发商Giga Energy融资4.65亿美元，建设模块化AI数据中心",
+      "date": "2026-12-10",
+      "summary": "Giga Energy 12月9日发布新闻稿宣布完成4.65亿美元新融资，用于加速其交钥匙AI数据中心开发模式。据彭博社报道，本轮融资由1.55亿美元股权融资和3.1亿美元债务融资构成，知情人士称其估值为19.3亿美元。这家由比特币矿企转型的得州开发商称，其GigaBase系统由供电、制冷和算力八个模块组成，可在场地开发的同时进行工厂预制与调试。",
+      "sourceName": "Giga Energy",
+      "sourceUrl": "https://gigaenergy.com/news/giga-energy-raises-465m",
+      "topics": [
+        "funding",
+        "infra"
+      ]
+    },
+    {
+      "n": 22,
+      "title": "Noble Machines发布新一代通用人形机器人Moby并开放预订，2027年第二季度起发货，松下参与投资",
+      "date": "2026-12-10",
+      "summary": "美国机器人公司Noble Machines 12月9日宣布发布新一代Moby，定位建筑、物流和制造等苛刻工业场景的开放式通用人形机器人，同步开放早期预订，计划2027年第二季度开始发货，并于1月在CES公开亮相。据unite.ai报道，其动态负载23公斤，续航4至6小时且支持可更换电池，具备29个主动自由度。松下同日宣布通过旗下基金对其进行投资。",
+      "sourceName": "Noble Machines",
+      "sourceUrl": "https://noblemachines.ai/blog/noble-machines-launches-next-generation-moby",
+      "topics": [
+        "embodied-ai",
+        "business"
+      ]
+    },
+    {
+      "n": 23,
+      "title": "中国信通院12月“方升”大模型基准结果：Claude Fable 5.2居首，MiniMax M4是前十中唯一国产模型",
+      "date": "2026-12-10",
+      "summary": "中国新闻网12月10日报道，中国信通院对国内外30余个大模型或智能体进行132次系统评估后，发布2026年12月“方升”大模型基准测试结果：Anthropic的Claude Fable 5.2位居综合能力榜首，OpenAI的GPT-6.2 Astra紧随其后，国外最新旗舰模型整体占据榜单前列。据IT之家报道，MiniMax M4位列第十，是前十中唯一的国产模型，综合得分61.5分。信通院称，2026年大模型综合能力提升超过30%。",
+      "sourceName": "中国新闻网",
+      "sourceUrl": "https://www.chinanews.com.cn/cj/2026/12-10/10745920.shtml",
+      "topics": [
+        "llm",
+        "research"
+      ]
+    },
+    {
+      "n": 24,
+      "title": "美股收盘：三大指数探底回升，纳指涨0.16%，美光涨超11%，英伟达终结五连跌",
+      "date": "2026-12-10",
+      "summary": "每日经济新闻12月10日报道，美东时间12月9日周三，美联储宣布加息25个基点，美股三大指数盘中跳水后探底回升。截至收盘，纳指涨0.16%，标普500指数涨0.01%，道指跌0.01%。大型科技股多数下跌，特斯拉跌超4%；英伟达涨超2%，结束五连跌。存储芯片股大涨，美光科技涨超11%。",
+      "sourceName": "每日经济新闻",
+      "sourceUrl": "https://www.nbd.com.cn/articles/2026-12-10/4674226.html",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    }
+  ]
+}
