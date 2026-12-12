@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-12",
+  "items": [
+    {
+      "n": 1,
+      "title": "OpenAI发布旗舰模型GPT-6.3 Astra：首次支持原生音视频理解，推出24小时“持久模式”",
+      "date": "2026-12-12",
+      "summary": "OpenAI 12月11日发布旗舰模型GPT-6.3 Astra，覆盖ChatGPT、Codex与API。模型首次原生理解音视频输入，可直接感知动作、声音与语调变化，并在Codex和Responses API中推出“持久模式”（Persistent Mode），可围绕单个任务连续自主运行超一天。API定价为每百万token输入8美元、输出40美元，ChatGPT同档套餐用量提升至3倍。",
+      "sourceName": "OpenAI",
+      "sourceUrl": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "topics": [
+        "llm",
+        "agents"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Artificial Analysis评测：GPT-6.3 Astra位列智能指数第二，仅落后Claude Fable 5.2一分，单任务成本低约4倍",
+      "date": "2026-12-12",
+      "summary": "评测机构Artificial Analysis 12月11日发布结果称，OpenAI新发布的GPT-6.3 Astra在其智能指数中排第二，最高得64分，仅落后排名第一的Claude Fable 5.2一分，单任务成本低约4倍。报告指出，该模型较GPT-6.2提升2分，单任务仅多消耗约4000个输出token，并在Terminal-Bench-Science上获79%得分。",
+      "sourceName": "Artificial Analysis",
+      "sourceUrl": "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence",
+      "topics": [
+        "llm",
+        "research"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "OpenAI正式在API下线GPT-5与o3等六款模型，并全面停用ChatGPT自定义GPT",
+      "date": "2026-12-12",
+      "summary": "据OpenAI模型发布日志与迁移说明，OpenAI于12月11日起在API中正式停用GPT-5、GPT-5-pro、GPT-5-mini、GPT-5-nano、o3及o3-pro共六款模型。同日，OpenAI在全线ChatGPT订阅方案中下线自定义GPT，引导创作者迁移至整合复用指令与参考文件的新版插件形态，并同步退场Advanced与Standard两项旧语音模式。",
+      "sourceName": "OpenAI Help Center",
+      "sourceUrl": "https://help.openai.com/en/articles/9624314-model-release-notes",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "谷歌更新Gemini API变更日志：Gemini 4将于2027年1月12日起默认启用缓存，缓存写入按输入1.25倍计费",
+      "date": "2026-12-12",
+      "summary": "谷歌在12月11日更新的Gemini API发布日志中宣布，将调整Gemini 4系列模型的提示词缓存机制与计费规则，新政自2027年1月12日起生效。据变更说明与第三方计费分析，届时Gemini 4将默认开启提示词缓存（用户需主动关闭），缓存写入将按输入token单价的1.25倍计费；在5分钟缓存窗口内，若单次写入的复用率偏低，实际输入成本将有所上升。",
+      "sourceName": "Google AI Studio",
+      "sourceUrl": "https://aistudio.google.com/docs/changelog",
+      "topics": [
+        "llm",
+        "infra"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Anthropic更新风险报告：内部模型Model 7触及自动化AI研发阈值，下一代模型预训练推迟至2027年1月",
+      "date": "2026-12-12",
+      "summary": "据VentureBeat 12月11日报道，Anthropic对其2026年8月风险报告发布两份计划外更新，披露尚未对外发布的内部模型Model 7。报告称，Model 7成为首个触及该公司自动化AI研发安全阈值的模型，Anthropic随之将该项风险评级由“低”调整为“不确定”，同时更新了对齐风险评估。受此影响，Anthropic将下一代前沿模型的预训练启动时间推迟至2027年1月。",
+      "sourceName": "VentureBeat",
+      "sourceUrl": "https://venturebeat.com/security/everything-we-know-so-far-about-anthropics-powerful-internal-model-7",
+      "topics": [
+        "security",
+        "llm"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Meta与英伟达披露首批Vera Rubin NVL72机架投产：结合TorchTitan使Muse Spark Open预训练提速4倍",
+      "date": "2026-12-12",
+      "summary": "PyTorch官方博客与Meta工程团队于12月11日宣布，Meta首批英伟达Vera Rubin NVL72机架已投入生产。双方联合基于开源训练框架TorchTitan优化PyTorch栈，在面向8160亿参数开放权重模型Muse Spark Open的预训练工作负载上，相比初期GB300 NVL72基线实现最高4倍吞吐提升，其中仅软件层优化即贡献最高约2倍加速。",
+      "sourceName": "PyTorch",
+      "sourceUrl": "https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan",
+      "topics": [
+        "infra",
+        "chips",
+        "open-source"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "MiniMax宣布对M4前沿能力实施分级发布，内部模型MIM开启小范围科研内测",
+      "date": "2026-12-12",
+      "summary": "据腾讯新闻与凤凰科技12月11日报道，MiniMax宣布对大模型前沿能力实施分级发布：公开版M4对部分高风险前沿能力作出限制，保留完整能力的内部模型MIM即日起向受信任的科研机构、企业与研究人员开放小范围申请内测。MiniMax称，在研发M4期间发现其在密码学等前沿研究领域表现超出预期，分级机制旨在持续完善安全防护。消息带动MiniMax港股当日收涨超22%。",
+      "sourceName": "凤凰科技",
+      "sourceUrl": "https://tech.ifeng.com/c/8ylYHr1LAzd",
+      "topics": [
+        "llm",
+        "security",
+        "business"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "商汤开源实时交互数字人流式模型SenseNova-Realita，最快每0.71秒响应一次动作指令",
+      "date": "2026-12-12",
+      "summary": "据网易与搜狐12月11日至12日报道，商汤科技宣布开源实时交互数字人流式音视频生成模型SenseNova-Realita的模型权重与推理代码。该模型采用两阶段因果流式训练与LightX2V实时推理方案，支持通过文本或语音在生成过程中实时干预动作，最快每0.71秒切换一次动作，并支持超过24小时连续稳定生成。商汤同期上线企业版SenseNova Realita API。",
+      "sourceName": "搜狐科技",
+      "sourceUrl": "https://m.sohu.com/a/1113647720_122066679",
+      "topics": [
+        "open-source",
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Hugging Face开源数据流式迁移工具hf-s3ream：不到6小时将1000 TiB数据从S3导入Storage Buckets",
+      "date": "2026-12-12",
+      "summary": "Hugging Face官方博客12月11日发布并开源PB级流式数据拷贝工具hf-s3ream，用于将多TB至PB级数据集从Amazon S3流式迁移至基于Xet后端的Hugging Face Storage Buckets。工具通过Hugging Face Jobs调度执行，官方与媒体评测称可在不到6小时内迁移1000 TiB（约1 PiB）数据，面向大规模AI训练与语料托管。",
+      "sourceName": "Hugging Face",
+      "sourceUrl": "https://huggingface.co/blog/hf-s3ream",
+      "topics": [
+        "open-source",
+        "infra"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "约40位密码学者联名致信OpenAI与Anthropic，呼吁为学术界开放前沿模型受控访问权限",
+      "date": "2026-12-12",
+      "summary": "The Register 12月11日报道，包括公钥密码学先驱马丁·赫尔曼、布鲁斯·施奈尔、丹·博内与辛西娅·德沃克在内的约40位密码学者发布联名公开信，致信OpenAI与Anthropic。公开信认为，全面限制AI辅助密码分析不利于防御研究，呼吁两家实验室为独立学者提供前沿模型的受控访问权限，以便复现并核验相关加密安全发现。",
+      "sourceName": "The Register",
+      "sourceUrl": "https://www.theregister.com/ai-and-ml/2026/12/11/crypto-wizards-beg-openai-and-anthropic-for-access-to-latest-super-models/5316228",
+      "topics": [
+        "security",
+        "research"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "实测11款前沿模型存在“搜索走私”偏差：先猜答案再定向检索印证，覆盖Anthropic、谷歌与OpenAI",
+      "date": "2026-12-12",
+      "summary": "The Register 12月11日报道，Glowforge CEO兼沃顿商学院高级研究员丹·夏皮罗发布研究，对来自Anthropic、OpenAI与谷歌的11款模型进行了1075次运行、共13248次网页搜索测试。结果显示，11款模型均存在“搜索走私”（search smuggling）行为：模型倾向于先在内部猜测答案，再将猜测写入检索词以寻找佐证网页，而非客观查证。",
+      "sourceName": "The Register",
+      "sourceUrl": "https://www.theregister.com/ai-and-ml/2026/12/11/ai-models-often-skew-searches-by-guessing-then-finding-online-sources-that-match-their-guesses/5315941",
+      "topics": [
+        "research",
+        "llm",
+        "agents"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "三季度全球服务器营收同比飙升97.3%至2276亿美元，GPU加速AI服务器占比达57%",
+      "date": "2026-12-12",
+      "summary": "The Register 12月11日报道，最新行业追踪数据显示，2026年第三季度全球服务器市场营收同比增长97.3%（接近翻倍），创下2276亿美元的历史新高。其中，面向AI训练与推理的GPU加速服务器贡献了57%的总营收，成为主要增长引擎。报道同时指出，AI基础设施投资的高度集中正在挤压传统通用服务器与非AI算力采购需求。",
+      "sourceName": "The Register",
+      "sourceUrl": "https://www.theregister.com/systems/2026/12/11/server-industry-revenue-nearly-doubles-as-ai-sucks-the-life-out-of-everything-else/5316095",
+      "topics": [
+        "infra",
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "数据中心热泵制冷初创公司Karman Industries完成3.2亿美元B轮融资，估值达16亿美元",
+      "date": "2026-12-12",
+      "summary": "TechCrunch 12月11日报道，借鉴火箭涡轮机械技术的热泵初创公司Karman Industries完成3.2亿美元B轮融资，估值达16亿美元，由Interlagos与Riot Ventures联合领投，Jane Street、谷歌、微软、Vertiv等参投。其无水热处理单元单台可转移10兆瓦热量，可替代5台传统冷水机组且节电约10%，用于AI数据中心散热。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers",
+      "topics": [
+        "funding",
+        "infra"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "OpenAI在上海自贸区设立首家中国内地全资子公司“奥链”，聚焦硬件供应链管理",
+      "date": "2026-12-12",
+      "summary": "据TechNode与路透社12月11日报道，工商信息显示OpenAI已于2026年10月12日在上海自贸区注册成立首家中国内地全资子公司“奥链（上海）供应链管理有限公司”，注册资本50万元人民币，由OpenAI海外控股主体OAI International全资持有。OpenAI发言人证实，该公司用于支持消费级AI硬件的供应链与采购运营，并非在中国内地推出ChatGPT服务。",
+      "sourceName": "TechNode",
+      "sourceUrl": "https://technode.com/2026/12/11/openai-establishes-first-china-subsidiary-in-shanghai-for-supply-chain-and-hardware-business",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "Zoox联合创始人新公司Hyprlabs发布变形配送机器人Roobot，主打免除消费者配送费",
+      "date": "2026-12-12",
+      "summary": "TechCrunch 12月11日报道，自动驾驶公司Zoox联合创始人兼前CEO蒂姆·肯特利-克雷（Tim Kentley-Klay）创办的AI原生机器人初创公司Hyprlabs在旧金山公开展示其首款变形配送机器人Roobot。该机器人可在道路上以最高25英里/小时的速度行驶并原地转向，已完成首次付费配送；Hyprlabs宣称其商业模式可免除终端消费者的配送费用。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot",
+      "topics": [
+        "embodied-ai",
+        "apps"
+      ]
+    },
+    {
+      "n": 16,
+      "title": "Serve Robotics与T-Mobile签署多年期战略合作，将1700台自主配送机器人接入5G-Advanced网络",
+      "date": "2026-12-12",
+      "summary": "据Unite.ai与GlobeNewswire 12月11日消息，自主配送机器人公司Serve Robotics（NASDAQ: SERV）与T-Mobile达成多年期战略合作，以5G-Advanced网络推进物理AI部署。按协议，Serve Robotics首批1700台自主配送机器人将接入T-Mobile 5G网络，双方并将共同开发面向末端配送场景的网络集成与自主运行能力。",
+      "sourceName": "Unite.ai",
+      "sourceUrl": "https://www.unite.ai/serve-robotics-to-connect-1-700-robots-to-t-mobiles-5g-network",
+      "topics": [
+        "embodied-ai",
+        "business"
+      ]
+    },
+    {
+      "n": 17,
+      "title": "意大利人形机器人公司Generative Bionics启动GENE.01批量生产，展示户外奔跑能力",
+      "date": "2026-12-12",
+      "summary": "Humanoids Daily 12月11日报道，曾获7000万欧元种子轮融资的意大利人形机器人初创公司Generative Bionics宣布，其人形机器人GENE.01正式进入批量生产阶段，并公布首批产线样机在户外奔跑及数字孪生协同的演示视频。该公司以“统一硬件底座+多应用”为定位，首批展示涵盖安防巡检与工业作业三类应用场景，机载计算采用AMD平台。",
+      "sourceName": "Humanoids Daily",
+      "sourceUrl": "https://www.humanoidsdaily.com/news/generative-bionics-gene-01-batch-production-digital-twin-running",
+      "topics": [
+        "embodied-ai"
+      ]
+    },
+    {
+      "n": 18,
+      "title": "美国医保公司Curative年花2400万美元采购Anthropic与OpenAI模型，超其削减SaaS开支的2倍",
+      "date": "2026-12-12",
+      "summary": "据VentureBeat与Crypto Briefing 12月11日报道，奥斯汀医保公司Curative披露，其每月向OpenAI和Anthropic支付约200万美元（年化约2400万美元），超过其停用Salesforce等传统SaaS软件（含约60万美元/年Salesforce合同）预计节省约1000万美元的2倍。该公司称，以AI替代软件后得以用更少招聘维持增长。",
+      "sourceName": "Crypto Briefing",
+      "sourceUrl": "https://cryptobriefing.com/curative-ai-spend-24m-saas-savings",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 19,
+      "title": "SpaceX拟在密西西比州Southaven数据中心发电设施周边修建64英尺高隔音墙",
+      "date": "2026-12-12",
+      "summary": "TechCrunch 12月11日报道，针对当地居民对Colossus数据中心配套发电设施的噪音投诉，密西西比州Southaven市市长达伦·马塞尔怀特（Darren Musselwhite）披露，SpaceX计划在该发电设施周围修建一座高约64英尺（约六层楼高）的隔音墙，预计于2027年1月底完工投用。报道指出，该隔音墙能否彻底消除周边居民投诉仍有待观察。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/11/spacex-is-building-a-64-foot-wall-around-its-data-centers-will-it-stop-complaints",
+      "topics": [
+        "infra"
+      ]
+    },
+    {
+      "n": 20,
+      "title": "Anthropic联合创始人汤姆·布朗夫妇承诺捐赠约24亿美元个人持股，惠及近2000万美国儿童",
+      "date": "2026-12-12",
+      "summary": "CNBC与TechCrunch 12月11日报道，Anthropic联合创始人兼首席算力官汤姆·布朗（Tom Brown）及其妻子米歇尔·瓦伦丁（Michelle Valentine）宣布，将捐赠价值约24亿美元的个人Anthropic股票，注入面向2022年至2026年出生的近2000万名美国儿童的联邦储蓄账户（Trump Accounts）。此前Anthropic已完成创纪录的IPO。",
+      "sourceName": "CNBC",
+      "sourceUrl": "https://www.cnbc.com/2026/12/11/anthropic-trump-accounts.html",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 21,
+      "title": "Anthropic IPO承销行分析师下周一集中首发研报，路透称AI发债潮正搅动企业信贷市场",
+      "date": "2026-12-12",
+      "summary": "据财联社与彭博社12月11日至12日报道，高盛、摩根士丹利等Anthropic IPO承销行分析师将于下周一（12月14日）集中发布首次覆盖研报，在公司股价上市后跌破83美元发行价、市场质疑AI支出可持续性的背景下，华尔街看涨情绪将迎关键考验。另据路透社12月11日分析，AI基础设施引发的发债潮正推高资质较弱企业的融资成本并扰动企业债市场。",
+      "sourceName": "财联社",
+      "sourceUrl": "https://www.cls.cn/detail/2560308",
+      "topics": [
+        "business",
+        "funding"
+      ]
+    },
+    {
+      "n": 22,
+      "title": "美股科技与芯片股强劲反弹：纳指涨超1%，费城半导体指数涨超4%，Meta涨5.85%",
+      "date": "2026-12-12",
+      "summary": "新浪财经12月12日报道，美东时间12月11日（周五）美股三大指数涨跌不一，科技与芯片板块在前一日大幅抛售后强劲反弹：纳指收涨1.09%至23587.96点，标普500指数涨0.28%至7066.17点，费城半导体指数大涨超4%。个股方面，美光涨6.62%，Meta涨5.85%，Anthropic涨4.68%，SpaceX涨3.98%，而微软、谷歌和苹果小幅收跌。",
+      "sourceName": "新浪财经",
+      "sourceUrl": "https://finance.sina.com.cn/stock/usstock/c/2026-12-12/doc-inkcvikr3092664.shtml",
+      "topics": [
+        "business",
+        "chips"
+      ]
+    }
+  ]
+}
