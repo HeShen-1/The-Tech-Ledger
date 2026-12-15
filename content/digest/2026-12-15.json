@@ -1,0 +1,388 @@
+{
+  "date": "2026-12-15",
+  "items": [
+    {
+      "n": 1,
+      "title": "OpenAI 推出 Skydive：桌面版 ChatGPT 支持语音实时操控电脑，速度比现有语音功能快 17 倍",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，OpenAI当地时间周一正式推出Skydive，这是桌面版ChatGPT应用的新功能，允许用户通过语音向模型下达指令来控制电脑，官方称其比现有语音功能快17倍。现场演示中，三位OpenAI工程师让模型完成了玩数字游戏、写邮件、绘制示意图等任务。Skydive的关键在于将电脑操控与语音交互以低延迟结合，并配备一套能跟上节奏的安全系统。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/825.htm",
+      "topics": [
+        "agents",
+        "apps",
+        "llm"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "谷歌推出全新 AI 智能体 Gemini Agent：新增独立标签页，可跨应用调研商品、下单和处理邮件",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，谷歌当地时间周一推出新款AI智能体Gemini Agent，以跨消息延续上下文的单一对话流为核心，定位与Instinct、Muse等同类产品相近。该智能体驻留在全新的“Agent”标签页中，并与日历、Gmail和云端硬盘等谷歌应用打通，可调研商品、追踪产品、通过通用商务协议（UCP）下单以及处理电子邮件。谷歌同步为实时对话功能Gemini Live增加了新能力。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/827.htm",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "OpenAI 将 Work 智能体功能并入常规 ChatGPT 界面，取消独立的 Chat 与 Work 标签页",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，OpenAI已将此前独立的Work（工作）智能体功能整合进常规ChatGPT界面，取消了单独的“Chat（聊天）”和“Work（工作）”标签页。此前常规ChatGPT侧重对话，Work模式会启动更复杂的多智能体处理流程，用户难以分清该用哪种模式。调整后，用户可直接在同一对话中提出“取消我的流媒体订阅”这类请求，ChatGPT会自动提升推理级别并打开内置浏览器操作。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/870.htm",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "OpenAI 发文阐述如何在超级智能时代保留人类理解，称不会追求完全的递归自我改进",
+      "date": "2026-12-15",
+      "summary": "OpenAI 12月15日发布文章《在超级智能时代保留人类理解》，阐述了公司计划如何让人工智能研究继续处于人类主导之下，以及为何不追求完全的递归自我改进。文章称，保留人类理解是让人们继续掌控技术的前提，人类必须继续掌控未来。OpenAI称，这是其关于人类应对AI发展施加哪些限制的当前思考。",
+      "sourceName": "OpenAI",
+      "sourceUrl": "https://openai.com/index/preserving-human-understanding",
+      "topics": [
+        "llm",
+        "security"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "DeepSeek 发布 V4.1-Flash-1214：可自主操作电脑，采用英伟达芯片与昇腾 950DT 联合训练",
+      "date": "2026-12-15",
+      "summary": "极客公园12月15日报道，DeepSeek于12月14日晚发布DeepSeek-V4.1-Flash-1214版本，重点提升智能体能力，采用英伟达芯片与华为昇腾950DT联合训练，已上线网页端、App及API，价格不变。借助智能体框架，用户授权后，模型可在后台读取屏幕信息、操作电脑，独立完成多步骤复杂任务，现已支持DeepSeek Harness、Codex、Claude Code等框架。",
+      "sourceName": "极客公园",
+      "sourceUrl": "http://www.geekpark.net/news/375375",
+      "topics": [
+        "llm",
+        "open-source",
+        "agents"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "MiniMax 上线 M4 高速版：智能水平与标准版一致，输出速度达 2 至 3 倍，API 价格翻倍",
+      "date": "2026-12-15",
+      "summary": "搜狐12月15日消息，MiniMax当日宣布旗舰模型M4的高速版本M4 Highspeed上线，并开放API调用。据官方介绍，M4 Highspeed在保持与M4相同智能水平的情况下，每秒可输出超过200个Token，输出速度达到标准版的2至3倍，API价格则较标准版翻倍。距离12月3日发布旗舰模型M4仅过去11天，MiniMax便进一步推出了这一高速版本。",
+      "sourceName": "搜狐",
+      "sourceUrl": "https://m.sohu.com/a/1114867112_130887",
+      "topics": [
+        "llm",
+        "business"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Fish Audio 开源全双工实时语音模型 Realtime1-Mini，称可将语音智能体成本降至每小时约 1.2 美元",
+      "date": "2026-12-15",
+      "summary": "Fish Audio官方博客宣布开源Realtime1-Mini，这是一款开放权重的全双工语音到语音模型。AlphaSignal报道称，该模型可将语音智能体使用成本降至每小时约1.20美元；daily.dev称其获得vLLM-Omni第0日支持。权重已发布在Hugging Face，Artificial Analysis称其为首个登上其语音到语音榜单的开源权重模型。",
+      "sourceName": "Fish Audio",
+      "sourceUrl": "https://fish.audio/blog/fish-audio-realtime1-mini",
+      "topics": [
+        "llm",
+        "open-source"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "字节跳动发布 3D 生成模型 Seed3D 3.0：支持 4K 几何与 8K 纹理，可将复杂物体拆分为可编辑部件",
+      "date": "2026-12-15",
+      "summary": "The Decoder 12月15日报道，字节跳动推出3D生成模型Seed3D 3.0，可生成具备4K几何精度与8K纹理的3D物体。用户可在五档精度中选择，以适配从设计草图到3D打印等不同任务。该系统还能将复杂物体拆分为可单独编辑的部件，并生成用于机器人测试的仿真模型。智东西同日报道，豆包2.2 Preview也已悄然上线，新版Seedance仍在路上。",
+      "sourceName": "The Decoder",
+      "sourceUrl": "https://the-decoder.com/bytedances-seed3d-3-0-generates-3d-objects-with-4k-geometry-and-8k-textures/",
+      "topics": [
+        "llm",
+        "research"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "可灵 4.5 Preview 支持单次生成 45 秒视频，决定先比拼“真演技”和“大场面”",
+      "date": "2026-12-15",
+      "summary": "爱范儿12月15日发文称，可灵Kling 4.5 Preview支持单次生成45秒视频，在生成时长卷到45秒后，可灵决定先比拼“真演技”和“大场面”。APPSO通过竹林打斗、科幻大场面、港风MV和便利店情绪戏四组题材进行实测，检验模型的动作连贯性、角色表演与镜头调度表现。文章同时介绍了制作流程：先用480p样片验证走位和运镜，再转成1080p正片。",
+      "sourceName": "爱范儿",
+      "sourceUrl": "https://www.ifanr.com/1701381",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "微软面向 Dragon Copilot 全面上线医疗优化版 MAI Transcribe：术语识别准确率提升 20%",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，微软12月14日宣布面向全球Dragon Copilot平台全面上线医疗领域专属优化版MAI Transcribe。该模型每月处理超过1000万次临床诊疗对话，覆盖59种语言。新版医学术语识别准确率整体提升20%，药物名称、诊断和手术程序等高风险词汇的误识别率明显下降。Dragon Copilot从多模型架构转向单一模型，预计可将模型服务成本降低约83%。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/813.htm",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "Claude 新增个性化小组件生成功能，处于 Beta 阶段，向 Pro、Max 和 Ultra 订阅用户开放",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，Anthropic旗下聊天机器人Claude于当地时间12月14日宣布新增个性化小组件生成功能，可根据用户的自然语言指令，为手机或平板电脑主屏幕创建定期更新的小组件，便于随时查看常用信息。该功能目前处于Beta测试阶段，仅向Pro、Max和Ultra订阅用户开放；iPhone和iPad需运行iOS 26.4或更高版本，安卓设备需运行Android 12或更高版本。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/875.htm",
+      "topics": [
+        "apps"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "苹果随 iOS 27.3 等更新向中国用户推出首批 Apple 智能功能，Siri 等接入阿里千问",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，苹果当日宣布，伴随iOS 27.3、iPadOS 27.3和macOS 27.3软件更新，面向中国iPhone、iPad和Mac用户推出首批Apple智能体验，功能涵盖实时翻译、写作工具、视觉智能、照片消除工具、智绘表情、自然语言搜索和回忆影片等。此外，Apple与阿里巴巴合作，在部分Apple智能体验中加入千问支持，中国用户可在Siri、写作工具及视觉智能中使用千问。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/823.htm",
+      "topics": [
+        "apps",
+        "business",
+        "llm"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "苹果推迟 Siri Recap 与 Live Rewind 的公开发布，称将继续完善并回应客户与社区反馈",
+      "date": "2026-12-15",
+      "summary": "The Verge 12月15日报道，苹果正在推迟Siri Recap和Live Rewind的公开发布，这两项功能原本可让Apple Watch Series 12和Ultra 4成为持续聆听的设备。苹果发言人在声明中表示，公司将在继续完善这两项功能、并回应客户及更广泛社区反馈的同时推迟发布。The Verge指出，此举意味着苹果决定花时间根据反馈对这些功能进行打磨。",
+      "sourceName": "The Verge",
+      "sourceUrl": "https://www.theverge.com/news/1055729/apple-is-delaying-siri-recap-and-live-rewind",
+      "topics": [
+        "apps",
+        "business"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "韩国政府主导的免费 AI 服务“全民 AI”正式上线，由 SK 电讯、KT、Kakao 三大财团承建",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，韩国自主研发的AI服务“全民 AI”于当地时间当日上午10时正式上线。该项目旨在让全体国民以轻松、低成本的方式，使用基于韩国本土AI模型打造的服务，韩国主管官员此前称其性能已达到海外付费AI的90%。今年8月，韩国科学技术信息通信部选定SK电讯、KT、Kakao三大财团为项目承建方。韩联社同日报道称，首批上线的是在政府支持下开发的三款AI智能体。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/841.htm",
+      "topics": [
+        "apps",
+        "policy"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "Anthropic 在韩国、日本启动 Claude 经销商计划，韩国首批选定三星 SDS、LG CNS 等四家企业",
+      "date": "2026-12-15",
+      "summary": "Seoul Economic Daily 12月15日报道，Anthropic已在韩国和日本启动Claude经销商（reseller）计划，两地首批共选定9家经销商，其中韩国有4家入选，分别为三星SDS、LG CNS、SK AX和Megazone Cloud。韩联社同日确认了这一消息，Chosunbiz称此举意在借助本土企业扩大Claude的企业级销售。",
+      "sourceName": "Seoul Economic Daily",
+      "sourceUrl": "https://en.sedaily.com/business/2026/12/15/anthropic-picks-four-claude-resellers-in-south-korea",
+      "topics": [
+        "business"
+      ]
+    },
+    {
+      "n": 16,
+      "title": "英国 CMA 发布临时措施，要求 Meta 向第三方 AI 智能体开放 WhatsApp",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，英国竞争与市场管理局（CMA）当地时间12月14日宣布临时措施，要求Meta向第三方AI智能体开放WhatsApp，允许其以本月9日CMA启动调查前的条款在该平台运营。CMA担忧Meta可能滥用支配地位，阻止第三方AI助手通过WhatsApp与用户互动，限制英国用户的选择并阻碍竞争性AI助手市场的形成，因而赶在竞争对手的智能体被移出平台前迅速采取行动。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/862.htm",
+      "topics": [
+        "policy",
+        "agents"
+      ]
+    },
+    {
+      "n": 17,
+      "title": "IPO 静默期结束，多家大行首次覆盖 Anthropic 并给出买入评级，目标价区间约为 140 至 185 美元",
+      "date": "2026-12-15",
+      "summary": "彭博法律（Bloomberg Law）12月15日报道，随着IPO后的研究限制期结束，针对Anthropic的看多评级不断增多，多家参与其创纪录IPO承销的银行称这家AI公司具有市场主导地位和强劲的增长前景。CNBC统计，花旗、摩根大通、摩根士丹利等逾六家大型银行本周启动覆盖。另有报道显示，首批评级的买入目标价区间约为140至185美元。",
+      "sourceName": "Bloomberg Law",
+      "sourceUrl": "https://news.bloomberglaw.com/ip-law/anthropic-scores-fresh-wave-of-buy-ratings-as-research-curbs-end",
+      "topics": [
+        "business",
+        "funding"
+      ]
+    },
+    {
+      "n": 18,
+      "title": "Perplexity 以 350 亿美元估值完成新一轮融资，英伟达提供大额支持",
+      "date": "2026-12-15",
+      "summary": "TechCrunch 12月15日报道，Perplexity完成新一轮融资，估值达到350亿美元，英伟达参与投资。公司CEO Aravind Srinivas在年度业务更新中披露了这一估值，并称本轮融资获得英伟达的大额支持。另有媒体报道称，Perplexity收入增长约4.5倍，估值较上一轮上涨约75%。TechCrunch认为，Perplexity向企业级AI的转型正在见效。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia/",
+      "topics": [
+        "funding",
+        "business"
+      ]
+    },
+    {
+      "n": 19,
+      "title": "ClickHouse 融资 5 亿美元、估值达 250 亿美元，高盛参投，资金用于 AI 数据工具",
+      "date": "2026-12-15",
+      "summary": "TechCrunch 12月15日报道，数据库公司ClickHouse完成5亿美元融资，估值达到250亿美元，高盛参与本轮融资。TechCrunch将ClickHouse称为面向智能体的数据库（database-for-agents）初创公司，并指出其估值在约一年内从150亿美元跃升至250亿美元。另有报道称，本轮融资所得将用于资助其AI数据工具相关业务的发展。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/14/clickhouse-raises-500m-at-25b-valuation-from-goldman-sachs/",
+      "topics": [
+        "funding",
+        "infra"
+      ]
+    },
+    {
+      "n": 20,
+      "title": "CoreWeave 完成 43 亿美元投资级延迟提取定期贷款，以长期客户合同为支撑扩大 AI 基础设施",
+      "date": "2026-12-15",
+      "summary": "Unite.AI 12月15日报道，CoreWeave已完成一笔43亿美元的投资级延迟提取定期贷款（DDTL），该贷款由其与一家投资级客户签订的长期合同作为支持。CoreWeave在12月14日的公告中表示，此项融资将用于支持其AI基础设施建设与扩展的持续推进。CoreWeave此前在投资者关系页面称，其融资策略是为既有的订单积压提供资金，覆盖至2027年。",
+      "sourceName": "Unite.AI",
+      "sourceUrl": "https://www.unite.ai/coreweave-closes-4-3b-delayed-draw-term-loan-to-expand-ai-infrastructure",
+      "topics": [
+        "infra",
+        "funding"
+      ]
+    },
+    {
+      "n": 21,
+      "title": "甲骨文 2027 财年二季度营收 221 亿美元超预期，称 2027 至 2030 财年 AI 投资资金已全部落实",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，甲骨文公布2027财年第二季度业绩：营收同比增长38%至221亿美元，高于华尔街预估的213亿美元；净利润略低于50亿美元，同比减少19%，原因是上年同期包含出售Ampere股份带来的27亿美元税前一次性收益。公司重申2027财年全年营收超900亿美元的指引，并表示2027至2030财年的投资资金已全部落实，阿比林的吉瓦级AI数据中心园区已提前竣工。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/857.htm",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 22,
+      "title": "Cloudflare 与一家未具名的美国头部 AI 企业达成超 86 亿美元 7 年期 CPU 算力交易",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，Cloudflare当地时间12月14日宣布，与一家未具名的美国头部AI企业达成一项总额超86亿美元的7年期CPU计算基础设施交易，由79亿美元的基本合同和超7.5亿美元的扩展选项构成。Cloudflare预计在2027年第二季度末交付首期45%的容量，并在2027年末完成全面部署。公司预计因此新增约23亿美元资本支出，其中约一半落在本季度。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/852.htm",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 23,
+      "title": "Azure 故障刚恢复，微软多个 Microsoft 365 服务再次宕机，Teams 与网页版 Office 受影响",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，微软在当地时间周一解决Azure的周末宕机问题后，又表示正在调查一起导致多个Microsoft 365服务瘫痪的新问题，目前大多数故障报告来自欧洲。受影响的服务包括Teams、SharePoint Online、OneDrive企业版、网页版Office、Microsoft 365管理中心及Microsoft Graph，完整影响范围仍在调查中，Outlook暂未受影响。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/829.htm",
+      "topics": [
+        "infra",
+        "business"
+      ]
+    },
+    {
+      "n": 24,
+      "title": "NVIDIA 称 TensorRT LLM 在 MLPerf Training v6.1 强化学习基准中取得 Vera Rubin 最快训练成绩",
+      "date": "2026-12-15",
+      "summary": "NVIDIA技术博客12月15日发文称，在MLPerf Training v6.1的GRPO基准测试中，采用TensorRT LLM作为rollout（推理生成）引擎的提交方案，在NVIDIA Vera Rubin平台上以56、64和1024三种GPU规模均取得最快训练成绩。该基准基于Qwen3.5 397B模型开展强化学习训练，官方指出在大规模强化学习中，rollout环节往往是训练的瓶颈所在。",
+      "sourceName": "NVIDIA Technical Blog",
+      "sourceUrl": "https://developer.nvidia.com/blog/nvidia-tensorrt-llm-delivers-fastest-mlperf-v6-1-rl-training-on-nvidia-vera-rubin",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 25,
+      "title": "日经：SK 海力士拟在日本建设首座晶圆厂，投资额预计达数千亿日元",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日援引《日本经济新闻》报道，全球第二大存储芯片制造商SK海力士计划在日本建设其首座晶圆厂，投资额预计达数千亿日元。随着AI需求增长，SK海力士希望通过此次扩张进一步靠近材料和设备供应商，并计划在东京地区设立研发中心。SK海力士在回应路透社时表示，公司正考虑包括增设生产基地在内的多项措施，以提升存储业务竞争力，目前具体方案尚未确定。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/849.htm",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 26,
+      "title": "Omdia 预测 2026 年全球半导体收入达 1.9 万亿美元，存储器集成电路突破 1 万亿美元",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，Omdia发布预测称，2026年全球半导体收入将达到1.9万亿美元，其中存储器集成电路（IC）收入将突破1万亿美元。该机构指出，2026年第三季度存储器IC已连续第二个季度占据半导体总营收的一半以上，远高于四分之一的历史平均水平。收入前十的半导体公司贡献了整体营收的78%，其中六家为存储器厂商；三星电子、英伟达、SK海力士、美光四家合计营收占比接近六成。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/848.htm",
+      "topics": [
+        "chips",
+        "business"
+      ]
+    },
+    {
+      "n": 27,
+      "title": "Kara 获 820 万美元种子轮融资，用实验室培育钻石为 AI 芯片散热",
+      "date": "2026-12-15",
+      "summary": "TechCrunch 12月15日报道，初创公司Kara获得820万美元种子轮融资，Initialized Capital领投，Paul Graham等天使投资人参与。该公司致力于以实验室培育的钻石为AI芯片散热。TechCrunch指出，AI芯片散热已成为当前行业中最顽固、也最昂贵的瓶颈之一；另有报道称，Kara计划利用本轮融资在内部生产钻石热扩展片（heat spreaders）。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/14/kara-raises-8-2m-to-cool-ai-chips-with-lab-grown-diamonds/",
+      "topics": [
+        "chips",
+        "funding"
+      ]
+    },
+    {
+      "n": 28,
+      "title": "Antares Nuclear 5 个月内累计融资 9.35 亿美元，AI 电力需求持续上升",
+      "date": "2026-12-15",
+      "summary": "TechCrunch 12月15日报道，核裂变初创公司Antares Nuclear在不到5个月的时间里累计融资9.35亿美元，其中最新公布的是一笔4.65亿美元的D轮融资。TechCrunch称，在AI电力需求持续上升的背景下，这轮融资将用于推进该公司建造小型模块化反应堆（SMR）的计划，其服务对象为美国军方。",
+      "sourceName": "TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/14/antares-nuclear-has-raised-935m-in-less-than-5-months-as-ai-power-demand-continues-to-rise/",
+      "topics": [
+        "infra",
+        "funding"
+      ]
+    },
+    {
+      "n": 29,
+      "title": "Kodiak AI 在得州公共高速启动每日无人货运，安全员撤出、为宜家运送货物",
+      "date": "2026-12-15",
+      "summary": "The Verge 12月15日报道，Kodiak AI已正式将长途半挂卡车上的安全员撤出，在公共高速公路上启动每日无人货运业务，为宜家（Ikea）在达拉斯与休斯敦之间运输货物。首次运行于12月5日完成，此前公司历经四年、80万英里和近1400趟载荷的有人监督测试。The Verge称，自重8万磅的无人半挂卡车已正式行驶在得克萨斯州的公共高速上。",
+      "sourceName": "The Verge",
+      "sourceUrl": "https://www.theverge.com/transportation/1055949/kodiak-ai-driverless-trucks-ikea-freight-texas",
+      "topics": [
+        "embodied-ai",
+        "apps"
+      ]
+    },
+    {
+      "n": 30,
+      "title": "路透社：微软 IIS 漏洞被利用，美国近 80 个联邦、州和地方政府机构遭新一轮 AI 辅助攻击",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日援引路透社报道，微软软件曝出安全漏洞后，美国国家航空航天局（NASA）、能源部、专利商标局以及其他近80个联邦、州和地方政府机构遭遇新一轮黑客攻击，攻击者在过程中使用了AI工具。此次攻击利用的是微软互联网信息服务（IIS）近期曝光的漏洞。追踪此次活动的网络安全公司SocRadar CEO表示，有了AI，攻击者的行动速度最高可达过去的100倍。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/828.htm",
+      "topics": [
+        "security"
+      ]
+    },
+    {
+      "n": 31,
+      "title": "英特尔 CTO 发文示警：运行在传统计算机上的先进 AI 模型可能比量子计算机更早削弱现有加密体系",
+      "date": "2026-12-15",
+      "summary": "IT之家12月15日消息，英特尔首席技术官Pushkar Ranade于12月14日发布博文指出，密码学领域正面临一种新的紧迫威胁。业界过去十余年一直为量子计算机破解RSA、Diffie-Hellman和ECDSA等主流加密算法做准备，并开发出后量子密码学（PQC）算法；但过去几周的相关消息显示，运行在传统计算机上的先进AI模型可能比量子计算机更早削弱现有加密体系。",
+      "sourceName": "IT之家",
+      "sourceUrl": "https://www.ithome.com/1/041/815.htm",
+      "topics": [
+        "security",
+        "research"
+      ]
+    },
+    {
+      "n": 32,
+      "title": "Vite 开发服务器严重漏洞 CVE-2026-140097 被在野利用，窃取 Claude Code、Codex 等工具凭证",
+      "date": "2026-12-15",
+      "summary": "AI Weekly 12月15日报道，攻击者正在利用前端构建工具Vite开发服务器的一项严重漏洞植入后门，以搜寻AI编程工具的开发者凭证。The Hacker News此前披露，该漏洞编号为CVE-2026-140097，CVSS评分9.1，目前已出现在野利用；受影响的目标包括Claude Code、Codex、Gemini CLI等AI编程工具的登录凭证。",
+      "sourceName": "AI Weekly",
+      "sourceUrl": "https://aiweekly.co/alerts/vite-flaw-harvests-claude-code-codex-gemini-cli-credentials",
+      "topics": [
+        "security"
+      ]
+    }
+  ]
+}
