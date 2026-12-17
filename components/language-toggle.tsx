@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { MouseEvent } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useSyncExternalStore, type MouseEvent } from "react";
 import { getChrome } from "@/lib/chrome";
 import {
   LOCALE_COOKIE,
   counterpartHref,
   localeFromPathname,
+  otherLocale,
   type Locale,
 } from "@/lib/i18n";
 
@@ -19,40 +19,59 @@ function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax${secure}`;
 }
 
-/**
- * Switches the current page to its counterpart and remembers the choice.
- *
- * The switch is a full document load on purpose: the two editions have different
- * root layouts, and the middleware needs to see the new cookie on the request. The
- * plain href keeps the control working without JavaScript (the preference is just
- * not stored). Chinese-only detail pages have no counterpart, so it renders nothing.
- */
 export function LanguageToggle() {
   const pathname = usePathname();
   const target = counterpartHref(pathname);
-  const current = localeFromPathname(pathname);
-  const copy = getChrome(current).language;
-
   if (target === null) return null;
-  const targetLocale: Locale = current === "en" ? "zh" : "en";
 
-  function onClick(event: MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault();
-    rememberLocale(targetLocale);
-    // Keep news filters: date/source/keyword mean the same thing in both editions.
-    window.location.assign(`${target}${window.location.search}`);
+  // Dynamic pages render the full query on the server. Static pages keep a
+  // working link until hydration supplies the browser's query (e.g. ?lab=).
+  const props = { href: target, locale: localeFromPathname(pathname) };
+  return (
+    <Suspense fallback={<ToggleLink {...props} />}>
+      <QueryToggleLink {...props} />
+    </Suspense>
+  );
+}
+
+type ToggleLinkProps = { href: string; locale: Locale };
+
+// useSearchParams already subscribes to router and History API changes.
+const subscribe = () => () => {};
+
+function QueryToggleLink({ href, locale }: ToggleLinkProps) {
+  const params = useSearchParams();
+  // Only the dynamic editions know the query at render time. Match the static
+  // HTML during hydration, then use the browser's exact query on every route.
+  const dynamic = href.endsWith("/news") || href.endsWith("/reports");
+  const search = useSyncExternalStore(
+    subscribe,
+    () => window.location.search,
+    () => dynamic && params.size ? `?${params}` : "",
+  );
+  return <ToggleLink href={href + search} locale={locale} />;
+}
+
+function ToggleLink({ href, locale }: ToggleLinkProps) {
+  const copy = getChrome(locale).language;
+  function activate(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 && event.button !== 1) return;
+    rememberLocale(otherLocale(locale));
+    // A filter can change the URL just before React commits the new href.
+    event.currentTarget.search = window.location.search;
   }
 
+  // Use a full document load across root layouts so the proxy sees the cookie.
   return (
-    <Link
-      href={target}
-      prefetch={false}
-      onClick={onClick}
+    <a
+      href={href}
+      onClick={activate}
+      onAuxClick={activate}
       aria-label={copy.toggleAria}
       title={copy.toggleAria}
       className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] px-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
     >
       {copy.toggleLabel}
-    </Link>
+    </a>
   );
 }

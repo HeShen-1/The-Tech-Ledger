@@ -5,7 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { getDigestDates, getDigest, type Digest, type DigestItem } from "@/lib/digest";
 
 interface PageProps {
-  params: { date: string; n: string };
+  params: Promise<{ date: string; n: string }>;
 }
 
 /** 条目在构建时全部枚举，未知路径直接 404（避免软 404 被缓存） */
@@ -28,7 +28,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const found = findItem(params.date, Number(params.n));
+  const { date, n } = await params;
+  const found = findItem(date, Number(n));
   if (!found) return { title: "Not Found — The Tech Ledger" };
   return {
     title: `${found.item.title} — The Tech Ledger News`,
@@ -37,9 +38,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function DigestItemPage({ params }: PageProps) {
-  const n = Number(params.n);
+  const { date, n: rawN } = await params;
+  const n = Number(rawN);
   if (!Number.isInteger(n) || n < 1) notFound();
-  const found = findItem(params.date, n);
+  const found = findItem(date, n);
   if (!found) notFound();
   const { digest, item } = found;
 

@@ -4,11 +4,11 @@
 
 **所有值得印刷的科技新闻。**
 
-一份面向软件工程与 AI 研究的数字大报 —— 它盯着 GitHub、Hacker News、arXiv 和工程博客，给真正在动的东西排序，并亲手写出社论。
+一份面向软件工程与 AI 研究的数字大报 —— 它盯着 GitHub Trending、arXiv 和 Hugging Face，给真正在动的东西排序，并亲手写出社论。
 
 [![在线地址](https://img.shields.io/badge/live-the--tech--ledger.vercel.app-black?style=flat-square&logo=vercel&logoColor=white)](https://the-tech-ledger.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/HeShen-1/The-Tech-Ledger/ci.yml?label=ci&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/HeShen-1/The-Tech-Ledger/actions)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D2211D?style=flat-square)](LICENSE)
@@ -49,8 +49,8 @@
 
 **热点版**
 
-- 四源合一排序流 —— GitHub Trending、Hacker News、工程博客、arXiv
-- 按源衰减（半衰期 6h / 12h / 48h / 168h），而非一个全局分数
+- 排序流汇集三个公开来源，分别为 GitHub Trending、arXiv 和 Hugging Face
+- 三个来源的半衰期分别为 6、168、24 小时
 - 跨源去重：URL 归一化 + 标题 Levenshtein 相似度
 - 来源筛选与金银铜排序，配实时跑马灯与来源健康面板
 
@@ -63,29 +63,28 @@
 
 **每日 AI 日报**
 
-- 已刊发 72 期，每天一个 JSON 文件
+- 每期日报对应一个 JSON 文件
 - 每条都有独立阅读页（`/digest/[date]/[n]`），附原始来源
 - RSS：[`/feed/digest.xml`](https://the-tech-ledger.vercel.app/feed/digest.xml)
-- 由脚本发布：markdown → JSON → 提交 → 推送 → 部署
+- 发布脚本将 Markdown 转成 JSON，创建 PR 供校验和合并
 
 **工程卫生**
 
-- 每日 KV 缓存，TTL 到 UTC 零点；在途请求去重，冷启动不会放大上游调用
+- 信号和市场数据的 KV 缓存在下一个 UTC 整点过期。同一数据流的并发请求在缓存未命中时共用一次抓取。
 - 缓存过期兜底 —— 单个来源挂掉只会降级页面，不会把页面打崩
-- 每次推送都跑 CI：`tsc --noEmit`、`next lint`、`next build`、`npm audit`、Gitleaks 密钥扫描
+- 向 `main` 推送或提交以它为目标的 PR 时，CI 将 `npm run check` 中的各步骤、日报校验和 Gitleaks 扫描作为阻断检查。`npm audit` 仅作提示。
 
 ## 技术栈
 
 | 层 | 选择 |
 |---|---|
-| 框架 | Next.js 14（App Router、RSC、Route Handlers） |
+| 框架 | Next.js 16 App Router、React 19、Node.js 22.x（最低 22.18.0） |
 | 语言 | TypeScript 5，strict |
 | 样式 | Tailwind CSS 3.4 + 自定义 CSS 变量 |
 | 动效 | Framer Motion 11 |
-| 缓存 | Vercel KV（Redis） |
-| 抓取 | [Firecrawl](https://firecrawl.dev) |
-| 搜索 | [Tavily](https://tavily.com) |
-| 语义 | [Exa](https://exa.ai) |
+| 缓存 | Upstash Redis（`@vercel/kv` 客户端） |
+| 信号来源 | GitHub Trending、arXiv、Hugging Face（无需密钥） |
+| 站内搜索 | 构建时生成 `/search-index.json` |
 | 社论 | [DeepSeek](https://api-docs.deepseek.com)（`deepseek-flash`） |
 | 图标 | [Lucide](https://lucide.dev) |
 | 托管 | Vercel |
@@ -94,52 +93,57 @@
 
 ```
 浏览器
-  └─ Next.js SSR（App Router）
+  └─ Next.js 16 App Router
        ├─ getTrending()  →  KV 命中？ ── 是 ─→ 渲染
        │                     │ 否
-       │                     └→ Promise.allSettled(Firecrawl, Tavily, Exa)
+       │                     └→ Promise.all(GitHub Trending, arXiv, Hugging Face)
        │                          → 去重 → 时效衰减排序 → 写 KV
        ├─ lib/digest.ts  →  content/digest/*.json  →  /news、/digest/…、RSS
        └─ lib/reports.ts →  KV 快照 + DeepSeek  →  /reports、周报、月报
 ```
 
-快照由「刊发」触发：digest 的 PR 合并后，`report-on-publish.yml` 用 Bearer token 调 `POST /api/reports/snapshot`。没有 cron——一次刊发，一份报告。
+中英首页和 Signals 页均使用每小时重新验证的 ISR（3600 秒）。新闻页按请求渲染，语言切换链接带当前筛选条件。发布页保持静态生成，水合后链接才带上 `?lab=`。运行在 Node.js 上的 `proxy.ts` 会拦截非法报告日期，仅在已保存的语言偏好与当前镜像页不一致时才重定向。
+
+日报刊发触发快照。`digest-auto-merge.yml` 在合并日报 PR 后调用 `POST /api/reports/snapshot`。`report-on-publish.yml` 处理 `main` 上的日报推送及手动补跑。没有定时任务。
 
 ## 快速开始
 
-**前置条件：** Node.js 20+（CI 用 22）与 npm。
+使用 npm 和 **Node.js 22.x（最低 22.18.0）**，与 CI 保持一致。测试通过 Node.js 内置的类型剥离功能直接运行 TypeScript。`engines.node` 还会覆盖 Vercel 项目设置，将构建和运行环境限定在 Node.js 22.x。
+
+[Next.js 已支持 ESLint 10](https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command)。`eslint-config-next` 引入的三个插件仍只声明兼容到 ESLint 9。npm 的 `overrides` 仅适用于该配置下列出的插件版本。各插件声明支持 ESLint 10 后，可逐项移除对应配置并运行 `npm ci --strict-peer-deps` 和 `npm run lint` 验证。
 
 ```bash
 git clone https://github.com/HeShen-1/The-Tech-Ledger.git
 cd The-Tech-Ledger
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
 打开 [http://localhost:3000](http://localhost:3000)。
 
-没有任何密钥也能跑 —— 页面正常渲染，只是信号为零，不会报错。要看到真实数据再填密钥：
+本地构建和渲染无需密钥。网络受限时，部分公开来源可能不可用。[可选的 Node.js 代理配置](docs/RUNBOOK.md#2-local-proxy-development-only)要求在 22.x 系列中使用 22.21.0 或更高版本。按需配置以下服务。
 
 | 变量 | 必需 | 用途 |
 |---|:---:|---|
-| `FIRECRAWL_API_KEY` | 取 GitHub 时 | 抓取 GitHub Trending |
-| `TAVILY_API_KEY` | 取搜索时 | Hacker News 与博客搜索 |
-| `EXA_API_KEY` | 取语义时 | 语义发现 |
 | `DEEPSEEK_API_KEY` | 生成社论时 | 社论生成 |
 | `REFRESH_TOKEN` | 手动刷新时 | 保护热点手动刷新 |
 | `CRON_SECRET` | 生成报告时 | 刊发触发的快照接口 Bearer token |
-| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | 要缓存时 | 由 Vercel KV 自动注入；缺失则无缓存运行 |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | 使用 KV 时 | 小时级数据缓存和报告存储 |
 
 ## 命令
 
 | 命令 | 作用 |
 |---|---|
 | `npm run dev` | 开发服务器，:3000 |
-| `npm run build` | 生产构建（601 个预渲染页面） |
+| `npm run build` | 生产构建，为每条已刊发的日报条目生成静态详情页 |
 | `npm start` | 启动生产构建 |
-| `npm run lint` | 通过 `next lint` 跑 ESLint |
+| `npm run lint` | ESLint 10 CLI，使用 Next.js Core Web Vitals 规则 |
 | `npx tsc --noEmit` | 类型检查 |
+| `npm test` | 独立运行 Node.js 测试，无需构建 |
+| `npm run test:production` | 在 `npm run build` 后检查构建产物及本地生产服务的 HTTP 响应 |
+| `npm run check` | 类型检查 → 代码检查 → 单元测试 → 生产构建 → 生产回归测试 |
+| `npm run validate:digest` / `npm run validate:releases` | 分别校验日报和模型发布数据 |
 
 日报发布（维护者用）：
 
@@ -150,11 +154,14 @@ bash scripts/publish-digest.sh path/to/digest.md
 ## 项目结构
 
 ```
-app/                  路由：/、/news、/digest、/feed、/reports、/about、/api
+app/                  App Router 页面及路由处理器，含中文和 /en 英文版
+proxy.ts              报告参数校验和语言重定向（Node.js）
+eslint.config.mjs     ESLint 扁平配置
+tests/                单元测试和构建后的生产检查
 components/           导航、报头、跑马灯、信号卡、日历、社论展示
 lib/
   aggregator.ts       抓取 → 去重 → 排序 → 缓存
-  sources.ts          Firecrawl / Tavily / Exa 客户端
+  sources.ts          GitHub Trending、arXiv 和 Hugging Face 客户端
   dedup.ts            URL 归一化 + 标题相似度
   ai-summary.ts       DeepSeek 社论生成
   reports.ts          快照采集 + 周报/月报合成
@@ -185,9 +192,9 @@ docs/                 PRD、架构、agent 文档
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/HeShen-1/The-Tech-Ledger)
 
 1. 把仓库导入 Vercel —— 会自动识别 Next.js 预设。
-2. 接一个 KV 存储（Dashboard → Storage → KV），`KV_*` 变量会自动注入。
-3. 配置 `FIRECRAWL_API_KEY`、`TAVILY_API_KEY`、`EXA_API_KEY`、`DEEPSEEK_API_KEY` 与 `REFRESH_TOKEN`。
-4. 在仓库 Secrets 里加 `CRON_SECRET`（与 Vercel 环境变量一致），可选加 `SITE_URL`。
+2. 从 [Vercel Marketplace](https://vercel.com/docs/redis) 接入 Upstash Redis。检查项目环境变量，确保 REST 地址和令牌分别映射到 `@vercel/kv` 客户端读取的 `KV_REST_API_URL` 和 `KV_REST_API_TOKEN`。
+3. 为社论、手动刷新和快照分别配置 `DEEPSEEK_API_KEY`、`REFRESH_TOKEN` 和 `CRON_SECRET`。
+4. 在仓库 Secrets 中设置相同的 `CRON_SECRET`，需要时在仓库 Variables 中设置 `SITE_URL`。
 
 每次推送到 `main` 都会构建并部署；digest 合并还会触发供 `/reports` 使用的快照。
 
@@ -195,7 +202,7 @@ docs/                 PRD、架构、agent 文档
 
 - Issue 记在 [GitHub Issues](https://github.com/HeShen-1/The-Tech-Ledger/issues)（`gh issue create`）。
 - 先读 [`AGENTS.md`](AGENTS.md) —— 里面记着设计铁律、缓存不变量和两条容易被破坏的数据管道。
-- 开 PR 之前：`npx tsc --noEmit && npm run lint && npm run build`。
+- 开 PR 前运行 `npm run check`。
 - `content/digest/**` 是只追加的生产数据，不要改写已刊发的期数。
 
 ## 许可证
@@ -204,4 +211,4 @@ docs/                 PRD、架构、agent 文档
 
 ## 致谢
 
-站在 [Firecrawl](https://firecrawl.dev)、[Tavily](https://tavily.com)、[Exa](https://exa.ai)、[DeepSeek](https://www.deepseek.com) 和 [Vercel](https://vercel.com) 的肩膀上。
+早期版本使用了 [Firecrawl](https://firecrawl.dev)、[Tavily](https://tavily.com)、[Exa](https://exa.ai)。也感谢 [DeepSeek](https://www.deepseek.com) 和 [Vercel](https://vercel.com)。

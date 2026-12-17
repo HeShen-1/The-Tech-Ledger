@@ -6,8 +6,8 @@
  * Report pages) stay Chinese-only, so `basePathFromPathname` returns null for them and
  * everything downstream (redirects, toggle, hreflang) simply does nothing.
  *
- * Pure module: no `next/*` and no `node:*`. The middleware runs on the edge runtime
- * and the toggle is a client component, so both import from here.
+ * Pure module: no `next/*` and no `node:*`. Both the request proxy and the client-side
+ * language toggle import from here.
  */
 
 export const LOCALES = ["zh", "en"] as const;

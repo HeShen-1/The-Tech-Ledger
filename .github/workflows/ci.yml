@@ -34,6 +34,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Production regressions
+        run: npm run test:production
+
   digest:
     name: Digest schema
     runs-on: ubuntu-latest

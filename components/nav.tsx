@@ -51,7 +51,7 @@ export function Nav({ locale }: { locale: Locale }) {
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-0 left-0 right-0 z-40"
+      className="fixed top-0 left-0 right-0 z-40 [@media(scripting:none)]:!transform-none [@media(scripting:none)]:!opacity-100"
       style={{
         backgroundColor: "#F9F9F7",
         backgroundImage: `url('/cardboard-flat.png')`,

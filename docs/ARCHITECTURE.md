@@ -1,18 +1,20 @@
 # The Tech Ledger — Architecture
 
-> Current as of 2026-11-29. Vocabulary follows `GLOSSARY.md`; the agent-facing contract is `AGENTS.md`. This document describes the code as it is today.
+> This document describes the repository. Vocabulary follows `GLOSSARY.md` and the agent-facing contract is `AGENTS.md`.
 
 ## 1. Overview
 
-The Tech Ledger is a daily technology ledger presented as a print broadsheet. A **Front Page** is built from that day's **Digest Issue**: masthead, one lead **Digest Item**, a few secondary Items, **The Wire** (ranked **Signals**), **Markets** (Market Entries), and the Inside Index. When today has no Digest Issue the Front Page falls back to the latest issue and says so; it never shows a placeholder story. **The Wire** is computed from three public, zero-key **Sources** — GitHub Trending, arXiv, Hugging Face. **Model Releases** is a hand-curated archive in git. A **Report** for a day is created only when that day's Digest Issue is **Published**: one Publish, one Report. Nothing is "live" in the streaming sense; the nav's LIVE badge is decorative. Current content: 72 Digest Issues containing 591 Digest Items; 172 Model Releases across five year files (2022–2026); 12 controlled **Topic** keys in `content/topics.json`. The build prerenders 591 Digest Item pages; no other page total is claimed here, because it depends on which mirrored and system routes a build emits.
+The Tech Ledger is a daily technology ledger presented as a print broadsheet. A **Front Page** is built from that day's **Digest Issue**: masthead, one lead **Digest Item**, a few secondary Items, **The Wire** (ranked **Signals**), **Markets** (Market Entries), and the Inside Index. When today has no Digest Issue the Front Page falls back to the latest issue and says so; it never shows a placeholder story. **The Wire** is computed from three public, zero-key **Sources** — GitHub Trending, arXiv, Hugging Face. **Model Releases** is a hand-curated archive in git. A **Report** for a day is created only when that day's Digest Issue is **Published**: one Publish, one Report. Nothing is "live" in the streaming sense; the nav's LIVE badge is decorative. The build prerenders one detail page per published Digest Item. The archive determines the count.
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 14 App Router; server components plus route handlers; two root layouts in route groups |
+| Framework | Next.js 16 App Router and React 19 with Server Components, route handlers and two root layouts in route groups |
+| Runtime | Node.js 22.x, starting at 22.18.0 (`engines.node`) |
+| Lint | ESLint 10 CLI, flat config in `eslint.config.mjs` with Next.js Core Web Vitals rules |
 | Language | TypeScript 5, strict; `import type`; no `any` |
 | Styling | Tailwind CSS 3.4 plus design tokens and utility classes in `app/globals.css` |
 | Motion | Framer Motion 11 (transform/opacity only) |
-| Cache | Redis-compatible KV through the deprecated `@vercel/kv` client |
+| Cache | Upstash Redis via the deprecated `@vercel/kv` client |
 | Sources | Three zero-key endpoints: GitHub Trending HTML, the arXiv export API (Atom), the Hugging Face models API (JSON). No paid scrape or search API is called |
 | Markets | Unofficial THS hot list and Eastmoney index quotes, filtered by a concept allow-list kept as content |
 | Editorial | DeepSeek `deepseek-flash`; `DEEPSEEK_MODEL` overrides the model id |
@@ -36,24 +38,24 @@ Four planes, deliberately separate; ADR-0003 sets the boundary that Redis holds 
                 visitor (zh unprefixed, en under /en)
                               |
                 +-------------v--------------+
-                |  middleware.ts: report     |
-                |  date/week/month -> 404;   |
+                |  proxy.ts (Node.js)        |
+                |  bad report key -> 404     |
                 |  ledger-lang -> 307 on a   |
                 |  mirrored route only       |
                 +-------------+--------------+
                               |
 +-----------------------------v----------------------------------------+
-|  Next.js 14 App Router on Vercel Hobby                               |
-|  static / ISR: /, /en, /signals, /en/signals (3600 s), /releases,     |
-|    /reports, /about, /api, /en mirrors      dynamic: /news,          |
-|    /reports/[date], /reports/weekly|monthly  handlers: /api/*,        |
-|    /feed/digest.xml, /search-index.json                              |
+|  Next.js 16 App Router on Vercel Hobby                               |
+|  ISR (3600 s): /, /en, /signals, /en/signals                         |
+|  static: /releases, /about, /api and mirrors, Digest Item pages      |
+|  dynamic: /news, /reports, their mirrors and Report detail pages     |
+|  handlers: /api/*, /feed/digest.xml, /search-index.json              |
 +----+----------------+----------------+---------------------+---------+
      |                |                |                     |
 +----v-------+  +-----v------+  +------v------+   +----------v---------+
 | KV hourly  |  | KV Reports |  | git content |   | build-time index   |
-| trending:* |  | daily:*    |  | digest/     |   | 763 records        |
-| markets:*  |  | weekly:*   |  | releases/   |   | (591 + 172)        |
+| trending:* |  | daily:*    |  | digest/     |   | Digest Items       |
+| markets:*  |  | weekly:*   |  | releases/   |   | and Model Releases |
 | last/health|  | monthly:*  |  | markets.json|   |                    |
 |            |  | dates set  |  | topics.json |   |                    |
 +----+-------+  +-----^------+  +-------------+   +--------------------+
@@ -82,7 +84,7 @@ Every page is a server component that reads through `lib/` and passes plain prop
 | `/reports` | Dynamic per request | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | Calendar plus the live "Today's Report" panel; reads the Wire (no-store fetches) and KV snapshots on request |
 | `/en/reports` | Dynamic per request | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | English chrome around the same Reports component |
 | `/about`, `/api`, `/en/about`, `/en/api` | Static | none | Prose pages; `/api` documents the five upstream endpoints |
-| `/digest/[date]/[n]` | SSG | `generateStaticParams` over every Item, `dynamicParams = false` | 591 prerendered pages; an unknown path is a real 404 |
+| `/digest/[date]/[n]` | SSG | `generateStaticParams` over every Item, `dynamicParams = false` | One page per Item, with HTTP 404 for unknown paths |
 | `/reports/[date]` | Dynamic | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | One day's Snapshot; today without one renders the live Wire, labelled not yet published; any other date without one is 404 |
 | `/reports/weekly/[week]`, `/reports/monthly/[month]` | Dynamic | `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | ISO-week / calendar-month rollups; 404 when absent or the key is invalid |
 | `/feed/digest.xml` | Static handler | `dynamic = "force-static"` | RSS over every Digest Item; `Cache-Control: public, max-age=3600` |
@@ -93,7 +95,11 @@ Every page is a server component that reads through `lib/` and passes plain prop
 | `/api/reports/snapshot` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"`, `maxDuration = 60` | Publish-triggered Snapshot (`POST` and `GET`) |
 | `/api/reports/dates`, `/api/reports/[date]` | Handler | `runtime = "nodejs"`, `dynamic = "force-dynamic"`, `fetchCache = "force-no-store"` | Dates with a Snapshot; one Snapshot plus its Editorial |
 
-`/reports` and `/en/reports` carry no `revalidate`/`dynamic` flag of their own; they read the Wire (whose Source fetches are `no-store`), Markets, `getSourceStatuses()` and `getReportDates()`, so Next opts them into per-request rendering. Both declare `fetchCache = "force-no-store"` so their KV reads cannot be poisoned by the Data Cache, exactly like every other KV-reading route (invariant 7). `next.config.mjs` declares two permanent redirects that keep retired links alive: `/status` → `/` (301) and `/search` → `/news` (301, query string carried, so `/search?q=...` lands on `/news?q=...`). `middleware.ts` runs before render on a fixed matcher (`/`, `/news`, `/signals`, `/releases`, `/about`, `/api`, `/reports`, `/reports/*`, `/en`, `/en/*`) and returns a plain 404 for a malformed or non-existent Report date, ISO week or month — `notFound()` inside a streamed page would flush the document with status 200. It cannot import `lib/reports.ts` (that pulls KV and `node:crypto`, unavailable in the edge runtime), so the date arithmetic is duplicated there on purpose.
+Both Reports indexes explicitly use `dynamic = "force-dynamic"`. They read the Wire, Source statuses and Report dates on each request. Like other KV readers, they declare `fetchCache = "force-no-store"`. The Front Page and Signals use this same fetch setting while retaining hourly page regeneration. `lib/render-time.ts` uses React `cache` to share one clock reading within each of those server renders.
+
+Next.js 16 supplies `params` and `searchParams` asynchronously. The News pages and metadata await the filters. Digest and Report detail pages and the single-Report API await their route parameters.
+
+`next.config.mjs` redirects `/status` to `/` and `/search` to `/news` with HTTP 301, preserving the query. The Node.js proxy in `proxy.ts` matches `/`, `/news`, `/signals`, `/releases`, `/about`, `/api`, `/reports` and its subpaths, and `/en` and its subpaths. It rejects malformed or calendar-invalid Report dates, ISO weeks and months with HTTP 404 before streaming starts. Page-level `notFound()` can otherwise leave a streamed response with status 200.
 
 ## 5. Signals pipeline (The Wire)
 
@@ -172,7 +178,7 @@ producer markdown (external)
 
 `lib/digest.ts` (`getDigestDates`, `getDigest`, `getAllDigests`, `getDigestItem`, `digestItemHref`) is read by the Front Page, `/news`, `/digest/[date]/[n]`, `/feed/digest.xml` and the Snapshot path. `next.config.mjs` lists `content/digest/**` in `outputFileTracingIncludes` for `/`, `/news`, `/en`, `/en/news`, `/reports/**` and `/api/reports/**`; without it runtime readers lose the archive in the serverless bundle.
 
-The archive is append-only: editing a published issue is forbidden. ADR-0004, the single sanctioned Topics backfill, was **withdrawn before it ran**, so the archive was never rewritten. The newest issue (`2026-11-29`, 10 Items) carries 1–3 Topics per Item; the 71 earlier issues (581 Items) carry none. The validator requires Topics on new issues and permits their absence on pre-existing ones. No page reads `topics` yet.
+The archive is append-only: editing a published issue is forbidden. ADR-0004, the single sanctioned Topics backfill, was **withdrawn before it ran**, so the archive was never rewritten. The validator requires Topics on new issues and permits their absence on pre-existing ones. No page reads `topics` yet.
 
 ## 8. Reports pipeline
 
@@ -206,15 +212,15 @@ The index is produced by the build from the same commit that renders the pages (
 
 | Piece | Where | Behaviour |
 |---|---|---|
-| Builder | `lib/search.ts` | `buildSearchIndex()` = `toSearchItems(getAllDigests())` + `toReleaseSearchItems(getReleases())` |
+| Builder | `lib/search.ts` | `buildSearchIndex()` combines `buildDigestSearchItems()` with `toReleaseSearchItems(getReleases())` |
 | Payload | `lib/search-types.ts` | `{ version, items }`; Digest records carry `date`, `n`, `title`, `summary` (140 chars), `sourceName`; Release records carry `slug`, `date`, `model`, `lab`, `type`, `openWeights` and both language notes (160 chars each) |
 | Version | `lib/search-types.ts` | `SEARCH_INDEX_VERSION = 2`; bump when the item shape changes |
 | Budget | `lib/search.ts` | `MAX_INDEX_BYTES = 1_000_000`; exceeding it throws during the build rather than shipping a slow overlay |
-| Endpoint | `app/search-index.json/route.ts` | `force-static`; 763 records at the time of writing (591 Digest Items + 172 Model Releases) |
+| Endpoint | `app/search-index.json/route.ts` | `force-static`, one record per Digest Item and Model Release |
 | Client | `components/search-overlay.tsx` | Fetches `${SEARCH_INDEX_PATH}?v=2` on first open, caches for the page session, rejects a payload whose `version` differs |
 | Scoring | `lib/search-query.ts` | Lowercase whitespace tokens; title hit scores `10 - min(index, 8)`, source/lab 4, summary 2; every token must match; ties go to the newer date |
 
-Results are grouped rather than flattened: Digest Items first, Model Releases second, each capped at `MAX_RESULTS_PER_GROUP = 10`, so one kind cannot crowd out the other. A Digest result links to `/digest/<date>/<n>`; a Release result deep-links to `/releases#<slug>`, or `/en/releases#<slug>` on the English edition — the same id the timeline card carries; on the Releases page itself the anchor only changes the hash. `/news` keeps its own inline search, Digest-only: it builds items with `toSearchItems(digests)`, narrows by `?date` when present, scores with the same `rankSearchItems`, groups hits by issue date, caps the rendered set at `NEWS_MAX_RESULTS = 80` and offers a Source filter derived from the matches.
+Results are grouped rather than flattened: Digest Items first, Model Releases second, each capped at `MAX_RESULTS_PER_GROUP = 10`, so one kind cannot crowd out the other. A Digest result links to `/digest/<date>/<n>`; a Release result deep-links to `/releases#<slug>`, or `/en/releases#<slug>` on the English edition — the same id the timeline card carries; on the Releases page itself the anchor only changes the hash. `/news` keeps its own inline search, Digest-only: it builds items with `buildDigestSearchItems(digests)`, narrows by `?date` when present, scores with the same `rankSearchItems`, groups hits by issue date, caps the rendered set at `NEWS_MAX_RESULTS = 80` and offers a Source filter derived from the matches.
 
 ## 10. Model Releases
 
@@ -238,8 +244,9 @@ Chinese is the default edition at the unprefixed URLs; English is additive under
 | Concern | Implementation |
 |---|---|
 | Locale mapping | `lib/i18n.ts`: `localeFromPathname` (`/en` and `/en/...` are English; everything else, including `/enigma`, is Chinese), `basePathFromPathname`, `localizedHref`, `counterpartHref` |
-| Toggle | `components/language-toggle.tsx` resolves `counterpartHref(usePathname())`, writes `ledger-lang` (one year, `path=/`, `samesite=lax`, `secure` on https, not HttpOnly — only the middleware reads it) and does a full document load to the counterpart while preserving the query string so `/news` filters survive. On a Chinese-only detail page `counterpartHref` is `null` and the toggle renders nothing |
-| Remembered preference | `middleware.ts` redirects a mirrored request with a 307 only when the cookie holds a different locale. No cookie (first visit) means no redirect: no browser-language sniffing, hence no redirect loop |
+| Toggle | `components/language-toggle.tsx` resolves `counterpartHref(usePathname())` and hides the link on Chinese-only details. Primary and middle clicks with JavaScript set `ledger-lang` for one year (`path=/`, `samesite=lax`, `secure` on HTTPS) before a full document load across root layouts |
+| Query | News and Reports include the query in server-rendered links. Static pages initially link to the other edition without filters. After hydration, `useSearchParams` tracks router and History API changes and `useSyncExternalStore` reads `window.location.search`, including `?lab=` on direct visits to Releases |
+| Remembered preference | `proxy.ts` returns a 307 with the query intact when a mirrored request conflicts with the saved language. First visits stay on the requested edition. Copying a link or opening a context menu leaves any existing preference in effect |
 | Alternates | `lib/hreflang.ts` `bilingualAlternates(locale, base, { query })` emits a self-canonical, `hreflang` `zh-CN`, `en` and `x-default` (Chinese), and keeps the site-wide RSS autodiscovery link; `/news` passes the current filter string so both sides advertise the same view |
 | Metadata | Each mirrored page exports `generateMetadata` resolving copy for its locale; the English Front Page describes the issue instead of pasting Chinese prose into an English description |
 | Copy | `lib/chrome.ts` holds nav, footer, search-overlay and toggle strings; `lib/page-copy.ts` holds Front Page, News, Signals, Markets and Releases copy. Unit-carrying formatters take the `Locale` (`formatHeat`) |
@@ -257,7 +264,7 @@ Seven invariants keep The Wire and Markets cheap and honest. Do not break them.
 4. **Per-Source normalisation.** Each Source is ranked 0–1 within itself before cross-Source comparison, then multiplied by its half-life decay; without it, GitHub star counts or a Hugging Face trending score would evict arXiv.
 5. **One availability guard.** `kvAvailable()` in `lib/cache.ts` is the single check every KV path uses. It accepts `KV_REST_API_URL` plus `KV_REST_API_TOKEN`, or the legacy `KV_URL`, and treats any configured value containing `xxx` as unprovisioned. Every read and write in `lib/cache.ts` and `lib/reports.ts` is guarded, so missing KV degrades the site instead of hanging it; failures are logged with `console.error` and swallowed, a read failure counting as a miss and a write failure still returning the built data.
 6. **UTC everywhere.** Hour keys, TTL boundaries, Report dates, ISO week keys, "today" checks and display formatting all use UTC; no server-local time enters a key or a comparison.
-7. **KV reads bypass the Next Data Cache.** `@vercel/kv` issues its REST calls through `fetch` with `cache: "default"`, and the Data Cache survives a deployment, so an early empty read can stick forever. Every page or route that reads KV on a request sets `fetchCache = "force-no-store"`. Two exceptions are deliberate: `/reports` reads KV only during static generation, and `/api/reports/snapshot` relies on `dynamic = "force-dynamic"` alone.
+7. **KV reads bypass the Next Data Cache.** Every KV-reading page and route handler sets `fetchCache = "force-no-store"`, including both Reports indexes and `/api/reports/snapshot`. This avoids reusing stale reads across requests or deployments. KV expiry and ISR control the data and page lifetimes separately.
 
 | Key | Contents | TTL | Writer |
 |---|---|---|---|
@@ -300,11 +307,11 @@ All date logic is UTC. `lib/reports.ts` owns the Report keys; `lib/news.ts` owns
 | `defaultIssueDate`, `isFallbackEdition` | `news.ts` | Today when it has an issue, else the newest; the second flips the "Not yet published" notice |
 | `issueNeighbours`, `issueNumber` | `news.ts` | Previous/next issue in a newest-first list; the issue's ordinal in the archive |
 
-`middleware.ts` duplicates the date, week and month validation for the pre-render 404 because the edge runtime cannot import `lib/reports.ts`. Weekly generation is triggered by a Snapshot on a Monday and covers the ISO week seven days earlier; monthly generation is triggered by a Snapshot on a month's last UTC day and covers that month. The Front Page, `/news` and the daily Report page all decide "today" from the same UTC string, so a visitor east or west of UTC never sees a different edition than the key names.
+`proxy.ts` keeps date, week and month validation local so the pre-render checks run without loading the KV dependencies of `lib/reports.ts`. Weekly generation is triggered by a Snapshot on a Monday and covers the ISO week seven days earlier; monthly generation is triggered by a Snapshot on a month's last UTC day and covers that month. The Front Page, `/news` and the daily Report page all decide "today" from the same UTC string, so a visitor east or west of UTC never sees a different edition than the key names.
 
 ## 15. API surface
 
-All route handlers export `runtime = "nodejs"`; the KV-reading ones also run `dynamic = "force-dynamic"` and `fetchCache = "force-no-store"` (the snapshot handler has only the former). `/feed/digest.xml` and `/search-index.json` are `force-static`.
+All route handlers export `runtime = "nodejs"`; the KV-reading ones also run `dynamic = "force-dynamic"` and `fetchCache = "force-no-store"`. `/feed/digest.xml` and `/search-index.json` are `force-static`.
 
 ### `GET /api/trending`
 
@@ -372,16 +379,18 @@ A static build artefact, not a route that reads storage:
 
 A push to `main` deploys production on Vercel Hobby. `vercel.json` carries the install/build/dev commands and security headers; it defines **no cron**.
 
-`.github/workflows/ci.yml` runs four jobs on every push to `main` and every pull request against it, all on Node 22:
+`.github/workflows/ci.yml` runs four jobs on every push to `main` and every pull request against it, with Node.js 22 for the npm jobs.
 
 | Job | Steps | Blocking |
 |---|---|---|
-| `check` | `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build` | Yes |
+| `check` | `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`, `npm run test:production` | Yes |
 | `digest` | `fetch-depth: 0`, fetch `origin/main`, then `node scripts/validate-digests.mjs` | Yes |
 | `audit` | `npm ci`, then `npm audit` with its exit status ignored | No (`continue-on-error: true`) |
 | `secret-scan` | Gitleaks over full history | Yes |
 
-`npm test` is Node's built-in runner over `tests/**/*.test.mjs`: the three Source parsers against checked-in fixtures, Markets parsing and allow-list filtering (including that vendor commentary never leaks), Wire election interleaving, the Releases schema and failure paths plus the real dataset, the search index (shape, size budget, anchors, grouping, language fields) and the bilingual toggle/hreflang mapping. `npm run validate:digest` and `npm run validate:releases` are the local dataset checks.
+`npm run check` runs the same sequence as the `check` job after installation. The production suite (`tests/production.mjs`) reuses the build. It compares prerendered pages with the published archive, checks hourly ISR and static Releases links, and starts a local production server on a loopback port to test Snapshot authorization, invalid Report paths, language redirects and News link queries.
+
+`npm test` runs independently of the build using Node's built-in runner over `tests/**/*.test.mjs`: the three Source parsers against checked-in fixtures, Markets parsing and allow-list filtering (including that vendor commentary never leaks), Wire interleaving, the Releases schema and failure paths plus the real dataset, the search index (shape, size budget, anchors, grouping, language fields) and the bilingual toggle/hreflang mapping. `npm run validate:digest` and `npm run validate:releases` are the local dataset checks.
 
 Two workflows run the automation. `digest-auto-merge.yml` listens for a completed `CI` run and merges only when the run succeeded, the event was a pull request and the head branch starts with `digest/`; it finds the open PR and runs `gh pr merge --squash --delete-branch`, then calls `POST /api/reports/snapshot` itself — not redundant, because the merge uses `GITHUB_TOKEN`, whose pushes do not trigger other workflows (GitHub's recursion guard), so publish-to-snapshot cannot rely on the push event. `report-on-publish.yml` listens for a push to `main` touching `content/digest/**` and can be dispatched by hand for a backfill: it requires the repository secret `CRON_SECRET`, uses the repository variable `SITE_URL` when set (defaulting to the live URL), and retries six times 45 seconds apart because the deployment may not be ready when the workflow starts, failing the job if no attempt returns `200` with `"ok":true`.
 
@@ -404,16 +413,16 @@ Configuration in use: `CRON_SECRET` (snapshot bearer), `SITE_URL` (repository va
 | Invalid digest JSON, Topics, or an edited published issue | The CI `digest` job fails; the PR cannot merge | No broken issue reaches `main` |
 | Malformed release entry, duplicate slug, wrong year file | `lib/releases.ts` throws at load, so `npm run build` fails | No deploy; the previous deployment keeps serving |
 | Search index over budget | `buildSearchIndex()` throws during the build | No deploy with a bloated overlay |
-| Invalid or unavailable route (bad date/week/month, past date without a Snapshot, unknown Digest Item) | `middleware.ts` 404 before render, `notFound()`, or `dynamicParams = false` | Not found |
+| Invalid or unavailable route (bad date/week/month, past date without a Snapshot, unknown Digest Item) | `proxy.ts` 404 before render, `notFound()`, or `dynamicParams = false` | Not found |
 
 ## 18. Known gaps
 
-- **No end-to-end suite.** The unit layer is real — parsers, Markets filtering, Wire interleaving, the Releases schema and dataset, search index shape/budget/anchors, and the bilingual mapping — but nothing exercises a rendered page, a route handler over HTTP, or a full publish-to-snapshot run.
-- **`@vercel/kv` is deprecated.** The code still imports it. ADR-0003 accepted the move to Upstash Redis and scoped Redis to derived state; the migration has not landed, and Source health is still derived from the cached Wire rather than from Redis.
+- **Coverage limits.** Production tests exercise a local build over HTTP, including server-rendered links. Browser interactions and the full Publish-to-Snapshot flow are outside the automated suite.
+- **`@vercel/kv` is deprecated.** The app still imports this client. For new projects, connect Upstash Redis through the [Vercel Marketplace](https://vercel.com/docs/redis) and verify the `KV_REST_API_URL` and `KV_REST_API_TOKEN` mappings. Source health is still derived from the cached Wire.
 - **The Report archive lives only in KV.** Snapshots and Editorials are not in git and expire (90 days daily, 365 days rollups); the Digest archive is the durable part.
-- **`/reports` renders per request.** It reads the Wire, Markets and KV snapshots on demand (no-store fetches, so Next does not prerender it), which keeps its calendar current but costs a render per visit; the Report detail pages are dynamic for the same reason.
-- **Topics are still unused.** The newest issue carries 1–3 Topics per Item and new issues must, but 581 of 591 archived Items have none, ADR-0004's backfill was withdrawn, and no page reads the field. Topic navigation is unbuilt.
+- **`/reports` renders per request.** Reading the Wire and Report dates on demand keeps the calendar current but costs a render per visit.
+- **Topics are still unused.** New issues must carry 1–3 Topics per Item. Some older Items have none because ADR-0004’s backfill was withdrawn. No page reads the field.
 - **No rate limiting.** Nothing caps upstream calls beyond the hourly window, in-flight dedup and the 300-second health cache. Only the `/api/trending` refresh path is token-gated.
 - **Two bilingual limits are by design.** Market rows and index names stay in vendor language — they are quotes, not copy — so the English table still reads 上证指数 and Chinese stock names, with only units, attribution and disclaimer localized; and Digest Item and Report pages have no `/en` counterpart or `hreflang`/canonical pair, so the toggle disappears there.
-- **The search index is one JSON document.** 763 records at about 360 KiB sit well under the 1 MB guard, but the guard fails the build rather than sharding; faceting or a second content type will force that decision.
-- **Sibling documents lag the code.** `README.md`, `README_ZH.md` and `docs/PRD.md` still describe the retired four-Source paid pipeline (Firecrawl/Tavily/Exa) and a "realtime" site; only `AGENTS.md`, `GLOSSARY.md`, `docs/releases.md` and this file have been rebuilt.
+- **The search index is one JSON document.** The build fails when the payload exceeds `MAX_INDEX_BYTES` (1 MB).
+- **Product specification.** `docs/PRD.md` still describes an earlier Source pipeline, cache window and test plan. Sections 5, 12 and 16 above document the implementation.

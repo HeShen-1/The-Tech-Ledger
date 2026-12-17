@@ -52,10 +52,11 @@ function NewsSection({ date }: { date: string }) {
   );
 }
 
-export default async function DailyReportPage({ params }: { params: { date: string } }) {
-  if (!isValidDate(params.date)) notFound();
+export default async function DailyReportPage({ params }: { params: Promise<{ date: string }> }) {
+  const { date } = await params;
+  if (!isValidDate(date)) notFound();
 
-  const [year, month, day] = params.date.split("-").map(Number);
+  const [year, month, day] = date.split("-").map(Number);
   const formatted = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
     weekday: "long",
     year: "numeric",
@@ -64,8 +65,8 @@ export default async function DailyReportPage({ params }: { params: { date: stri
     timeZone: "UTC",
   });
 
-  const report = await getDailyReport(params.date);
-  const isToday = params.date === utcDateString();
+  const report = await getDailyReport(date);
+  const isToday = date === utcDateString();
   // 没有快照的历史日期是软 404：直接 404，而不是拿今天的数据冒充那一天
   if (!report && !isToday) notFound();
 
@@ -132,7 +133,7 @@ export default async function DailyReportPage({ params }: { params: { date: stri
           <SignalList signals={live.signals} sources={sources} />
         ) : null}
 
-        <NewsSection date={params.date} />
+        <NewsSection date={date} />
 
         <section className="mt-14 border-t-2 border-[#111111] pt-6">
           <h2 className="mb-4 font-serif text-2xl font-black text-[#111111]">This Month</h2>

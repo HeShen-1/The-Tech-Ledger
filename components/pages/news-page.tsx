@@ -24,14 +24,16 @@ import { getPageCopy } from "@/lib/page-copy";
 import { buildDigestSearchItems } from "@/lib/search";
 import { rankSearchItems } from "@/lib/search-query";
 
+type NewsSearchParams = Record<string, string | string[] | undefined>;
+
 export interface NewsPageProps {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<NewsSearchParams>;
 }
 
 /** hreflang 用同一组筛选参数镜像两种语言；没有参数时就是干净的 /news 对 /en/news */
 export function newsMetadata(
   locale: Locale,
-  searchParams: NewsPageProps["searchParams"],
+  searchParams: NewsSearchParams,
 ): Metadata {
   const filters = parseNewsFilters(searchParams);
   const query = new URLSearchParams();
@@ -159,7 +161,7 @@ export default function NewsArchivePage({
   searchParams,
 }: {
   locale: Locale;
-  searchParams: NewsPageProps["searchParams"];
+  searchParams: NewsSearchParams;
 }) {
   const copy = getPageCopy(locale).news;
   const filters = parseNewsFilters(searchParams);

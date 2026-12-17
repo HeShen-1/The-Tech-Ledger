@@ -3,7 +3,7 @@
 Agent-facing contract for **The Tech Ledger** — a daily technology ledger styled as a digital broadsheet: one broadsheet **Front Page** built from the day's **Digest Issue**, **The Wire** of ranked **Signals**, **Markets** context, a curated **Model Releases** archive, and one editorial **Report** per **Publish**.
 
 - **Live:** https://the-tech-ledger.vercel.app
-- **Stack:** Next.js 14 (App Router) · React 18 · TypeScript 5 (strict) · Tailwind CSS 3.4 · Framer Motion 11 · Upstash Redis via `@vercel/kv`
+- **Stack:** Next.js 16 (App Router) · React 19 · Node.js 22.x (22.18.0+) · ESLint 10 · TypeScript 5 (strict) · Tailwind CSS 3.4 · Framer Motion 11 · Upstash Redis via `@vercel/kv`
 - **Deploy target:** Vercel Hobby (no cron; reports are publish-triggered)
 
 Read this file before changing code. It records only what you cannot infer from the source: design law, caching invariants, the two data pipelines, and the bilingual mirror.
@@ -11,14 +11,16 @@ Read this file before changing code. It records only what you cannot infer from 
 ## Quick start
 
 ```bash
-npm install
-cp .env.example .env.local   # fill in keys; the site still renders without them (zero signals)
+npm ci
+cp .env.example .env.local   # optional for local rendering, public Sources need no keys
 npm run dev                  # http://localhost:3000
 
-npm run build                # production build: 591 Digest Item pages + the static chrome
-npm run lint                 # next lint
+npm run build                # production build, one static detail page per Digest Item
+npm run test:production      # requires that build, checks artefacts and local HTTP
+npm run lint                 # ESLint CLI, Next.js Core Web Vitals rules
 npm test                     # parser / market / wire / release / search / i18n tests
 npx tsc --noEmit             # type check — must pass before you call work done
+npm run check                # full local gate, including the build and production tests
 ```
 
 Local development needs an outbound proxy for huggingface.co and Google-hosted feeds (see `docs/RUNBOOK.md`); production does not.
@@ -120,7 +122,7 @@ A **Report** is created by the **Publish** of that day's digest, not by a platfo
 
 ### Bilingual chrome
 
-Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `middleware.ts` validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are. The Reports, About and API prose bodies stay English on both editions by design; only their chrome and metadata are localized.
+Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `proxy.ts` runs on Node.js, validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. The News language link includes the filters in the server HTML. The static Releases link includes `?lab=` after hydration. Primary and middle clicks remember the target locale. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are. The Reports, About and API prose bodies stay English on both editions by design; only their chrome and metadata are localized.
 
 ## Repository map
 
@@ -143,7 +145,7 @@ lib/
   markets/parsers.ts Pure market parsers (fixture-tested)
   http.ts            Shared upstream User-Agent, timeout and fetch helpers
   single-flight.ts   One cold-path build per feed, shared by concurrent requests
-  cache.ts           Vercel KV wrappers, all kvAvailable-guarded
+  cache.ts           @vercel/kv wrappers, all kvAvailable-guarded
   dedup.ts           URL normalisation + title similarity
   wire.ts            Front-page Signal interleaving
   ai-summary.ts      DeepSeek editorial generation
@@ -172,7 +174,8 @@ docs/agents/         Issue tracker + domain-doc conventions for engineering skil
 docs/adr/            Decision records — read before changing architecture
 GLOSSARY.md          Domain vocabulary — use these terms
 .agents/skills/      Vendored agent skills (see Skills below)
-middleware.ts        Report-path 404s + remembered-locale redirects
+proxy.ts             Report-path 404s + remembered-locale redirects (Node.js)
+eslint.config.mjs    ESLint flat config with Next.js Core Web Vitals rules
 ```
 
 ## Conventions
@@ -205,20 +208,20 @@ Tokens — `#F9F9F7` paper, `#111111` ink, `#E5E5E0` divider, `#CC0000` editoria
 
 ## Verification before you finish
 
-The gate is:
+The gate is `npm run check`. Its steps are shown below.
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run build && npm test
+npx tsc --noEmit && npm run lint && npm test && npm run build && npm run test:production
 ```
 
-`npm test` runs the Node built-in test runner over `tests/**/*.test.mjs`: upstream parsers against checked-in fixtures, market filtering, Wire interleaving, the Releases dataset and schema failure paths, the search index (shape, size budget, anchors, grouping), and the bilingual toggle/hreflang mapping. `npm run validate:digests` and `npm run validate:releases` validate the content datasets and print summaries; CI runs the digest validator on every PR.
+`npm test` runs the Node built-in test runner over `tests/**/*.test.mjs`: upstream parsers against checked-in fixtures, market filtering, Wire interleaving, the Releases dataset and schema failure paths, the search index (shape, size budget, anchors, grouping), and the bilingual toggle/hreflang mapping. `npm run test:production` runs `tests/production.mjs` against the local build. `npm run validate:digest` and `npm run validate:releases` validate the content datasets and print summaries; CI runs the digest validator on every PR.
 
-CI (`.github/workflows/ci.yml`) runs node 22: type check, lint, `npm test`, build, digest validation, a non-blocking `npm audit`, and a Gitleaks secret scan. A push to `main` deploys production.
+CI (`.github/workflows/ci.yml`) runs on pushes to `main` and PRs targeting it. The Node.js 22 check job runs type checking, lint, `npm test`, build and `npm run test:production` in order. That job, digest validation and Gitleaks block CI. The `npm audit` job is non-blocking. A push to `main` deploys production.
 
 ## Automation you must not disturb
 
 - Digest commits arrive through a PR: `scripts/publish-digest.sh` pushes `digest/<date>`, `CI` validates schema and topics, and `digest-auto-merge` squash-merges it. Never push a digest straight to `main`.
-- A **Report** is created by `report-on-publish.yml`, which calls `POST /api/reports/snapshot` with `Authorization: Bearer $CRON_SECRET` after a digest lands on `main`. There is no Vercel cron.
+- After merging the digest PR, `digest-auto-merge.yml` calls `POST /api/reports/snapshot` with `Authorization: Bearer $CRON_SECRET` to create a **Report**. `report-on-publish.yml` covers digest pushes to `main` and manual retries. There is no Vercel cron.
 - `.ai-news-github-token`, `.env.local` and `CRON_SECRET` are secrets. Never commit, print, or inline them.
 
 ## Skills

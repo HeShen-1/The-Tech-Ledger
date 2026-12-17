@@ -11,7 +11,7 @@ import { LOCALE_COOKIE, isLocale, preferenceTarget } from "@/lib/i18n";
  *    版本；没有 cookie 的首访、以及只有中文的详情页一律不跳转，因此不会有首访语言
  *    重定向，也不会出现重定向环。
  *
- * 不 import lib/reports：它拉进 KV 与 node:crypto，不能进 edge runtime。
+ * 保持请求转发逻辑独立，不引入 lib/reports 的 KV 依赖。
  */
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -69,7 +69,7 @@ function notFound(): NextResponse {
   });
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const date = pathname.match(/^\/reports\/([^/]+)$/)?.[1];

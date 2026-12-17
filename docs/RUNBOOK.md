@@ -6,8 +6,19 @@ live outside the repo — see `.local-notes/MAINTENANCE.md` for where.
 
 ## 1. The change loop
 
+Use Node.js 22.x (22.18.0 or newer) and `npm ci` for a clean install.
+`npm run check` runs `npx tsc --noEmit`, `npm run lint` (ESLint 10 CLI),
+`npm test`, `npm run build` and `npm run test:production` in order.
+The unit suite runs without a build. For production regressions alone, run
+`npm run build && npm run test:production` to test fresh output locally.
+
+CI runs those checks on pushes to `main` and PRs targeting it. Digest validation
+and Gitleaks also block CI. The audit job is advisory. Run `npm run validate:digest`,
+`npm run validate:releases`, `npm audit` and `npm audit --omit=dev` separately
+to inspect the datasets and dependency reports locally.
+
 ```bash
-npx tsc --noEmit && npm run lint && npm run build && npm test   # or: npm run check
+npm run check
 git add -A && git commit -m "<type>: <what and why>"
 git push git@github.com:HeShen-1/The-Tech-Ledger.git main
 ```
@@ -33,8 +44,10 @@ the outbound proxy (`127.0.0.1:7890`, 龙猫云; `7897` if that is down):
 | `github.com`, `export.arxiv.org` | The Wire's GitHub Trending and arXiv Sources | works | works |
 | `dq.10jqka.com.cn`, `push2.eastmoney.com` | Markets | works | works |
 
-- **Node's `fetch` ignores `HTTPS_PROXY`.** Any script that must reach a proxied host needs
-  both `HTTPS_PROXY=http://127.0.0.1:7890` and `NODE_USE_ENV_PROXY=1` (Node 22.23 supports it).
+- For Node's `fetch`, the optional [environment proxy setting](https://nodejs.org/download/release/v22.21.0/docs/api/cli.html#node_use_env_proxy1)
+  requires Node.js 22.21.0 or newer on the 22.x line. The project minimum remains 22.18.0.
+  If needed, set `HTTPS_PROXY=http://127.0.0.1:7890` and `NODE_USE_ENV_PROXY=1` before
+  starting Node. Include `127.0.0.1` and `localhost` in `NO_PROXY` for local tests.
 - The Vercel CLI needs `HTTPS_PROXY`; without it `api.vercel.com` times out.
 - A missing Source is never fatal: it records `timeout`/`error` on the Source health panel and
   the other Sources still render. Production needs none of this — Vercel reaches the
@@ -50,8 +63,10 @@ There is **no cron**. Two independent clocks:
    served from KV. `trending:last:v3` (no expiry) catches a total upstream failure and is
    served with `stale: true`.
 2. **Pages**: `/`, `/en`, `/signals`, `/en/signals` revalidate hourly (`revalidate = 3600`
-   with `dynamic = "force-static"`). `/releases` and the prose pages are built once. `/news`
-   and `/en/news` render per request because the URL carries the filters.
+   with `dynamic = "force-static"`). `fetchCache = "force-no-store"` protects KV reads
+   during regeneration. Releases and prose pages in both languages are built once per
+   build. News renders per request for URL filters. Reports use `dynamic = "force-dynamic"`
+   and `fetchCache = "force-no-store"` for current data.
 
 A new Digest Issue arrives by deploy (the digest PR merge), and that deploy recreates the
 static pages. Do not add a platform cron; do not shorten the hourly window to fix staleness
@@ -110,7 +125,8 @@ search target.
 | `/api/markets` | `healthy: true` with three `indices`; `attribution`/`disclaimer` are `{ zh, en }` |
 | `/api/reports/dates` | contains today once a digest is published |
 | `/api/reports/<date>` | `aiSummary` present; the snapshot response field `editorial` must be `"stored"` |
-| `/reports/<bad-date>` | 404 (middleware), not a 200 not-found page |
+| `/reports/<bad-date>` | HTTP 404 from `proxy.ts` before rendering |
+| Language toggle in both editions | With no preference, inspect the link before clicking. News keeps `date`, `source` and `q` even without JavaScript. Releases adds `lab` after hydration and tracks filter changes. |
 | `/status`, `/search` | 301 to `/` and `/news` (query string carried) |
 | `/digest/<bad-date>/<n>` | 404 (`dynamicParams = false`) |
 
@@ -124,12 +140,13 @@ search target.
 | The build fails with `[releases] content/releases/<file>[i] …` | a malformed Model Release entry | fix the entry; rerun `npm run validate:releases` |
 | A GitHub Trending Source returns nothing while the page looks fine | upstream HTML changed shape; parser returns `[]` instead of inventing rows | update `lib/sources/parsers.ts` + `tests/fixtures/github-trending.html` together; `npm test` catches it |
 | Markets rows appear with strange names or disappear | unofficial endpoint changed shape or returned fewer than three indices | check `GET /api/markets`; parser + fixture, or accept graceful degradation |
-| `/reports/2026-99-99` returns 200 with not-found content | `notFound()` runs after streaming starts, so the status stays 200 | `middleware.ts` rejects calendar-invalid date/week/month before rendering; data-missing-but-valid dates stay soft 404 |
-| A stale `next start` starts returning 500 locally | `next dev` overwrites `.next` (drops `BUILD_ID`), the running production server then serves a half-build | never run `dev` and `start` in one workspace; rebuild before `npm start` |
+| `/reports/2026-99-99` returns 200 with not-found content | `notFound()` runs after streaming starts, so the status stays 200 | `proxy.ts` rejects invalid dates, weeks and months before rendering on Node.js. Valid dates with missing data are handled by the page |
+| `npm start` or production tests cannot find a current build | Next.js 16 writes development files to `.next/dev`. Only a production build supplies `.next/BUILD_ID` and the prerender manifest | Run `npm run build` before `npm start` or `npm run test:production` |
 | A merged digest never triggers the snapshot | GitHub does not run workflows for `GITHUB_TOKEN`-authored pushes (recursion guard) | `digest-auto-merge.yml` calls the snapshot endpoint itself; `report-on-publish.yml` also has `workflow_dispatch` for repair |
 | Editorial missing although the snapshot exists | DeepSeek 200 with `content: ""` and `finish_reason: "length"` — reasoning tokens ate `max_tokens` | budget is 8192 (`DEEPSEEK_MAX_TOKENS`); empty content logs a warning; snapshot returns `editorial` |
 | DeepSeek 401 | key rotated or never saved in Vercel | compare `updatedAt` in `filter_project_envs`, not the dashboard's presence |
 | DeepSeek 400/404 on the model | the id does not exist for the account | check `GET https://api.deepseek.com/models`; `DEEPSEEK_MODEL` overrides, default `deepseek-flash` |
+| A copied language link returns to the current edition | An existing `ledger-lang` preference triggers a 307. Copying or opening a context menu leaves the preference intact | Check the query in a fresh browser context. A regular or middle click with JavaScript updates the preference |
 | The language toggle leads nowhere | a new mirrored page has no `/en` counterpart, or `MIRRORED_BASES` was not updated | add the route pair and copy key, then `npm test` (`tests/i18n.test.mjs` pins the mapping both ways) |
 | `npm test` fails with `spawn EPERM` | the agent harness sandbox blocks child processes; Node's test runner forks per file | not a repo fault — run it outside the sandbox; the suites themselves pass |
 | `npm run build` fails with `spawn EPERM` | same: Next's build workers fork | run the build with the sandbox disabled (the CI runner has no such limitation) |

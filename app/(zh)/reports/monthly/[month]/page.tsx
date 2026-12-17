@@ -19,20 +19,21 @@ function monthDisplayName(month: string): string {
   });
 }
 
-export default async function MonthlyReportPage({ params }: { params: { month: string } }) {
-  if (!isValidMonth(params.month)) notFound();
+export default async function MonthlyReportPage({ params }: { params: Promise<{ month: string }> }) {
+  const { month: monthKey } = await params;
+  if (!isValidMonth(monthKey)) notFound();
 
-  const [report, dates] = await Promise.all([getMonthlyReport(params.month), getReportDates()]);
+  const [report, dates] = await Promise.all([getMonthlyReport(monthKey), getReportDates()]);
   if (!report) notFound();
 
-  const [year, month] = params.month.split("-").map(Number);
+  const [year, month] = monthKey.split("-").map(Number);
 
   return (
     <main className="mx-auto max-w-screen-xl px-4 py-28">
         <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">Monthly Digest</p>
-        <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{monthDisplayName(params.month)}</h1>
+        <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{monthDisplayName(monthKey)}</h1>
         <p className="mb-10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {params.month} &middot; {report.days} days &middot; {report.signals.length} unique signals
+          {monthKey} &middot; {report.days} days &middot; {report.signals.length} unique signals
         </p>
 
         {report.aiSummary ? (

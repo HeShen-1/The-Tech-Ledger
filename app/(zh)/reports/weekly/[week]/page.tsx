@@ -20,18 +20,19 @@ function weekDisplayName(week: string): string {
   return `${startText} – ${endText}`;
 }
 
-export default async function WeeklyReportPage({ params }: { params: { week: string } }) {
-  if (!isValidWeek(params.week)) notFound();
+export default async function WeeklyReportPage({ params }: { params: Promise<{ week: string }> }) {
+  const { week } = await params;
+  if (!isValidWeek(week)) notFound();
 
-  const [report, dates] = await Promise.all([getWeeklyReport(params.week), getReportDates()]);
+  const [report, dates] = await Promise.all([getWeeklyReport(week), getReportDates()]);
   if (!report) notFound();
 
   return (
     <main className="mx-auto max-w-screen-xl px-4 py-28">
         <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">Weekly Digest</p>
-        <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{weekDisplayName(params.week)}</h1>
+        <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{weekDisplayName(week)}</h1>
         <p className="mb-10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {params.week} &middot; {report.days} days &middot; {report.signals.length} unique signals
+          {week} &middot; {report.days} days &middot; {report.signals.length} unique signals
         </p>
 
         {report.aiSummary ? (
@@ -76,7 +77,7 @@ export default async function WeeklyReportPage({ params }: { params: { week: str
           </section>
         )}
 
-        <WeekCalendar week={params.week} dates={dates} />
+        <WeekCalendar week={week} dates={dates} />
 
         <Link
           href="/reports"

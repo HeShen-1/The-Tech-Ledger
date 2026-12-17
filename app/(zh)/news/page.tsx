@@ -4,10 +4,10 @@ import NewsArchivePage, {
   type NewsPageProps,
 } from "@/components/pages/news-page";
 
-export function generateMetadata({ searchParams }: NewsPageProps): Metadata {
-  return newsMetadata("zh", searchParams);
+export async function generateMetadata({ searchParams }: NewsPageProps): Promise<Metadata> {
+  return newsMetadata("zh", await searchParams);
 }
 
-export default function ChineseNewsPage({ searchParams }: NewsPageProps) {
-  return <NewsArchivePage locale="zh" searchParams={searchParams} />;
+export default async function ChineseNewsPage({ searchParams }: NewsPageProps) {
+  return <NewsArchivePage locale="zh" searchParams={await searchParams} />;
 }

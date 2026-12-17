@@ -4,11 +4,11 @@
 
 **All the tech that's fit to print.**
 
-A digital broadsheet for software engineering and AI research — it watches GitHub, Hacker News, arXiv and engineering blogs, ranks what is actually moving, and writes the editorial itself.
+A digital broadsheet for software engineering and AI research — it watches GitHub Trending, arXiv and Hugging Face, ranks what is actually moving, and writes the editorial itself.
 
 [![Live Demo](https://img.shields.io/badge/live-the--tech--ledger.vercel.app-black?style=flat-square&logo=vercel&logoColor=white)](https://the-tech-ledger.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/HeShen-1/The-Tech-Ledger/ci.yml?label=ci&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/HeShen-1/The-Tech-Ledger/actions)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D2211D?style=flat-square)](LICENSE)
@@ -49,8 +49,8 @@ Signals are decayed by source-specific half-lives so a 6-hour-old GitHub spike o
 
 **Trending desk**
 
-- Four sources in one ranked feed — GitHub Trending, Hacker News, engineering blogs, arXiv
-- Per-source time decay (6 h / 12 h / 48 h / 168 h half-lives) instead of a single global score
+- Three public sources in one ranked feed — GitHub Trending, arXiv and Hugging Face
+- Source-specific half-lives of 6 h, 168 h and 24 h respectively
 - Cross-source deduplication: normalised URLs plus Levenshtein title matching
 - Source filtering with medal ranking, plus a live ticker and per-source health desk
 
@@ -63,29 +63,28 @@ Signals are decayed by source-specific half-lives so a 6-hour-old GitHub spike o
 
 **Daily AI digest**
 
-- 72 published issues and counting, one JSON file per day
+- One JSON file per published issue
 - Every item has its own reading page (`/digest/[date]/[n]`) with the original source link
 - RSS feed at [`/feed/digest.xml`](https://the-tech-ledger.vercel.app/feed/digest.xml)
-- Published by script: markdown → JSON → commit → push → deploy
+- The publishing script converts Markdown to JSON and opens a PR for validation and merge
 
 **Engineering hygiene**
 
-- Daily KV cache with midnight-UTC TTL; in-flight request dedup so cold starts never multiply upstream calls
+- The Wire and Markets use hourly KV keys that expire at the next UTC hour. Concurrent cache misses share one in-flight request per feed.
 - Stale-cache fallback — a dead source degrades the page, it does not break it
-- CI on every push: `tsc --noEmit`, `next lint`, `next build`, `npm audit`, Gitleaks secret scan
+- For pushes to `main` and PRs targeting it, CI runs the checks in `npm run check`, digest validation and Gitleaks as blocking jobs. The `npm audit` job is advisory.
 
 ## Tech stack
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 14 (App Router, RSC, route handlers) |
+| Framework | Next.js 16 App Router, React 19, Node.js 22.x (22.18.0 or newer) |
 | Language | TypeScript 5, strict |
 | Styling | Tailwind CSS 3.4 + custom CSS tokens |
 | Motion | Framer Motion 11 |
-| Cache | Vercel KV (Redis) |
-| Scraping | [Firecrawl](https://firecrawl.dev) |
-| Search | [Tavily](https://tavily.com) |
-| Semantic | [Exa](https://exa.ai) |
+| Cache | Upstash Redis via the `@vercel/kv` client |
+| Sources | GitHub Trending, arXiv and Hugging Face (no keys required) |
+| Search | `/search-index.json` generated at build time |
 | Editorials | [DeepSeek](https://api-docs.deepseek.com) (`deepseek-flash`) |
 | Icons | [Lucide](https://lucide.dev) |
 | Hosting | Vercel |
@@ -94,52 +93,57 @@ Signals are decayed by source-specific half-lives so a 6-hour-old GitHub spike o
 
 ```
 Browser
-  └─ Next.js SSR (App Router)
+  └─ Next.js 16 App Router
        ├─ getTrending()  →  KV hit?  ── yes ─→ render
        │                     │ no
-       │                     └→ Promise.allSettled(Firecrawl, Tavily, Exa)
+       │                     └→ Promise.all(GitHub Trending, arXiv, Hugging Face)
        │                          → dedup → time-decay rank → KV write
        ├─ lib/digest.ts  →  content/digest/*.json  →  /news, /digest/…, RSS
        └─ lib/reports.ts →  KV snapshots + DeepSeek  →  /reports, weekly, monthly
 ```
 
-Snapshot capture is triggered by publishing: when a digest PR merges, `report-on-publish.yml` calls `POST /api/reports/snapshot` with a bearer token. There is no cron — one publish, one report.
+The Front Page and Signals in both languages use hourly ISR (3600 seconds). News renders on request and includes the current filters in the language link. Releases stays static and adds `?lab=` to the link after hydration. `proxy.ts` runs on Node.js, rejects invalid Report dates and redirects mirrored pages only when a saved language preference differs.
+
+Publishing triggers a snapshot. `digest-auto-merge.yml` calls `POST /api/reports/snapshot` after merging a digest PR. `report-on-publish.yml` covers direct digest changes on `main` and manual retries. There is no cron.
 
 ## Getting started
 
-**Prerequisites:** Node.js 20+ (CI uses 22) and npm.
+Use npm and Node.js **22.x, starting at 22.18.0**, to match CI. The tests run TypeScript directly using Node's built-in type stripping. The `engines.node` range also selects Node.js 22.x on Vercel, overriding the project setting.
+
+[Next.js supports ESLint 10](https://nextjs.org/docs/app/guides/upgrading/version-16#next-lint-command). Three plugins bundled with `eslint-config-next` still declare ESLint peers only through v9. The npm overrides apply only to the listed plugin versions under that config. Remove each override when its plugin declares ESLint 10 support and verify with `npm ci --strict-peer-deps` and `npm run lint`.
 
 ```bash
 git clone https://github.com/HeShen-1/The-Tech-Ledger.git
 cd The-Tech-Ledger
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The site runs without any keys — you get a rendered page with zero signals rather than an error. Add keys to see real data:
+The app can build and render without keys. Public sources may be unavailable on a restricted network. The [optional Node.js proxy setup](docs/RUNBOOK.md#2-local-proxy-development-only) requires 22.21.0 or newer within 22.x. Configure the services you use below.
 
 | Variable | Required | Purpose |
 |---|:---:|---|
-| `FIRECRAWL_API_KEY` | for GitHub | Scrapes GitHub Trending |
-| `TAVILY_API_KEY` | for search | Hacker News and blog search |
-| `EXA_API_KEY` | for semantic | Semantic discovery |
 | `DEEPSEEK_API_KEY` | for editorials | Editorial generation |
 | `REFRESH_TOKEN` | for refresh | Guards the manual trending refresh |
 | `CRON_SECRET` | for reports | Bearer token for the publish-triggered snapshot |
-| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | for caching | Auto-injected by Vercel KV; absent, the app runs uncached |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | for KV | Hourly data caches and Report storage |
 
 ## Scripts
 
 | Command | Does |
 |---|---|
 | `npm run dev` | Dev server on :3000 |
-| `npm run build` | Production build (601 prerendered pages) |
+| `npm run build` | Production build with a static page for each published Digest Item |
 | `npm start` | Serve the production build |
-| `npm run lint` | ESLint via `next lint` |
+| `npm run lint` | ESLint 10 CLI with Next.js Core Web Vitals rules |
 | `npx tsc --noEmit` | Type check |
+| `npm test` | Independent Node.js tests, no build required |
+| `npm run test:production` | After `npm run build`, check the build output and local production HTTP responses |
+| `npm run check` | Type check → lint → unit tests → production build → production regressions |
+| `npm run validate:digest` / `npm run validate:releases` | Validate the two datasets separately |
 
 Digest publishing (maintainers):
 
@@ -150,11 +154,14 @@ bash scripts/publish-digest.sh path/to/digest.md
 ## Project structure
 
 ```
-app/                  Routes: /, /news, /digest, /feed, /reports, /about, /api
+app/                  App Router pages and handlers, Chinese and /en editions
+proxy.ts              Report parameter checks and language redirects (Node.js)
+eslint.config.mjs     ESLint flat config
+tests/                Unit suites and post-build production checks
 components/           Nav, hero, ticker, signal cards, report calendars, editorial display
 lib/
   aggregator.ts       fetch → dedup → rank → cache
-  sources.ts          Firecrawl / Tavily / Exa clients
+  sources.ts          GitHub Trending, arXiv and Hugging Face clients
   dedup.ts            URL normalisation + title similarity
   ai-summary.ts       DeepSeek editorial generation
   reports.ts          Snapshot capture + weekly/monthly synthesis
@@ -185,9 +192,9 @@ Tokens live in `app/globals.css` and `tailwind.config.ts`.
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/HeShen-1/The-Tech-Ledger)
 
 1. Import the repo into Vercel — the Next.js framework preset is detected automatically.
-2. Add a KV store (Dashboard → Storage → KV) so `KV_*` variables are injected.
-3. Set `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY`, `DEEPSEEK_API_KEY` and `REFRESH_TOKEN`.
-4. Add repository secrets: `CRON_SECRET` (matching the Vercel env var) and optionally `SITE_URL`.
+2. Connect Upstash Redis through the [Vercel Marketplace](https://vercel.com/docs/redis). Verify that the project maps the REST URL and token to `KV_REST_API_URL` and `KV_REST_API_TOKEN` for the `@vercel/kv` client.
+3. Set `DEEPSEEK_API_KEY` for editorials, `REFRESH_TOKEN` for manual refreshes and `CRON_SECRET` for snapshots.
+4. Set the matching `CRON_SECRET` repository secret and optionally the `SITE_URL` repository variable.
 
 Every push to `main` builds and deploys; a digest merge also triggers the snapshot that feeds `/reports`.
 
@@ -195,7 +202,7 @@ Every push to `main` builds and deploys; a digest merge also triggers the snapsh
 
 - Issues live in [GitHub Issues](https://github.com/HeShen-1/The-Tech-Ledger/issues) (`gh issue create`).
 - Read [`AGENTS.md`](AGENTS.md) first — it records the design law, the caching invariants and the two data pipelines that are easy to break.
-- Before opening a PR: `npx tsc --noEmit && npm run lint && npm run build`.
+- Run `npm run check` before opening a PR.
 - `content/digest/**` is append-only production data; do not rewrite published issues.
 
 ## License
@@ -204,4 +211,4 @@ Every push to `main` builds and deploys; a digest merge also triggers the snapsh
 
 ## Acknowledgements
 
-Built on the shoulders of [Firecrawl](https://firecrawl.dev), [Tavily](https://tavily.com), [Exa](https://exa.ai), [DeepSeek](https://www.deepseek.com) and [Vercel](https://vercel.com).
+Earlier versions used [Firecrawl](https://firecrawl.dev), [Tavily](https://tavily.com), and [Exa](https://exa.ai). Thanks also to [DeepSeek](https://www.deepseek.com) and [Vercel](https://vercel.com).

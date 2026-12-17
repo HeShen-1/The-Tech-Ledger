@@ -53,7 +53,6 @@ function loadIndex(): Promise<SearchIndexPayload> {
 export function SearchOverlay({ locale }: { locale: Locale }) {
   const copy = getChrome(locale).search;
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState<SearchIndexPayload | null>(null);
@@ -64,10 +63,6 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const ensureIndex = useCallback(() => {
     if (indexCache) {
@@ -136,9 +131,10 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
     [index],
   );
 
-  useEffect(() => {
+  function changeQuery(value: string) {
+    setQuery(value);
     setActiveIndex(0);
-  }, [query]);
+  }
 
   // 键盘移动时把选中项滚进可视区
   useEffect(() => {
@@ -224,8 +220,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
         <Search className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
       </button>
 
-      {mounted &&
-        open &&
+      {open &&
         createPortal(
           <div
             className="fixed inset-0 z-[60] flex items-stretch justify-center bg-[#111111]/60 sm:items-start sm:p-6"
@@ -268,7 +263,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                   ref={inputRef}
                   type="text"
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => changeQuery(event.target.value)}
                   placeholder={copy.placeholder}
                   role="combobox"
                   aria-expanded={flatResults.length > 0}
@@ -319,7 +314,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                         <button
                           key={suggestion}
                           type="button"
-                          onClick={() => setQuery(suggestion)}
+                          onClick={() => changeQuery(suggestion)}
                           className="min-h-[44px] border border-[#E5E5E0] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-[#525252] transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                         >
                           {suggestion}
