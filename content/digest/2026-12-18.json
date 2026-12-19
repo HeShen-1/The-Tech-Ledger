@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-18",
+  "items": [
+    {
+      "n": 1,
+      "title": "Callosum 预订 Kelvin AI 推理机架产能，首批部署预计在 2028 年",
+      "date": "2026-12-18",
+      "summary": "算力服务商 Callosum 与 Normal Computing 签约，预订后者 Kelvin 推理机架的产能，计划把早期设备部署在伦敦北部的研究集群，并接入自己的 Arbor 调度系统。Kelvin 面向超大模型和长上下文推理，利用存内计算执行部分运算。厂商披露的吞吐和功耗对比来自模拟，首批机架预计于二〇二八年部署。",
+      "sourceName": "Normal Computing 公司公告",
+      "sourceUrl": "https://www.prnewswire.com/news-releases/callosum-reserves-normal-computings-kelvin-racks-to-advance-the-economics-of-ai-inference-302971442.html",
+      "topics": [
+        "chips",
+        "infra"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Sharon AI 披露悉尼 8,000 卡 B300 集群部署及 4 亿美元融资",
+      "date": "2026-12-18",
+      "summary": "Sharon AI 宣布已在悉尼的数据中心完成约八千张英伟达 B300 显卡的集群基础设施部署，并签署由 Brookfield 独家提供的四亿美元优先有担保债务融资协议。贷款由特殊目的实体承接，担保物包括显卡和已签客户合同的现金流。公司将这笔融资列为支持二〇二六至二〇二七年显卡部署计划的第二笔同类融资。",
+      "sourceName": "Sharon AI 公司公告",
+      "sourceUrl": "https://www.prnewswire.com/news-releases/sharon-ai-secures-us400-million-gpu-backed-debt-facility-with-brookfield-302971644.html",
+      "topics": [
+        "infra",
+        "funding"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "OpenAI 研究测量内部人员对 Codex 科研决策的掌握程度",
+      "date": "2026-12-18",
+      "summary": "OpenAI 研究人员用近期真实的 Codex 会话出题，请参与实验的同事回答智能体做过哪些研究设计决定。对于受试者自己评为最重要的决定，已作答题目的正确率为百分之五十一，随机选择基线为百分之三十三。报告还称，剔除批量流程后，四月至十一月间 Codex 作出的研究设计决定数量增加至原来的十六倍。",
+      "sourceName": "OpenAI 研究报告",
+      "sourceUrl": "https://openai.com/index/human-oversight-of-ai-research/",
+      "topics": [
+        "agents",
+        "research"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "OpenCode 2.6.4 扩展网页支持并更新桌面会话侧栏",
+      "date": "2026-12-18",
+      "summary": "开源编程工具 OpenCode 发布二点六点四版，恢复桌面会话侧栏，支持按项目或近期会话分组，并将收藏、最近使用及完整模型目录放入同一个默认选模界面。网页版将支持范围扩大到 Safari、较新版本的 Firefox 以及支持相应功能的 iOS 设备，实验性桌面插件接口也新增图表、画布和菜单等组件。",
+      "sourceName": "OpenCode 官方发行说明",
+      "sourceUrl": "https://github.com/anomalyco/opencode/releases/tag/v2.6.4",
+      "topics": [
+        "agents",
+        "open-source"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Amazon Bedrock 在首尔区域提供 Claude Opus 5.5 区域内推理",
+      "date": "2026-12-18",
+      "summary": "AWS 在亚太首尔区域增加 Claude Opus 5.5 的区域内推理支持。此前有本地数据处理要求的客户，现在可通过 Amazon Bedrock 使用该模型，并使推理和相关数据留在韩国。公告点名金融服务、医疗和公共部门等受监管行业，模型通过 Amazon Bedrock 控制台提供，适用范围可查询区域支持清单。客户也可查阅官方模型卡了解该版本的任务支持情况。",
+      "sourceName": "AWS 官方公告",
+      "sourceUrl": "https://aws.amazon.com/about-aws/whats-new/2026/12/bedrock-claude-opus-5-5-seoul/",
+      "topics": [
+        "infra",
+        "llm"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "英国 Open Banking Limited 发布开放银行智能体临时指引",
+      "date": "2026-12-18",
+      "summary": "英国 Open Banking Limited 发布自愿适用的临时指引，面向考虑在开放银行服务中使用人工智能体的机构。指引涉及智能体识别、透明度、安全和客户控制，并以现行金融数据访问、账户间支付及用户授权机制作为实施基础。机构表示，指引沿用既有监管义务、责任划分和赔偿安排。",
+      "sourceName": "Open Banking Limited",
+      "sourceUrl": "https://www.openbanking.org.uk/news/supporting-the-use-of-ai-agents-in-open-banking/",
+      "topics": [
+        "policy",
+        "agents"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "青海大学附属医院发布就医智能体「青小毅」",
+      "date": "2026-12-18",
+      "summary": "青海大学附属医院在首届青海省高原医学科技创新会议上发布就医智能体「青小毅」。系统使用蚂蚁集团健康服务「阿福」的大模型底座，覆盖导诊、缴费入口、就诊前问询和陪诊等流程。患者可在面诊前回答问题，由系统把病情小结提交至医生端，并通过线上向导获取候诊至诊后的流程提示。",
+      "sourceName": "中国新闻网",
+      "sourceUrl": "https://www.chinanews.com.cn/sh/2026/12-18/10751020.shtml",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "现代汽车集团上调韩国新万金 AI 数据中心计划投资至约 10 万亿韩元",
+      "date": "2026-12-18",
+      "summary": "现代汽车集团与新万金开发投资厅、全北特别自治道和群山市等签署投资协议，将当地 AI 数据中心计划投资额由五点八万亿韩元提高到约十万亿韩元。数据中心建设运营和显卡算力服务分别由两家项目公司实施。在取得审批及落实基础设施后，工程计划于二〇二七年三月开工，二〇二九年完工。",
+      "sourceName": "现代汽车集团",
+      "sourceUrl": "https://org.hyundai.com/worldwide/en/newsroom/detail/0000001325",
+      "topics": [
+        "infra",
+        "funding"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Truecaller 签约收购通话智能体开发商 TaskGenie",
+      "date": "2026-12-18",
+      "summary": "瑞典通信应用公司 Truecaller 签约收购印度开发商 TaskGenie 的全部股权，计划用现有现金支付，目标于二〇二七年初交割。TaskGenie 开发的 hiRobin 支持代用户接打电话，以多种语言协助安排预约、跟进配送及联系客户服务，完成后向用户提供通话摘要。公告披露了收购比例和付款来源，交易金额暂未披露。",
+      "sourceName": "Truecaller 官方公告",
+      "sourceUrl": "https://corporate.truecaller.com/newsroom/press-release/truecaller-enters-into-an-agreement-to-acquire-taskgenie-pvt.-ltd-%2F-hirobin%2C-the-personal-ai-agent-for-your-calls?id=CD02231408967731",
+      "topics": [
+        "funding",
+        "agents"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "哔哩哔哩披露 IndexTTS 2.5 自回归基础模型的昇腾训练结果",
+      "date": "2026-12-18",
+      "summary": "哔哩哔哩语音团队披露 IndexTTS 2.5 文本到语义阶段的训练方案，使用昇腾 Atlas 800T A2，针对数据供给、重复计算、算子执行和变长批次调度作累进优化。在样本顺序和全局批量固定的测试中，每秒样本数由五十六点四九提高至九十二点九九，增幅为百分之六十四点六一。",
+      "sourceName": "哔哩哔哩技术团队",
+      "sourceUrl": "https://hwcomputing.csdn.net/6b24afc640858c2d8822e8e4.html",
+      "topics": [
+        "llm",
+        "chips"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "Databricks Decisions API 正式可用，增加多模态支持",
+      "date": "2026-12-18",
+      "summary": "Databricks 将 Decisions API 推向正式可用，并增加多模态支持。开发者可用接口对工单分类、校验智能体的工作结果或按请求内容选择处理路径，还可对搜索结果评分。实时调用走 REST 接口，批量任务可在 Databricks SQL 中执行。厂商在一套包含一千二百道题的内部企业场景基准上报告中位延迟为七十毫秒。",
+      "sourceName": "Databricks 官方博客",
+      "sourceUrl": "https://www.databricks.com/blog/databricks-decisions-api-now-generally-available-28x-faster-and-10x-cheaper-frontier-llms",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "TCL 披露集团内部上线逾一万个 AI 智能体",
+      "date": "2026-12-18",
+      "summary": "TCL 科技首席执行官王成在广州举行的全球技术创新大会上披露，集团内部已上线超过一万个智能体，年词元调用量超过十四万亿，超过五百名员工进入 AI 业务流程认证，集团统计的各类 AI 人才约两千人。王成称，过去三年，集团内部的 AI 应用累计创造约二十五亿元收益。",
+      "sourceName": "新浪科技",
+      "sourceUrl": "https://finance.sina.com.cn/roll/2026-12-18/doc-inkephqw0722489.shtml",
+      "topics": [
+        "apps",
+        "agents"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "Thinking Machines 向美国用户开放 Inkling Interaction 网页预览",
+      "date": "2026-12-18",
+      "summary": "Thinking Machines Lab 开放 Inkling Interaction 网页预览。模型可持续处理语音和画面，在保留对话的同时调用工具，网页体验中可边对话边制作图表和演示文稿。美国年满十八岁且完成支付方式验证的用户可免费体验，每天最多十五次，每次最长六分钟。开发者接口先对少量合作伙伴开放，其他开发者可以登记等候。",
+      "sourceName": "Thinking Machines Lab",
+      "sourceUrl": "https://thinkingmachines.ai/news/inkling-interaction/",
+      "topics": [
+        "llm",
+        "agents"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "Meta 向开发者开放 Muse Realtime Voice 语音接口",
+      "date": "2026-12-18",
+      "summary": "Meta 通过 Meta Model API 向开发者开放此前已用于 Muse 的实时语音模型。语音模型可以在维持对话的同时，把需进一步推理或执行的请求交给后台文本模型或开发者自己的智能体。开发者可配置哪些请求需要委托、用户说完后多久回应，还可调整声音、措辞和说话风格。",
+      "sourceName": "Meta AI 官方公告",
+      "sourceUrl": "https://research.meta.ai/blog/muse-realtime-voice",
+      "topics": [
+        "llm",
+        "agents"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "Claude 桌面端推出跨应用语音听写测试版",
+      "date": "2026-12-18",
+      "summary": "Anthropic 在 Claude 桌面端推出 Quick Write 测试版，支持在 macOS、Windows 和 Linux 上用快捷键把语音转成当前应用的文本，也可让 Claude 草拟或修改选中的内容。移动端同步推出实时翻译测试版，适用于部分付费套餐。听写语言从二十三种增至六十种，语音对话支持五十种语言。桌面听写仅在按住快捷键时采集语音。",
+      "sourceName": "Anthropic 官方公告",
+      "sourceUrl": "https://claude.com/resources/articles/talk-instead-of-type",
+      "topics": [
+        "apps"
+      ]
+    },
+    {
+      "n": 16,
+      "title": "Perplexity 推出覆盖本机、远程和云端的编程智能体",
+      "date": "2026-12-18",
+      "summary": "Perplexity for Engineering 向 Pro 和 Max 用户开放，提供 Mac 应用以及适用于 macOS 和 Linux 的命令行工具。开发者可通过同一工作区调度本机、远程主机或云端任务，并在执行途中更换模型。产品还提供可持续运行的智能体，支持从网页或手机查看进度，并可与 Slack 等团队工具衔接。远程设备可导入现有的连接配置。",
+      "sourceName": "Perplexity 官方公告",
+      "sourceUrl": "https://www.perplexity.ai/en-GB/hub/blog/introducing-perplexity-for-engineering",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 17,
+      "title": "Google Finance 推出带 AI 问答的 iOS 应用",
+      "date": "2026-12-18",
+      "summary": "谷歌在全球推出 Google Finance 的 iOS 客户端，延续此前上线的安卓版本。用户可查看实时报价、维护自选清单、跟踪投资组合，并在移动端和网页间同步持仓。应用内支持用自然语言提问，返回带网页来源的 AI 回答，可用于比较股票、查询市场趋势或了解投资组合的资产配置。",
+      "sourceName": "Google 官方博客",
+      "sourceUrl": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+      "topics": [
+        "apps"
+      ]
+    },
+    {
+      "n": 18,
+      "title": "Mistral 开放 Mistral 5 Nano 与 Flash 的预览权重和 API",
+      "date": "2026-12-18",
+      "summary": "Mistral 放出与英伟达合作预训练的两款混合专家模型。Nano 约有九百五十二亿参数，每词元激活约六十七亿，可在单张英伟达 Hopper 显卡运行。Flash 约有四千二百二十一亿参数，每词元激活约二百四十一亿。两款同步开放预览权重和按量计费的接口，权重采用附带商业使用条件的许可。",
+      "sourceName": "Mistral AI 官方公告",
+      "sourceUrl": "https://mistral.ai/news/mistral-5/",
+      "topics": [
+        "llm",
+        "open-source"
+      ]
+    }
+  ]
+}
