@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-19",
+  "items": [
+    {
+      "n": 1,
+      "title": "世界人工智能合作组织在上海召开首次理事会并启动运行",
+      "date": "2026-12-19",
+      "summary": "世界人工智能合作组织首次理事会全体会议在上海召开，中国外交部副部长马朝旭担任理事会主席并主持会议，约三百名创始成员国代表出席。会议通过理事会议事规则、秘书处工作条例和财务条例，任命陈杰为首任秘书长。与会代表还讨论了人工智能治理形势及该组织二〇二七年的重点工作。",
+      "sourceName": "中国外交部公告",
+      "sourceUrl": "https://www.mfa.gov.cn/web/wjdt_674879/wjbxw_674885/202612/t20261219_12082991.shtml",
+      "topics": [
+        "policy"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "北京人形发布轮式人形机器人天轶 3.0",
+      "date": "2026-12-19",
+      "summary": "北京人形在全球生态伙伴大会上发布轮式人形机器人天轶 3.0，面向工业制造、物流仓储、电力巡检和科研实验等场景。大会披露，机器人单臂最高负载十一公斤，作业覆盖范围为两米，配套开物工具链与自主标定方案。北京人形同期启动共生计划，拟在五年内投入三十亿元生态资源，支持合作伙伴研发及部署。",
+      "sourceName": "IT之家报道",
+      "sourceUrl": "https://www.ithome.com/1/044/595.htm",
+      "topics": [
+        "embodied-ai",
+        "apps"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "腾讯 WorkBuddy 接入 Qwen4-Max，订阅用户优先调用",
+      "date": "2026-12-19",
+      "summary": "腾讯办公智能体 WorkBuddy 将阿里 Qwen4-Max 纳入内置模型选项。该模型支持原生视觉输入和百万词元上下文，参数规模为二点四万亿。WorkBuddy 表示，当前由于资源紧张，订阅用户优先调用，后续将视资源情况逐步向所有用户开放。平台此前已接入深度求索、智谱、月之暗面和 MiniMax 等厂商的模型。",
+      "sourceName": "IT之家报道",
+      "sourceUrl": "https://www.ithome.com/1/044/423.htm",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Prime Intellect 开放长任务模型 INTELLECT-4 权重",
+      "date": "2026-12-19",
+      "summary": "Prime Intellect 在 Hugging Face 开放 INTELLECT-4 权重，采用 MIT 许可。该文本模型由 DeepSeek-V4-Flash 基座后训练而来，采用混合专家架构，总参数二千八百四十亿，每个词元激活约一百三十亿，上下文窗口为一百万词元。模型面向长时间运行的智能体任务，可在持续运行的计算环境中调用工具、压缩上下文并分派子任务。",
+      "sourceName": "Prime Intellect 官方模型卡",
+      "sourceUrl": "https://huggingface.co/PrimeIntellect/INTELLECT-4",
+      "topics": [
+        "llm",
+        "agents",
+        "open-source"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Andon Labs 发布 Vending-Bench 3，评估双智能体经营",
+      "date": "2026-12-19",
+      "summary": "Andon Labs 发布新版经营评测，让两个使用同一模型的智能体共享账户和工作环境，在模拟的一年内经营自动售货机业务。评测加入人员调度、税费、保险和动态需求，按期末现金加企业出售价值再减债务计分。官方榜单中，GPT-6.3 Astra 平均期末企业价值约为七万三千六百美元，Claude Fable 5.2 约为一万三千美元。",
+      "sourceName": "Andon Labs 评测原文",
+      "sourceUrl": "https://andonlabs.com/evals/vending-bench-3",
+      "topics": [
+        "agents",
+        "research"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Anthropic 宣布下一代 Claude Opus 将限制大模型预训练研究",
+      "date": "2026-12-19",
+      "summary": "Anthropic 宣布，下一代 Claude Opus 将拦截涉及大语言模型预训练研究的请求，并向用户显示拦截提示。自家应用将自动回退到较早的模型，使用接口的开发者可以选择启用回退。公司同时披露，其下一轮主要预训练已推迟至少六周，并正在测试让新前沿模型等待十四天再用于内部能力研究。",
+      "sourceName": "Anthropic 官方公告",
+      "sourceUrl": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "topics": [
+        "llm",
+        "security"
+      ]
+    },
+    {
+      "n": 7,
+      "title": "OpenAI 将 Skydive 扩展至 Windows 版 ChatGPT",
+      "date": "2026-12-19",
+      "summary": "OpenAI 将桌面操作功能 Skydive 扩展至 Windows 版 ChatGPT。获准读取屏幕后，Skydive 可以标示操作位置，也可用独立光标在桌面应用内点击、输入及导航，用户可以用语音或文字提出要求，并在执行期间查看进度或调整指令。节日期间，符合条件的 Plus 和 Business Standard 用户可在默认速度下每周免费试用一小时，活动截至次年一月二日。",
+      "sourceName": "OpenAI 官方产品更新",
+      "sourceUrl": "https://openai.com/index/meet-skydive/",
+      "topics": [
+        "agents",
+        "apps"
+      ]
+    },
+    {
+      "n": 8,
+      "title": "英伟达开放 Nemotron-Labs Cascade-3 编程模型权重",
+      "date": "2026-12-19",
+      "summary": "英伟达开放 Nemotron-Labs Cascade-3 的可下载权重，采用 OpenMDW 1.1 许可。该混合专家模型约有三百亿参数，每个词元激活约三十亿参数，由 Nemotron 3 Nano 基座后训练而来，面向软件工程、终端操作和前端编程等任务，也支持多步工具调用。英伟达模型卡披露，该模型在厂商的 Terminal Bench 2.1 测试中取得八十五点三分。",
+      "sourceName": "英伟达官方模型卡",
+      "sourceUrl": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+      "topics": [
+        "llm",
+        "agents",
+        "open-source"
+      ]
+    },
+    {
+      "n": 9,
+      "title": "Meta 开放 Muse Glimmer 1.5 权重并发布本地推理工具",
+      "date": "2026-12-19",
+      "summary": "Meta 开放三百亿参数的 Muse Glimmer 1.5 权重，采用 Apache 2.0 许可，同步发布本地推理工具 muse-inference。该模型面向编程和智能体任务，官方提供两种量化权重，并表示采用四位键值缓存量化时，三十二吉字节内存可以容纳一百万词元的上下文。官方同时给出在支持的消费级设备上进行本地部署的方案。",
+      "sourceName": "Meta AI 官方发布",
+      "sourceUrl": "https://research.meta.ai/blog/muse-glimmer-1-5",
+      "topics": [
+        "llm",
+        "agents",
+        "open-source"
+      ]
+    },
+    {
+      "n": 10,
+      "title": "谷歌 DeepMind 前可解释性团队负责人 Neel Nanda 将加入 METR",
+      "date": "2026-12-19",
+      "summary": "人工智能安全研究员 Neel Nanda 宣布从谷歌 DeepMind 离职。他曾负责该机构的机制可解释性团队约三年，现将加入独立评估机构 METR，参与前沿模型的对齐风险评估。他在署名文章中解释了离职原因，指出现有安全及可解释性研究的进度难以跟上模型能力增长，并主张放缓前沿模型研发和加强独立检测。",
+      "sourceName": "Neel Nanda 在《卫报》的署名文章",
+      "sourceUrl": "https://www.theguardian.com/commentisfree/2026/dec/18/google-deepmind-ai-development",
+      "topics": [
+        "business",
+        "security"
+      ]
+    },
+    {
+      "n": 11,
+      "title": "Harbor v0.30.0 新增对 ATIF v2 智能体轨迹格式的支持",
+      "date": "2026-12-19",
+      "summary": "开源智能体评测框架 Harbor 发布 v0.30.0，加入对与谷歌共同开发的 ATIF v2 轨迹格式的支持。新版可以为受支持的智能体输出结构化执行记录，供开发者检查工具调用、词元用量和失败环节。过渡期间，运行者仍可输出旧版，或同时保留两种格式。项目计划从次年四月一日起默认使用第二版。",
+      "sourceName": "Harbor 官方发行说明",
+      "sourceUrl": "https://github.com/harbor-framework/harbor/releases/tag/v0.30.0",
+      "topics": [
+        "agents",
+        "open-source"
+      ]
+    },
+    {
+      "n": 12,
+      "title": "Hyperscale Data 披露密歇根州 AI 数据中心获建设许可",
+      "date": "2026-12-19",
+      "summary": "Hyperscale Data 披露，旗下 Alliance Cloud Services 已取得完成密歇根州多瓦吉亚克数据中心首期建设所需的市政批准。公司表示，审批完成后，供应商可以启动设备通电及调试，并与客户合作安装英伟达服务器。公司计划分阶段通电，预计二〇二七年第二季度首期全部上线，届时将具备二十兆瓦关键计算容量。",
+      "sourceName": "Hyperscale Data 公司署名公告",
+      "sourceUrl": "https://www.prnewswire.com/news-releases/hyperscale-datas-alliance-cloud-services-receives-city-approval-to-complete-its-dowagiac-michigan-ai-data-center-302971950.html",
+      "topics": [
+        "infra"
+      ]
+    },
+    {
+      "n": 13,
+      "title": "美国公布新增 47 个出口管制实体的最终规则公开查阅版",
+      "date": "2026-12-19",
+      "summary": "美国商务部工业与安全局通过联邦公报公开查阅渠道披露最终规则，向出口管制实体清单新增四十七个实体，并修订部分既有条目，涉及中国、印度尼西亚等地。规则对向相关实体出口、再出口或境内转移受管制物项设置许可要求。文件注明规则于美国当地十二月十八日生效，正式刊登日期为十二月二十二日。",
+      "sourceName": "美国联邦公报公开查阅版",
+      "sourceUrl": "https://public-inspection.federalregister.gov/2026-26009.pdf",
+      "topics": [
+        "policy",
+        "chips"
+      ]
+    },
+    {
+      "n": 14,
+      "title": "OpenAI 发布 GPT-Live-1.2，手机端增加实时视频对话",
+      "date": "2026-12-19",
+      "summary": "OpenAI 发布支持全双工视频输入的 GPT-Live-1.2，能够在语音对话中持续处理摄像头画面或用户分享的手机屏幕。该模型成为 ChatGPT 多个付费套餐的默认语音模型，视频与屏幕分享在手机端提供，开发者也可通过接口调用。免费版和 Go 套餐使用语音版 GPT-Live-1.2 Quip，ChatGPT 同期增加十五款语音。",
+      "sourceName": "OpenAI 官方发布",
+      "sourceUrl": "https://openai.com/index/introducing-gpt-live-1-2/",
+      "topics": [
+        "llm",
+        "apps"
+      ]
+    },
+    {
+      "n": 15,
+      "title": "谷歌上线 Gemini Helium，面向高吞吐量工作负载",
+      "date": "2026-12-19",
+      "summary": "谷歌发布轻量模型 Gemini Helium，提供一百万词元的上下文窗口，面向编程、推理和高请求量的工作流。接口定价为每百万输入词元一点五美元、每百万输出词元七点五美元。模型开始向 Gemini 应用、开发接口和 Google AI Studio 等入口推出。谷歌称，在自有测试中，新模型用更少的输出词元达到上一代 Hydrogen 的最高智能评分。",
+      "sourceName": "谷歌官方发布",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      "topics": [
+        "llm"
+      ]
+    }
+  ]
+}
