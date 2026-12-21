@@ -6,7 +6,7 @@ import type { Metadata } from "next";
  * localhost. Override with NEXT_PUBLIC_SITE_URL when the deployment moves.
  */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://the-tech-ledger.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://news.riverkits.com";
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),

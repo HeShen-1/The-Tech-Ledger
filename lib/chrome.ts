@@ -35,7 +35,7 @@ export interface ChromeCopy {
     infoHeading: string;
     about: string;
     api: string;
-    vercel: string;
+    cloudflare: string;
     copyright: (year: number) => string;
   };
   search: {
@@ -85,7 +85,7 @@ const zh: ChromeCopy = {
     infoHeading: "Info",
     about: "About",
     api: "API",
-    vercel: "Vercel ▲",
+    cloudflare: "Cloudflare Workers",
     copyright: (year) =>
       `© ${year} The Tech Ledger · Printed in Digital · Edition Vol. I`,
   },
@@ -136,7 +136,7 @@ const en: ChromeCopy = {
     infoHeading: "Info",
     about: "About",
     api: "API",
-    vercel: "Vercel ▲",
+    cloudflare: "Cloudflare Workers",
     copyright: (year) =>
       `© ${year} The Tech Ledger · Printed in Digital · Edition Vol. I`,
   },
