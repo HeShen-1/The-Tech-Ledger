@@ -4,6 +4,29 @@ All notable changes to The Tech Ledger.
 
 ---
 
+## 2026-12-21 — Typography Scheme A, UX Polish, Bilingual Reports & Site-Wide P0/P1 Hardening
+
+### Added
+- **Typography Scheme A (宋黑分明)** — paired `Playfair Display` with `Noto Serif SC` (700/900) for headlines, `Lora` with `Noto Sans SC` (400/500) for body/summaries, `Inter` with `Noto Sans SC` for UI, and `JetBrains Mono` (`tabular-nums`) for data/labels via self-hosted `next/font/google`, replacing render-blocking CSS `@import` links.
+- **Broadsheet custom dropdowns** (`NewsprintSelect`) on `/news` and `/en/news` for both date and source selectors, with sharp 0px geometry, 4px hard shadow, keyboard navigation, and type-ahead.
+- **Connected Model Releases timeline** on `/releases` and `/en/releases`, featuring a continuous vertical spine, year milestone markers, month stamps, scroll-linked progress line, diamond-on-hover nodes, and `#slug` deep-link highlight.
+- **Bilingual `/reports` & `/en/reports` chrome** — localized page intro, cards, notices, and interactive UTC month-switcher calendar so `Signals`, `Releases`, and `Reports` share consistent bilingual behavior.
+- **SEO & security** — added `app/sitemap.ts`, `app/robots.ts`, `noindex, follow` on `/news?q=`, dynamic `generateMetadata` on report detail pages, `Content-Security-Policy` + `Permissions-Policy` headers, and digest topic badges on `/digest/[date]/[n]`.
+- **Multi-agent workflow contract** — updated `AGENTS.md` and added `scripts/dispatch-worker.mjs` for heterogeneous Codex/Gemini worker orchestration and cross-model reviews.
+
+### Changed
+- **Navigation & language toggle performance** — added process-local UTC-hourly cache fallback when KV is absent, mtime-cached Digest archive reads, `app/(en)/loading.tsx` skeleton, instant nav/toggle feedback, and removed `framer-motion` from `Nav` and `ScrollProgress`.
+- **SearchOverlay keyboard hints** — upgraded footer shortcuts to crisp Lucide vector icons with sharp `<kbd>` keycaps, fixed result count display, ARIA `listbox`/`group` roles, and same-page `/releases` lab-filter clearing on anchor jump.
+- **RSS & Search index budgets** — capped `/feed/digest.xml` to the latest 30 issues and tightened search-index excerpt length to 96 chars (~445 KB / 1 MB budget), while `/news` server-side search now ranks against full untruncated summaries.
+- **Signals & Markets resilience** — retained all 15 arXiv papers alongside GitHub/HF (45-signal pool), added `markets:last:v1` fallback with explicit `stale` / `partial` flags and `Cache-Control: no-store` on degraded responses, hardened HTML/entity parsers, and persisted factual weekly/monthly rollups before DeepSeek synthesis (25s timeout).
+
+### Fixed
+- **Hydration & UTC mismatches** in `Nav` date display, `ReportCalendar`, and `SignalCard`.
+- **Broken links & interactive bugs** — `/signals#markets` deep-link tab activation, `/digest/[date]/[n]` back-to-issue `?date=` link, `/reports` weekly/monthly 404 cards (now verified against stored rollups), `LanguageToggle` `#hash` preservation, `ReleasesTimeline` browser Back support (`pushState`), and `SignalList` missing `"all"` tab / 1s switch delay.
+- **Newsprint design-law & security fixes** — eliminated red-on-black text in `Footer`/`WireRail`/`SignalList`, enforced `>= 44px` touch targets, fixed double/missing grid borders in `About`/`SourceBreakdown` and shadow clipping in `InsideIndex`, fixed `ProseLinks` protocol-relative URL bypass, removed `GET` from `/api/reports/snapshot`, fixed `kvAvailable()` `"xxx"` false positives, and replaced `console.log` in `lib/startup.ts`.
+
+---
+
 ## 2026-11-29 — Front Page v2
 
 A rebuild of the site around a broadsheet **Front Page** built from the day's Digest Issue, with a zero-key signal pipeline, a Markets feed, a curated Model Releases archive, search that includes both content types, and an English mirror of the chrome-heavy pages.
