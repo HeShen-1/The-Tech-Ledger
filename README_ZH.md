@@ -1,113 +1,59 @@
 <div align="center">
 
-# The Tech Ledger 科技账本
+# The Tech Ledger
 
-**所有值得印刷的科技新闻。**
+**All the tech that's fit to print.**
 
-一份面向软件工程与 AI 研究的数字大报 —— 它盯着 GitHub、Hacker News、arXiv 和工程博客，给真正在动的东西排序，并亲手写出社论。
+以数字报纸版面呈现的每日 AI 与科技情报台：精选 AI 行业日报、零 Key 开源与论文信号榜、全球 AI 科技市场行情、2022–2026 模型发布年表，以及刊发触发的日报存档与综述。
 
-[![在线地址](https://img.shields.io/badge/live-the--tech--ledger.vercel.app-black?style=flat-square&logo=vercel&logoColor=white)](https://the-tech-ledger.vercel.app)
+[![Live](https://img.shields.io/badge/live-news.riverkits.com-111111?style=flat-square&logo=cloudflare&logoColor=white)](https://news.riverkits.com)
 [![CI](https://img.shields.io/github/actions/workflow/status/HeShen-1/The-Tech-Ledger/ci.yml?label=ci&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/HeShen-1/The-Tech-Ledger/actions)
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![Next.js](https://img.shields.io/badge/Next.js-16-111111?style=flat-square&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![License](https://img.shields.io/badge/license-Apache--2.0-D2211D?style=flat-square)](LICENSE)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com)
+[![License](https://img.shields.io/badge/license-Apache--2.0-CC0000?style=flat-square)](LICENSE)
 
-[在线地址](https://the-tech-ledger.vercel.app) · [日报](https://the-tech-ledger.vercel.app/news) · [报告](https://the-tech-ledger.vercel.app/reports) · [关于](https://the-tech-ledger.vercel.app/about) · [English](README.md)
+[线上访问](https://news.riverkits.com) · [行业日报](https://news.riverkits.com/news) · [Signals & 行情](https://news.riverkits.com/signals) · [模型发布年表](https://news.riverkits.com/releases) · [每日报告](https://news.riverkits.com/reports) · [English](README.md)
 
 </div>
 
 ---
 
-## 为什么做这个
+## 页面预览
 
-大多数「热点」信息流只是一堵链接墙。这个项目只回答一个更窄的问题：**过去 24 小时里，发生了什么值得一线工程师知道的变化？**
+| 头版与全球行情跑马灯 | 全球 AI 与科技市场 (`/signals#markets`) |
+|:---:|:---:|
+| ![头版预览](public/screenshots/front-page.webp) | ![全球行情预览](public/screenshots/markets.webp) |
 
-信号按来源各自的半衰期衰减，所以 6 小时前的 GitHub 爆发会排在一周前的 arXiv 论文前面；跨源重复项会合并成一条；当天结果再由 LLM 主编写成散文 —— 导语、分源分析、展望。此外还有一份全自动的 AI 行业日报，每天上午 10:00 刊发。
+| 模型发布年表（2022–2026） | 报告日历与双语实时播报 (`/reports`) |
+|:---:|:---:|
+| ![模型发布年表](public/screenshots/releases.webp) | ![每日报告预览](public/screenshots/reports.webp) |
 
-## 目录
+## 核心功能
 
-- [截图](#截图)
-- [功能](#功能)
-- [技术栈](#技术栈)
-- [架构](#架构)
-- [快速开始](#快速开始)
-- [命令](#命令)
-- [项目结构](#项目结构)
-- [设计系统](#设计系统)
-- [部署](#部署)
-- [参与贡献](#参与贡献)
-- [许可证](#许可证)
-
-## 截图
-
-| 热点版 | 报告档案 | 关于 |
-|:---:|:---:|:---:|
-| ![热点](public/screenshot-hero.png) | ![报告](public/screenshot-reports.png) | ![关于](public/screenshot-about.png) |
-
-## 功能
-
-**热点版**
-
-- 四源合一排序流 —— GitHub Trending、Hacker News、工程博客、arXiv
-- 按源衰减（半衰期 6h / 12h / 48h / 168h），而非一个全局分数
-- 跨源去重：URL 归一化 + 标题 Levenshtein 相似度
-- 来源筛选与金银铜排序，配实时跑马灯与来源健康面板
-
-**社论**
-
-- DeepSeek 生成报纸风格社论 —— 散文体，不是要点罗列
-- 日报、周报、月报；周报与月报由下层摘要再合成
-- 每日快照的日历档案
-- 重新生成有节流：前三条信号变化 **且** 间隔超过 6 小时
-
-**每日 AI 日报**
-
-- 已刊发 72 期，每天一个 JSON 文件
-- 每条都有独立阅读页（`/digest/[date]/[n]`），附原始来源
-- RSS：[`/feed/digest.xml`](https://the-tech-ledger.vercel.app/feed/digest.xml)
-- 由脚本发布：markdown → JSON → 提交 → 推送 → 部署
-
-**工程卫生**
-
-- 每日 KV 缓存，TTL 到 UTC 零点；在途请求去重，冷启动不会放大上游调用
-- 缓存过期兜底 —— 单个来源挂掉只会降级页面，不会把页面打崩
-- 每次推送都跑 CI：`tsc --noEmit`、`next lint`、`next build`、`npm audit`、Gitleaks 密钥扫描
+- **数字报纸头版（`/`、`/en`）**：当日 AI 行业日报头条与摘要、整数像素清晰滚动行情条、The Wire 精选信号、全球 Markets 概览与版面索引。
+- **AI 行业日报归档（`/news`、`/digest/[date]/[n]`）**：按日期、来源、关键词检索全部已刊发期数；提供 [`/feed/digest.xml`](https://news.riverkits.com/feed/digest.xml) RSS 订阅与 `⌘K` 构建期全站检索。
+- **The Wire 实时信号（`/signals`）**：并行抓取 **GitHub Trending**（6h 半衰期）、**arXiv**（168h 半衰期）、**Hugging Face**（24h 半衰期）三个零 Key 公开来源，自动去重、按源归一化与时效衰减排序。
+- **全球科技市场（`/signals#markets`、`/api/markets`）**：通过腾讯财经公开接口追踪 **7 个中/港/美科技与基准指数**（上证、深成、创业板、科创50、恒生科技、纳斯达克100、费城半导体ETF）与 **12 只全球 AI 核心科技股**（英伟达、微软、谷歌、Meta、AMD、台积电、博通、苹果、腾讯、阿里、小米、中芯国际），并结合同花顺 A 股 AI 产业链热度榜；按交易时段动态缓存（盘中 3 分钟 / 休市 30 分钟）并支持客户端共享轮询。
+- **模型发布年表（`/releases`、`/en/releases`）**：人工校订收录 2022 年末至 2026 年 12 月共 **188 条**全球与中国 25 家实验室的模型发布（每条附官方公告链接），配有官方多色 SVG 实验室图标滚动轨道、边缘渐隐显色与吸顶年份切换栏。
+- **每日报告与双语实时播报（`/reports`、`/reports/[date]`）**：日报刊发触发快照，支持日报内 `## 今日总结` 编辑社论、周报/月报汇总、UTC 日历归档以及跟随中英文切换的实时信号播报。
+- **全站路由骨架屏**：中英文全部 18 个路由段内置报纸风格加载骨架屏。
 
 ## 技术栈
 
-| 层 | 选择 |
+| 层级 | 选型 |
 |---|---|
-| 框架 | Next.js 14（App Router、RSC、Route Handlers） |
-| 语言 | TypeScript 5，strict |
-| 样式 | Tailwind CSS 3.4 + 自定义 CSS 变量 |
-| 动效 | Framer Motion 11 |
-| 缓存 | Vercel KV（Redis） |
-| 抓取 | [Firecrawl](https://firecrawl.dev) |
-| 搜索 | [Tavily](https://tavily.com) |
-| 语义 | [Exa](https://exa.ai) |
-| 社论 | [DeepSeek](https://api-docs.deepseek.com)（`deepseek-flash`） |
-| 图标 | [Lucide](https://lucide.dev) |
-| 托管 | Vercel |
+| 框架 | Next.js 16（App Router、RSC、Turbopack） |
+| 前端 | React 19 · TypeScript 5（strict）· Tailwind CSS 3.4 · Framer Motion 11 · Lucide |
+| 部署与边缘运行时 | Cloudflare Workers（`@opennextjs/cloudflare`） |
+| 缓存与存档 | Cloudflare Workers KV（`LEDGER_KV`），本地开发自动降级为内存缓存 |
+| 信号源 | GitHub Trending（HTML）· arXiv API（Atom）· Hugging Face API（JSON） |
+| 行情源 | 腾讯财经（`qt.gtimg.cn`）· 同花顺热度榜（`dq.10jqka.com.cn`） |
 
-## 架构
+## 本地运行
 
-```
-浏览器
-  └─ Next.js SSR（App Router）
-       ├─ getTrending()  →  KV 命中？ ── 是 ─→ 渲染
-       │                     │ 否
-       │                     └→ Promise.allSettled(Firecrawl, Tavily, Exa)
-       │                          → 去重 → 时效衰减排序 → 写 KV
-       ├─ lib/digest.ts  →  content/digest/*.json  →  /news、/digest/…、RSS
-       └─ lib/reports.ts →  KV 快照 + DeepSeek  →  /reports、周报、月报
-```
-
-快照由「刊发」触发：digest 的 PR 合并后，`report-on-publish.yml` 用 Bearer token 调 `POST /api/reports/snapshot`。没有 cron——一次刊发，一份报告。
-
-## 快速开始
-
-**前置条件：** Node.js 20+（CI 用 22）与 npm。
+**前置要求**：Node.js 20+（CI 使用 Node 22）与 npm。
 
 ```bash
 git clone https://github.com/HeShen-1/The-Tech-Ledger.git
@@ -117,91 +63,48 @@ cp .env.example .env.local
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。
+打开 [http://localhost:3000](http://localhost:3000) 即可预览，无需配置任何第三方 API Key。
 
-没有任何密钥也能跑 —— 页面正常渲染，只是信号为零，不会报错。要看到真实数据再填密钥：
+### 可选环境变量（生产部署与私有内容库拆分）
 
-| 变量 | 必需 | 用途 |
-|---|:---:|---|
-| `FIRECRAWL_API_KEY` | 取 GitHub 时 | 抓取 GitHub Trending |
-| `TAVILY_API_KEY` | 取搜索时 | Hacker News 与博客搜索 |
-| `EXA_API_KEY` | 取语义时 | 语义发现 |
-| `DEEPSEEK_API_KEY` | 生成社论时 | 社论生成 |
-| `REFRESH_TOKEN` | 手动刷新时 | 保护热点手动刷新 |
-| `CRON_SECRET` | 生成报告时 | 刊发触发的快照接口 Bearer token |
-| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | 要缓存时 | 由 Vercel KV 自动注入；缺失则无缓存运行 |
-
-## 命令
-
-| 命令 | 作用 |
+| 变量 | 用途 |
 |---|---|
-| `npm run dev` | 开发服务器，:3000 |
-| `npm run build` | 生产构建（601 个预渲染页面） |
-| `npm start` | 启动生产构建 |
-| `npm run lint` | 通过 `next lint` 跑 ESLint |
-| `npx tsc --noEmit` | 类型检查 |
+| `CRON_SECRET` | `POST /api/reports/snapshot` 鉴权 Bearer Token |
+| `REFRESH_TOKEN` | 手动刷新 Wire 的请求头令牌（`x-refresh-token`） |
+| `DIGEST_CONTENT_REPO` | 可选：私有日报内容仓库（如 `owner/repo`），构建时自动拉取 `content/digest/*.json` |
+| `DIGEST_CONTENT_TOKEN` | 读取私有内容仓库的只读 GitHub PAT（`Contents: Read`） |
+| `DIGEST_CONTENT_REF` | 私有内容仓库分支或标签（默认 `main`） |
+| `DEEPSEEK_API_KEY` | 可选：用于周报/月报自动综述 |
 
-日报发布（维护者用）：
+#### 代码骨架与每日日报分离说明
+
+如果希望公开仓库只保留项目骨架和示例日报，同时在私有仓库持续更新每日行业日报：
+
+1. 在私有仓库维护 `content/digest/YYYY-MM-DD.json` 和 `content/topics.json`；
+2. 在 Cloudflare Workers Builds 环境变量中配置 `DIGEST_CONTENT_REPO` 与 `DIGEST_CONTENT_TOKEN`；
+3. `prebuild` 阶段的 `scripts/generate-content-bundles.mjs` 会自动拉取私有仓库全量日报打包；未配置该变量时（如开源用户本地开发或 Fork），自动使用仓库内的本地 `content/digest/` 示例数据。
+
+## 常用命令
 
 ```bash
-bash scripts/publish-digest.sh path/to/digest.md
+npm run dev                # 本地开发服务器 (:3000)
+npm run build              # 生成内容包并执行生产构建
+npm run cf:build           # 构建 Cloudflare Workers 产物
+npm test                   # 运行全部单元测试（解析器、行情、缓存、年表、报告、搜索、双语）
+npm run validate:digest    # 校验日报 JSON 结构与主题词表
+npm run validate:releases  # 校验模型发布年表数据集
+npm run lint               # ESLint 检查
+npx tsc --noEmit           # TypeScript 类型检查
 ```
 
-## 项目结构
+## 设计规范
 
-```
-app/                  路由：/、/news、/digest、/feed、/reports、/about、/api
-components/           导航、报头、跑马灯、信号卡、日历、社论展示
-lib/
-  aggregator.ts       抓取 → 去重 → 排序 → 缓存
-  sources.ts          Firecrawl / Tavily / Exa 客户端
-  dedup.ts            URL 归一化 + 标题相似度
-  ai-summary.ts       DeepSeek 社论生成
-  reports.ts          快照采集 + 周报/月报合成
-  digest.ts           日报 JSON 读取
-  cache.ts            KV 封装（全部带守卫）
-content/digest/       已刊发日报，每天一个 JSON
-scripts/              日报发布流水线
-docs/                 PRD、架构、agent 文档
-.agents/skills/       项目级 agent 技能
-```
+报纸社论风格（样式令牌见 `app/globals.css` 与 `tailwind.config.ts`）：
 
-## 设计系统
+- 全局零圆角（`0px`），仅浅色纸面（`#F9F9F7` 纸底、`#111111` 墨色、`#E5E5E0` 分割线、`#CC0000` 克制点缀红）
+- 交互卡片采用 `4px 4px 0 #111111` 硬偏移阴影
+- 字体：Playfair Display + Noto Serif SC（标题）、Lora + Noto Sans SC（正文）、Inter（界面）、JetBrains Mono `tabular-nums`（数据与标签）
 
-这是刻意设定的约束，不是主题：**Newsprint**（新闻印刷）。
-
-- **零圆角**，所有元素，无例外
-- **无软阴影** —— 悬停用硬偏移 `4px 4px 0 #111111`
-- **只有浅色。** 无暗色模式、无渐变、无模糊
-- **边框即结构。** 可见网格线承担布局
-- **红色（`#CC0000`）占比低于 1%** —— 徽标、悬停下划线、主按钮
-- **字体：** Playfair Display（标题）、Lora（正文）、Inter（UI）、JetBrains Mono（数据）
-- **动效：** 快而机械，只动 `transform`/`opacity`，尊重 `prefers-reduced-motion`
-
-设计变量在 `app/globals.css` 与 `tailwind.config.ts`。
-
-## 部署
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/HeShen-1/The-Tech-Ledger)
-
-1. 把仓库导入 Vercel —— 会自动识别 Next.js 预设。
-2. 接一个 KV 存储（Dashboard → Storage → KV），`KV_*` 变量会自动注入。
-3. 配置 `FIRECRAWL_API_KEY`、`TAVILY_API_KEY`、`EXA_API_KEY`、`DEEPSEEK_API_KEY` 与 `REFRESH_TOKEN`。
-4. 在仓库 Secrets 里加 `CRON_SECRET`（与 Vercel 环境变量一致），可选加 `SITE_URL`。
-
-每次推送到 `main` 都会构建并部署；digest 合并还会触发供 `/reports` 使用的快照。
-
-## 参与贡献
-
-- Issue 记在 [GitHub Issues](https://github.com/HeShen-1/The-Tech-Ledger/issues)（`gh issue create`）。
-- 先读 [`AGENTS.md`](AGENTS.md) —— 里面记着设计铁律、缓存不变量和两条容易被破坏的数据管道。
-- 开 PR 之前：`npx tsc --noEmit && npm run lint && npm run build`。
-- `content/digest/**` 是只追加的生产数据，不要改写已刊发的期数。
-
-## 许可证
+## 开源协议
 
 [Apache License 2.0](LICENSE) © 2026 HeShen
-
-## 致谢
-
-站在 [Firecrawl](https://firecrawl.dev)、[Tavily](https://tavily.com)、[Exa](https://exa.ai)、[DeepSeek](https://www.deepseek.com) 和 [Vercel](https://vercel.com) 的肩膀上。

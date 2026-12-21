@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DIGEST_BUNDLE } from "./generated/digests-bundle.ts";
+import { DIGEST_BUNDLE, DIGEST_BUNDLE_SOURCE } from "./generated/digests-bundle.ts";
 
 export interface DigestItem {
   /** 期内序号，从 1 开始 */
@@ -43,7 +43,12 @@ const bundledArchive: DigestArchive = {
   byDate: new Map(bundledDigests.map((issue) => [issue.date, issue])),
 };
 
+const USE_EXTERNAL_BUNDLE: boolean = (DIGEST_BUNDLE_SOURCE as string) === "external";
+
 function readIssue(date: string): Digest | null {
+  if (USE_EXTERNAL_BUNDLE) {
+    return bundledArchive.byDate.get(date) ?? null;
+  }
   let text: string;
   try {
     text = fs.readFileSync(path.join(DIGEST_DIR, `${date}.json`), "utf8");
@@ -60,6 +65,9 @@ function readIssue(date: string): Digest | null {
 }
 
 function readArchive(): DigestArchive {
+  if (USE_EXTERNAL_BUNDLE) {
+    return bundledArchive;
+  }
   try {
     const stat = fs.statSync(DIGEST_DIR);
     if (archiveCache && archiveCache.mtimeMs === stat.mtimeMs) {
@@ -99,6 +107,9 @@ export function getDigestEditorialDates(): string[] {
 
 export function getDigest(date: string): Digest | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (USE_EXTERNAL_BUNDLE) {
+    return bundledArchive.byDate.get(date) ?? null;
+  }
   if (archiveCache) {
     try {
       if (archiveCache.mtimeMs === fs.statSync(DIGEST_DIR).mtimeMs) {

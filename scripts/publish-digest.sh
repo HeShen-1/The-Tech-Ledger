@@ -7,6 +7,7 @@
 #
 # 用法: publish-digest.sh <digest.md>
 # 环境变量：
+#   DIGEST_REPO_DIR   目标日报仓库目录（默认当前代码仓；设为私有内容库目录即可把日报发到私有库）
 #   GH_TOKEN          GitHub token（首选）
 #   GH_TOKEN_FILE     token 文件路径（默认 <repo>/.ai-news-github-token）
 #   FORCE_REPUBLISH   设为 1 才允许覆盖已刊发的同日 JSON（默认禁止）
@@ -17,7 +18,8 @@
 set -euo pipefail
 
 MD="${1:?用法: publish-digest.sh <digest.md>}"
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="${DIGEST_REPO_DIR:-$SCRIPT_REPO}"
 cd "$REPO"
 
 [ -f "$MD" ] || { echo "错误：找不到 $MD" >&2; exit 1; }
@@ -50,7 +52,7 @@ if [ -z "$TOKEN" ]; then
   fi
 fi
 export GH_TOKEN="$TOKEN"
-export GIT_ASKPASS="$REPO/scripts/git-askpass.sh"
+export GIT_ASKPASS="$SCRIPT_REPO/scripts/git-askpass.sh"
 export GIT_TERMINAL_PROMPT=0
 
 WORK="$(mktemp -d)"

@@ -20,6 +20,16 @@ A daily technology broadsheet for AI and software engineering — curated AI ind
 
 ---
 
+## Preview
+
+| Front Page & Markets Ticker | Global AI & Tech Markets |
+|:---:|:---:|
+| ![Front Page](public/screenshots/front-page.webp) | ![Global Markets](public/screenshots/markets.webp) |
+
+| Model Releases Timeline (2022–2026) | Reports & Live Signal Desk |
+|:---:|:---:|
+| ![Model Releases](public/screenshots/releases.webp) | ![Reports](public/screenshots/reports.webp) |
+
 ## Overview
 
 The Tech Ledger brings five daily desks into one digital broadsheet:
@@ -88,8 +98,19 @@ Open [http://localhost:3000](http://localhost:3000). All Wire sources and Market
 |---|---|
 | `CRON_SECRET` | Bearer token guarding `POST /api/reports/snapshot` |
 | `REFRESH_TOKEN` | Header token (`x-refresh-token`) for manual Wire refresh |
+| `DIGEST_CONTENT_REPO` | Optional private GitHub repo (`owner/repo`) supplying `content/digest/*.json` at build time |
+| `DIGEST_CONTENT_TOKEN` | GitHub PAT (`Contents: Read`) for fetching `DIGEST_CONTENT_REPO` during builds |
+| `DIGEST_CONTENT_REF` | Branch or tag of `DIGEST_CONTENT_REPO` (defaults to `main`) |
 | `DEEPSEEK_API_KEY` | Optional LLM synthesis for weekly/monthly rollups |
 | `DEEPSEEK_MODEL` | Overrides the default DeepSeek model id (`deepseek-flash`) |
+
+### Separating daily digests into a private content repository
+
+To keep this public repository clean as an open-source template while publishing private daily digests:
+
+1. Create a private repository containing `content/digest/YYYY-MM-DD.json` and `content/topics.json`.
+2. In your Cloudflare Workers Builds environment variables, set `DIGEST_CONTENT_REPO=<owner>/<private-repo>` and `DIGEST_CONTENT_TOKEN=<read-only PAT>`.
+3. During `prebuild`, `scripts/generate-content-bundles.mjs` fetches the private archive tarball automatically; when unset (local development or open-source forks), builds read local `content/digest/*.json` directly.
 
 ## Scripts
 
