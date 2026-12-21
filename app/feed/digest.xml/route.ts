@@ -26,7 +26,7 @@ function rfc822(day: string): string {
 }
 
 export function GET() {
-  const digests = getAllDigests();
+  const digests = getAllDigests().slice(0, 30);
   const now = new Date().toUTCString();
 
   const items = digests

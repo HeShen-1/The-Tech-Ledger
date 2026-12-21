@@ -31,6 +31,17 @@ interface DigestArchiveCache {
 
 let archiveCache: DigestArchiveCache | null = null;
 
+function readIssue(date: string): Digest | null {
+  try {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(DIGEST_DIR, `${date}.json`), "utf8"),
+    ) as Digest;
+    return Array.isArray(raw?.items) && raw.items.length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 function readArchive(): DigestArchiveCache {
   try {
     const stat = fs.statSync(DIGEST_DIR);
@@ -46,16 +57,10 @@ function readArchive(): DigestArchiveCache {
     const digests: Digest[] = [];
     const byDate = new Map<string, Digest>();
     for (const date of dates) {
-      try {
-        const raw = JSON.parse(
-          fs.readFileSync(path.join(DIGEST_DIR, `${date}.json`), "utf8"),
-        ) as Digest;
-        if (raw && Array.isArray(raw.items) && raw.items.length > 0) {
-          digests.push(raw);
-          byDate.set(date, raw);
-        }
-      } catch {
-        // skip unreadable issue
+      const issue = readIssue(date);
+      if (issue) {
+        digests.push(issue);
+        byDate.set(date, issue);
       }
     }
     archiveCache = { mtimeMs: stat.mtimeMs, dates, digests, byDate };
@@ -71,7 +76,17 @@ export function getDigestDates(): string[] {
 }
 
 export function getDigest(date: string): Digest | null {
-  return readArchive().byDate.get(date) ?? null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (archiveCache) {
+    try {
+      if (archiveCache.mtimeMs === fs.statSync(DIGEST_DIR).mtimeMs) {
+        return archiveCache.byDate.get(date) ?? null;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return readIssue(date);
 }
 
 export function getAllDigests(): Digest[] {

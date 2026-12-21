@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { getMarkets } from "../lib/markets.ts";
+import { getCachedMarkets, getLastGoodMarkets, setLastGoodMarkets } from "../lib/cache.ts";
 import {
   matchesConcept,
   parseEastmoneyIndices,
@@ -13,6 +15,57 @@ const json = (name) => JSON.parse(fixture(name));
 const content = (path) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const config = content("../content/markets.json");
+
+test("Markets retries partial feeds, falls back only on total failure and caches complete data", async (t) => {
+  const env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = { ...env, KV_URL: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "" };
+  t.mock.method(console, "error", () => {});
+  let indices;
+  let hot;
+  const fetch = t.mock.method(globalThis, "fetch", async (url) => {
+    const payload = url.includes("eastmoney.com") ? indices : hot;
+    if (!payload) throw new Error("offline");
+    return Response.json(payload);
+  });
+
+  assert.equal((await getMarkets()).healthy, false);
+  indices = json("eastmoney-indices.json");
+  const quotes = await getMarkets();
+  assert.equal(quotes.healthy, true);
+  assert.equal(quotes.indices.length, config.indexCodes.length);
+  assert.equal(quotes.hot.length, 0);
+  assert.equal(await getLastGoodMarkets(), null);
+
+  hot = json("ths-hot-list.json");
+  const previous = {
+    ...quotes,
+    updatedAt: "2026-10-01T00:00:00.000Z",
+    hot: parseThsHotList(hot, config.conceptAllowList, config.hotLimit),
+  };
+  await setLastGoodMarkets(previous);
+  indices.data.diff.pop();
+  assert.equal((await getMarkets()).indices.length, 2);
+  assert.equal(await getCachedMarkets(), null);
+  indices = null;
+  const names = await getMarkets();
+  assert.equal(names.healthy, true);
+  assert.equal(names.indices.length, 0);
+  assert.deepEqual(names.hot, previous.hot);
+  hot = null;
+  assert.deepEqual(await getMarkets(), previous);
+  assert.equal(await getCachedMarkets(), null);
+
+  indices = json("eastmoney-indices.json");
+  hot = json("ths-hot-list.json");
+  const [complete, concurrent] = await Promise.all([getMarkets(), getMarkets()]);
+  assert.equal(concurrent, complete);
+  assert.notEqual(complete.updatedAt, previous.updatedAt);
+  assert.deepEqual(await getLastGoodMarkets(), complete);
+  assert.deepEqual(await getCachedMarkets(), complete);
+  assert.deepEqual(await getMarkets(), complete);
+  assert.equal(fetch.mock.callCount(), 12);
+});
 
 test("Eastmoney index quotes become three factual entries", () => {
   const quotes = parseEastmoneyIndices(json("eastmoney-indices.json"));

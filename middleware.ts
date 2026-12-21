@@ -63,23 +63,34 @@ function isValidMonth(value: string): boolean {
 }
 
 function notFound(): NextResponse {
-  return new NextResponse("404 Not Found", {
+  const html = `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404 · The Tech Ledger</title>
+<style>
+body{background:#F9F9F7;color:#111111;font-family:Georgia,serif;margin:10vh auto;padding:0 1rem;max-width:36rem}
+main{border-top:4px solid;padding:1rem 0}a{color:inherit;display:inline-block;line-height:44px}
+</style></head><body><main>The Tech Ledger
+<h1>404 · 未找到报告</h1><a href="/">返回头版</a></main></body></html>`;
+  return new NextResponse(html, {
     status: 404,
-    headers: { "content-type": "text/plain; charset=utf-8" },
+    headers: { "content-type": "text/html; charset=utf-8" },
   });
 }
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const date = pathname.match(/^\/reports\/([^/]+)$/)?.[1];
-  if (date && !isRealDate(date)) return notFound();
-
-  const week = pathname.match(/^\/reports\/weekly\/([^/]+)$/)?.[1];
-  if (week && !isValidWeek(week)) return notFound();
-
-  const month = pathname.match(/^\/reports\/monthly\/([^/]+)$/)?.[1];
-  if (month && !isValidMonth(month)) return notFound();
+  if (pathname.startsWith("/reports/") && pathname !== "/reports/") {
+    const path = pathname.slice("/reports/".length);
+    const [kind, period, extra] = path.split("/");
+    if (kind === "weekly" || kind === "monthly") {
+      if (!period || extra !== undefined) return notFound();
+      if (kind === "weekly" ? !isValidWeek(period) : !isValidMonth(period)) return notFound();
+    } else if (!isRealDate(path)) {
+      return notFound();
+    }
+  }
 
   // 只在真的有偏好时跳转；307 不缓存，改偏好后立刻生效。
   const preference = request.cookies.get(LOCALE_COOKIE)?.value;

@@ -5,21 +5,15 @@ import { getCachedSources, setCachedSources } from "@/lib/cache";
 export async function GET() {
   try {
     const cached = await getCachedSources();
-    if (cached) {
-      return NextResponse.json(cached, {
-        headers: {
-          "Cache-Control":
-            "public, s-maxage=60, stale-while-revalidate=300",
-        },
-      });
-    }
-    const sources = await getSourceStatuses();
-    const response = { sources, updatedAt: new Date().toISOString() };
-    await setCachedSources(response);
+    const response = cached ?? {
+      sources: await getSourceStatuses(),
+      updatedAt: new Date().toISOString(),
+    };
+    const unknown = response.sources.every((source) => source.status === "unknown");
+    if (!cached && !unknown) await setCachedSources(response);
     return NextResponse.json(response, {
       headers: {
-        "Cache-Control":
-          "public, s-maxage=60, stale-while-revalidate=300",
+        "Cache-Control": unknown ? "no-store" : "public, s-maxage=60, stale-while-revalidate=300",
       },
     });
   } catch (error) {

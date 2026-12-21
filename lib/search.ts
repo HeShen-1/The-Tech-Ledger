@@ -10,10 +10,9 @@ import {
 
 /**
  * 每条摘要保留的字符数。索引与页面同源（ADR-0002）：构建期从 content/digest
- * 与 content/releases 生成。整个 JSON 现在约 330 KB，远低于 1 MB 的上限；
- * MAX_INDEX_BYTES 在构建期兜底，防止索引悄悄膨胀。
+ * 与 content/releases 生成。MAX_INDEX_BYTES 在构建期兜底，防止索引悄悄膨胀。
  */
-const EXCERPT_CHARS = 140;
+const EXCERPT_CHARS = 96;
 /** Model Release 的双语短注各自截断到这里，检索够用又不会把索引撑大。 */
 const NOTE_CHARS = 160;
 
