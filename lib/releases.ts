@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { RELEASES_BUNDLE } from "./generated/releases-bundle.ts";
 import {
   assertUniqueSlugs,
   compareReleasesDesc,
@@ -60,9 +61,13 @@ export function releaseFiles(): string[] {
  * Throws on the first malformed entry, duplicate slug or year/date mismatch.
  */
 export function loadReleases(): readonly ReleaseEntry[] {
-  const merged: ReleaseEntry[] = [];
+  const files = releaseFiles();
+  if (!files.length) {
+    return validateReleaseEntries(RELEASES_BUNDLE, "releases-bundle").sort(compareReleasesDesc);
+  }
 
-  for (const file of releaseFiles()) {
+  const merged: ReleaseEntry[] = [];
+  for (const file of files) {
     const year = Number(YEAR_FILE_RE.exec(file)?.[1]);
     const entries = validateReleaseEntries(readJson(file), `content/releases/${file}`);
     entries.forEach((entry, index) => {
