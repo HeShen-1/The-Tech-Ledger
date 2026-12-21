@@ -85,6 +85,7 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
   const wireCopy: WireRailCopy = {
     heading: copy.wire.heading,
     note: copy.wire.note(wireRows.length, trending.total),
+    staleBadge: copy.wire.staleBadge,
     stale: copy.wire.stale,
     viewAll: copy.wire.viewAll,
     empty: copy.wire.empty,
@@ -175,7 +176,7 @@ function IssueFrontPage({
       {!isToday && (
         <div className="border-b border-[#111111] bg-[#F5F5F5]">
           <p className="mx-auto max-w-screen-xl px-4 py-2 font-mono text-[10px] uppercase tracking-[0.15em] text-[#525252]">
-            <span className="font-bold text-[#CC0000]">Not yet published</span>
+            <span className="font-bold text-[#CC0000]">{frontPage.notPublishedBadge}</span>
             <span className="mx-2" aria-hidden="true">
               &middot;
             </span>

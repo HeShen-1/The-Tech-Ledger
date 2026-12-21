@@ -22,23 +22,25 @@ export default function MarketTicker({
 }) {
   if (!markets.healthy || markets.indices.length === 0) return null;
 
+  const renderQuote = (index: MarketsResponse["indices"][number]) => (
+    <span key={index.code} className="flex items-baseline gap-2 whitespace-nowrap">
+      <span className="font-serif text-xs font-bold text-[#111111]">{index.name}</span>
+      <span className="font-mono text-[11px] text-[#111111]">{formatPrice(index.price)}</span>
+      <span
+        className="font-mono text-[11px] font-bold"
+        style={{ color: moveColor(index.changePercent) }}
+      >
+        {formatSignedPercent(index.changePercent)}
+      </span>
+    </span>
+  );
+
   const strip = (duplicate: boolean) => (
     <div
       className="flex shrink-0 items-center gap-8 pr-8"
       aria-hidden={duplicate ? "true" : undefined}
     >
-      {markets.indices.map((index) => (
-        <span key={index.code} className="flex items-baseline gap-2 whitespace-nowrap">
-          <span className="font-serif text-xs font-bold text-[#111111]">{index.name}</span>
-          <span className="font-mono text-[11px] text-[#111111]">{formatPrice(index.price)}</span>
-          <span
-            className="font-mono text-[11px] font-bold"
-            style={{ color: moveColor(index.changePercent) }}
-          >
-            {formatSignedPercent(index.changePercent)}
-          </span>
-        </span>
-      ))}
+      {markets.indices.map(renderQuote)}
     </div>
   );
 
@@ -51,11 +53,14 @@ export default function MarketTicker({
         <span className="shrink-0 border border-[#111111] bg-[#111111] px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#F9F9F7]">
           {label}
         </span>
-        <div className="min-w-0 flex-1 overflow-hidden">
+        <div className="min-w-0 flex-1 overflow-hidden md:hidden">
           <div className="flex w-max animate-ticker-scroll group-hover/ticker:[animation-play-state:paused] motion-reduce:animate-none">
             {strip(false)}
             {strip(true)}
           </div>
+        </div>
+        <div className="hidden min-w-0 flex-1 items-center justify-between gap-6 md:flex">
+          {markets.indices.map(renderQuote)}
         </div>
       </div>
       <p className="mx-auto max-w-screen-xl px-4 pb-1.5 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">

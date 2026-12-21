@@ -47,24 +47,31 @@ export default function MarketsStrip({
           <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#737373]">
             {copy.indicesHeading}
           </p>
-          <dl className="mt-3 grid grid-cols-3 gap-3">
+          <ul className="mt-3 grid grid-cols-3 gap-3">
             {markets.indices.map((index) => (
-              <div key={index.code}>
-                <dt className="font-serif text-xs font-bold leading-tight text-[#111111]">
-                  {index.name}
-                </dt>
-                <dd className="mt-1 font-mono text-sm font-bold text-[#111111]">
-                  {formatPrice(index.price)}
-                </dd>
-                <dd
-                  className="mt-0.5 font-mono text-[10px] font-bold"
-                  style={{ color: moveColor(index.changePercent) }}
+              <li key={index.code}>
+                <a
+                  href={index.quoteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block min-h-[44px] border border-transparent p-1.5 -m-1.5 transition-colors duration-200 hover:border-[#111111] hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                 >
-                  {formatSignedPercent(index.changePercent)}
-                </dd>
-              </div>
+                  <span className="block font-serif text-xs font-bold leading-tight text-[#111111] underline-offset-4 transition-colors duration-200 group-hover:text-[#CC0000] group-hover:underline">
+                    {index.name}
+                  </span>
+                  <span className="mt-1 block font-mono text-sm font-bold text-[#111111]">
+                    {formatPrice(index.price)}
+                  </span>
+                  <span
+                    className="mt-0.5 block font-mono text-[10px] font-bold"
+                    style={{ color: moveColor(index.changePercent) }}
+                  >
+                    {formatSignedPercent(index.changePercent)}
+                  </span>
+                </a>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
 
         <div className="border-b border-r border-[#111111] p-4">
@@ -87,7 +94,7 @@ export default function MarketsStrip({
                     href={entry.quoteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-serif text-sm font-bold text-[#111111] underline-offset-4 transition-colors duration-200 hover:text-[#CC0000] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+                    className="inline-flex min-h-[44px] items-center font-serif text-sm font-bold text-[#111111] underline-offset-4 transition-colors duration-200 hover:text-[#CC0000] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                   >
                     {entry.name}
                   </a>

@@ -41,7 +41,7 @@ export default function InsideIndex({
           <Link
             key={section.href}
             href={section.href}
-            className="group flex flex-col border-b border-r border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0_0_#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            className="group relative flex flex-col border-b border-r border-[#111111] bg-[#F9F9F7] p-5 transition-[transform,box-shadow] duration-200 hover:z-10 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#F5F5F5] hover:shadow-[4px_4px_0_0_#111111] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
           >
             <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-[#CC0000]">
               {section.index}

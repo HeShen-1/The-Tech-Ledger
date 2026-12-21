@@ -221,13 +221,17 @@ export default function ReleasesTimeline({
     return () => window.removeEventListener("popstate", read);
   }, []);
 
-  const selectLab = useCallback((next: LabId | null) => {
-    setLab(next);
-    const url = new URL(window.location.href);
-    if (next === null) url.searchParams.delete("lab");
-    else url.searchParams.set("lab", next);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-  }, []);
+  const selectLab = useCallback(
+    (next: LabId | null) => {
+      if (next === lab) return;
+      setLab(next);
+      const url = new URL(window.location.href);
+      if (next === null) url.searchParams.delete("lab");
+      else url.searchParams.set("lab", next);
+      window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    },
+    [lab],
+  );
 
   const visible = useMemo(
     () => groupReleasesByYear(filterReleasesByLab(entries, lab)),

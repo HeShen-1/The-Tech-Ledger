@@ -19,6 +19,7 @@ const TAB_ORDER: WireTab[] = ["all", "github", "arxiv", "huggingface"];
 export interface WireRailCopy {
   heading: string;
   note: string;
+  staleBadge: string;
   stale: string;
   viewAll: string;
   empty: string;
@@ -69,7 +70,7 @@ export function WireRail({
 
       {stale && (
         <p className="mb-4 border border-[#111111] bg-[#F5F5F5] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#525252]">
-          <span className="font-bold text-[#CC0000]">STALE</span>
+          <span className="font-bold text-[#CC0000]">{copy.staleBadge}</span>
           <span className="mx-2" aria-hidden="true">
             &middot;
           </span>
@@ -94,14 +95,14 @@ export function WireRail({
                   type="button"
                   onClick={() => setTab(key)}
                   aria-pressed={active}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 border px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 border px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
                     active
                       ? "border-[#111111] bg-[#111111] text-[#F9F9F7]"
                       : "border-[#E5E5E0] bg-transparent text-[#737373] hover:border-[#111111] hover:text-[#111111]"
                   }`}
                 >
                   {copy.tabs[key]}
-                  <span className={active ? "text-[#CC0000]" : "text-[#737373]"}>{count}</span>
+                  <span className={active ? "text-[#E5E5E0]" : "text-[#737373]"}>{count}</span>
                 </button>
               );
             })}
