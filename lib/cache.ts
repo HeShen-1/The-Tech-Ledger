@@ -9,6 +9,48 @@ const KEY_VERSION = "v3";
 const MARKETS_VERSION = "v1";
 const SOURCES_TTL = 300;
 
+interface MemoryEntry<T> {
+  value: T;
+  expiresAt: number | null;
+}
+
+interface MemoryStore {
+  entries: Map<string, MemoryEntry<unknown>>;
+}
+
+const GLOBAL_CACHE_KEY = "__techLedgerMemoryCache__";
+
+/**
+ * Process-local fallback cache used ONLY when Vercel KV is unavailable (e.g.
+ * local development without `.env.local`). Honors the exact same UTC hourly
+ * keys and never-cache-empty/unhealthy invariants as KV, while keeping KV
+ * authoritative in production so cross-instance refreshes take effect at once.
+ */
+function getMemoryStore(): MemoryStore {
+  const g = globalThis as typeof globalThis & { [GLOBAL_CACHE_KEY]?: MemoryStore };
+  if (!g[GLOBAL_CACHE_KEY]) {
+    g[GLOBAL_CACHE_KEY] = { entries: new Map() };
+  }
+  return g[GLOBAL_CACHE_KEY];
+}
+
+function readMemory<T>(key: string): T | null {
+  const store = getMemoryStore();
+  const entry = store.entries.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt !== null && Date.now() >= entry.expiresAt) {
+    store.entries.delete(key);
+    return null;
+  }
+  return entry.value as T;
+}
+
+function writeMemory<T>(key: string, value: T, ttlSeconds?: number): void {
+  const store = getMemoryStore();
+  const expiresAt = ttlSeconds !== undefined ? Date.now() + ttlSeconds * 1000 : null;
+  store.entries.set(key, { value, expiresAt });
+}
+
 /**
  * 唯一的可用性判定。`@vercel/kv` 需要 REST URL + TOKEN；只有 `KV_URL`
  * 的老配置也算配置过。占位符一律视为不可用，避免 SSR 卡住。
@@ -44,9 +86,10 @@ function secondsUntilNextUtcHour(now = new Date()): number {
 }
 
 export async function getCachedTrending(): Promise<TrendingResponse | null> {
-  if (!kvAvailable()) return null;
+  const key = hourlyKey("trending:hourly", KEY_VERSION);
+  if (!kvAvailable()) return readMemory<TrendingResponse>(key);
   try {
-    return await kv.get<TrendingResponse>(hourlyKey("trending:hourly", KEY_VERSION));
+    return await kv.get<TrendingResponse>(key);
   } catch (error) {
     console.error("[cache] KV read failed:", error);
     return null;
@@ -54,18 +97,21 @@ export async function getCachedTrending(): Promise<TrendingResponse | null> {
 }
 
 export async function setCachedTrending(data: TrendingResponse): Promise<void> {
-  if (!kvAvailable()) return;
+  const key = hourlyKey("trending:hourly", KEY_VERSION);
+  const ttl = secondsUntilNextUtcHour();
+  if (!kvAvailable()) {
+    writeMemory(key, data, ttl);
+    return;
+  }
   try {
-    await kv.set(hourlyKey("trending:hourly", KEY_VERSION), data, {
-      ex: secondsUntilNextUtcHour(),
-    });
+    await kv.set(key, data, { ex: ttl });
   } catch (error) {
     console.error("[cache] KV write failed:", error);
   }
 }
 
 export async function getLastGoodTrending(): Promise<TrendingResponse | null> {
-  if (!kvAvailable()) return null;
+  if (!kvAvailable()) return readMemory<TrendingResponse>(LAST_GOOD_KEY);
   try {
     return await kv.get<TrendingResponse>(LAST_GOOD_KEY);
   } catch (error) {
@@ -75,7 +121,10 @@ export async function getLastGoodTrending(): Promise<TrendingResponse | null> {
 }
 
 export async function setLastGoodTrending(data: TrendingResponse): Promise<void> {
-  if (!kvAvailable()) return;
+  if (!kvAvailable()) {
+    writeMemory(LAST_GOOD_KEY, data);
+    return;
+  }
   try {
     await kv.set(LAST_GOOD_KEY, data);
   } catch (error) {
@@ -84,7 +133,7 @@ export async function setLastGoodTrending(data: TrendingResponse): Promise<void>
 }
 
 export async function getCachedSources(): Promise<SourcesResponse | null> {
-  if (!kvAvailable()) return null;
+  if (!kvAvailable()) return readMemory<SourcesResponse>(SOURCES_KEY);
   try {
     return await kv.get<SourcesResponse>(SOURCES_KEY);
   } catch (error) {
@@ -94,7 +143,10 @@ export async function getCachedSources(): Promise<SourcesResponse | null> {
 }
 
 export async function setCachedSources(data: SourcesResponse, ttl = SOURCES_TTL): Promise<void> {
-  if (!kvAvailable()) return;
+  if (!kvAvailable()) {
+    writeMemory(SOURCES_KEY, data, ttl);
+    return;
+  }
   try {
     await kv.set(SOURCES_KEY, data, { ex: ttl });
   } catch (error) {
@@ -106,9 +158,10 @@ export async function setCachedSources(data: SourcesResponse, ttl = SOURCES_TTL)
 
 /** Healthy Markets payloads only; a failed fetch is never cached. */
 export async function getCachedMarkets(): Promise<MarketsResponse | null> {
-  if (!kvAvailable()) return null;
+  const key = hourlyKey("markets:hourly", MARKETS_VERSION);
+  if (!kvAvailable()) return readMemory<MarketsResponse>(key);
   try {
-    return await kv.get<MarketsResponse>(hourlyKey("markets:hourly", MARKETS_VERSION));
+    return await kv.get<MarketsResponse>(key);
   } catch (error) {
     console.error("[cache] KV markets read failed:", error);
     return null;
@@ -116,11 +169,14 @@ export async function getCachedMarkets(): Promise<MarketsResponse | null> {
 }
 
 export async function setCachedMarkets(data: MarketsResponse): Promise<void> {
-  if (!kvAvailable()) return;
+  const key = hourlyKey("markets:hourly", MARKETS_VERSION);
+  const ttl = secondsUntilNextUtcHour();
+  if (!kvAvailable()) {
+    writeMemory(key, data, ttl);
+    return;
+  }
   try {
-    await kv.set(hourlyKey("markets:hourly", MARKETS_VERSION), data, {
-      ex: secondsUntilNextUtcHour(),
-    });
+    await kv.set(key, data, { ex: ttl });
   } catch (error) {
     console.error("[cache] KV markets write failed:", error);
   }

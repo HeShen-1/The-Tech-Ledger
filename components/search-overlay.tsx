@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownLeft, Search, X } from "lucide-react";
 import { getChrome } from "@/lib/chrome";
 import type { Locale } from "@/lib/i18n";
 import { countSearchItems, groupSearchItems } from "@/lib/search-query";
@@ -22,6 +22,9 @@ import {
 } from "@/lib/search-types";
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
+
+const KEYCAP_CLASS =
+  "inline-flex h-6 min-w-[24px] items-center justify-center border border-[#111111] bg-[#F9F9F7] px-1.5 font-mono text-[10px] font-bold uppercase leading-none text-[#111111] shadow-[2px_2px_0_0_#111111]";
 
 /** 索引只在第一次打开搜索时取一次，同一页面会话内复用 */
 let indexCache: SearchIndexPayload | null = null;
@@ -247,9 +250,9 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                   {copy.eyebrow}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="hidden border border-[#E5E5E0] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#737373] sm:inline-block">
-                    Esc
-                  </span>
+                  <kbd className={`hidden sm:inline-flex ${KEYCAP_CLASS}`}>
+                    ESC
+                  </kbd>
                   <button
                     type="button"
                     onClick={closeSearch}
@@ -462,9 +465,35 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
               </div>
 
               {/* 面板脚 */}
-              <div className="hidden items-center justify-between border-t border-[#E5E5E0] px-4 py-2 font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373] sm:flex">
-                <span>{copy.footerKeys}</span>
-                <span>{index ? copy.itemCount(index.items.length) : ""}</span>
+              <div className="hidden items-center justify-between border-t border-[#111111] bg-[#F5F5F5] px-4 py-2.5 sm:flex">
+                <div className="flex items-center gap-5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#525252]">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1">
+                      <kbd className={KEYCAP_CLASS} aria-hidden="true">
+                        <ArrowUp className="h-3.5 w-3.5" strokeWidth={2} />
+                      </kbd>
+                      <kbd className={KEYCAP_CLASS} aria-hidden="true">
+                        <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />
+                      </kbd>
+                    </span>
+                    <span>{copy.footerHints.navigate}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <kbd className={KEYCAP_CLASS} aria-hidden="true">
+                      <CornerDownLeft className="h-3.5 w-3.5" strokeWidth={2} />
+                    </kbd>
+                    <span>{copy.footerHints.open}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <kbd className={KEYCAP_CLASS} aria-hidden="true">
+                      ESC
+                    </kbd>
+                    <span>{copy.footerHints.close}</span>
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tabular-nums text-[#737373]">
+                  {index ? copy.itemCount(index.items.length) : ""}
+                </span>
               </div>
             </div>
           </div>,

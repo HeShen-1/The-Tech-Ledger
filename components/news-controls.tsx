@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, Search, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, Search, X } from "lucide-react";
+import { NewsprintSelect, type NewsprintSelectOption } from "@/components/newsprint-select";
 import type { Locale } from "@/lib/i18n";
 import { newsHref, type SourceOption } from "@/lib/news";
 import { getPageCopy } from "@/lib/page-copy";
@@ -15,16 +16,6 @@ import { getPageCopy } from "@/lib/page-copy";
  */
 
 const SEARCH_DEBOUNCE_MS = 300;
-
-/**
- * 日期与来源两个下拉共用一套皮肤：同样的高度、边框、内边距、悬停底色，
- * 并统一用自绘的 ChevronDown 替换各浏览器默认箭头，避免两个下拉长得不一样。
- */
-const SELECT_CLASS =
-  "min-h-[44px] w-full min-w-0 appearance-none rounded-none border border-[#111111] bg-[#F9F9F7] py-2 pl-3 pr-10 font-mono text-[11px] text-[#111111] transition-colors duration-200 hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]";
-
-const SELECT_CHEVRON_CLASS =
-  "pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111111]";
 
 const ARROW_BUTTON_CLASS =
   "flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:bg-[#F9F9F7] disabled:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]";
@@ -147,7 +138,47 @@ export function NewsControls({
 
   const dateValue = missingDate ?? (searchMode ? dateParam ?? "" : date ?? "");
   const sourceCount = sourceOptions.reduce((total, option) => total + option.count, 0);
-  const setLabel = (count: number) => copy.itemCountSuffix(count);
+  const formatCountMeta = useCallback(
+    (count: number): string | undefined => {
+      const raw = copy.itemCountSuffix(count).trim().replace(/^[（(]|[）)]$/g, "");
+      return raw || undefined;
+    },
+    [copy],
+  );
+
+  const dateSelectOptions = useMemo<NewsprintSelectOption[]>(() => {
+    const list: NewsprintSelectOption[] = [];
+    if (searchMode) {
+      list.push({ value: "", label: copy.allDates });
+    }
+    if (missingDate && !dates.includes(missingDate)) {
+      list.push({ value: missingDate, label: copy.missingDateOption(missingDate) });
+    }
+    for (const issueDate of dates) {
+      list.push({
+        value: issueDate,
+        label: issueDate,
+        meta: formatCountMeta(issueCounts[issueDate] ?? 0),
+      });
+    }
+    return list;
+  }, [copy, dates, formatCountMeta, issueCounts, missingDate, searchMode]);
+
+  const sourceSelectOptions = useMemo<NewsprintSelectOption[]>(
+    () => [
+      {
+        value: "",
+        label: copy.allSources,
+        meta: formatCountMeta(sourceCount),
+      },
+      ...sourceOptions.map((option) => ({
+        value: option.name,
+        label: option.name,
+        meta: formatCountMeta(option.count),
+      })),
+    ],
+    [copy.allSources, formatCountMeta, sourceCount, sourceOptions],
+  );
 
   return (
     <section aria-label={copy.aria} className="mb-10 border border-[#111111]">
@@ -165,6 +196,7 @@ export function NewsControls({
         {/* 日期 */}
         <div className="bg-[#F9F9F7] px-4 py-3">
           <label
+            id="news-date-label"
             htmlFor="news-date"
             className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
           >
@@ -180,26 +212,13 @@ export function NewsControls({
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
-            <div className="relative min-w-0 flex-1">
-              <select
-                id="news-date"
-                value={dateValue}
-                onChange={(event) => onDateChange(event.target.value)}
-                className={SELECT_CLASS}
-              >
-                {searchMode && <option value="">{copy.allDates}</option>}
-                {missingDate && !dates.includes(missingDate) && (
-                  <option value={missingDate}>{copy.missingDateOption(missingDate)}</option>
-                )}
-                {dates.map((issueDate) => (
-                  <option key={issueDate} value={issueDate}>
-                    {issueDate}
-                    {setLabel(issueCounts[issueDate] ?? 0)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className={SELECT_CHEVRON_CLASS} strokeWidth={1.5} aria-hidden="true" />
-            </div>
+            <NewsprintSelect
+              id="news-date"
+              labelId="news-date-label"
+              value={dateValue}
+              options={dateSelectOptions}
+              onChange={onDateChange}
+            />
             <button
               type="button"
               onClick={() => newer && navigate({ date: newer, source, q: keyword.trim() })}
@@ -215,27 +234,20 @@ export function NewsControls({
         {/* 来源 */}
         <div className="bg-[#F9F9F7] px-4 py-3">
           <label
+            id="news-source-label"
             htmlFor="news-source"
             className="font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
           >
             {copy.sourceLabel}
           </label>
-          <div className="relative mt-1">
-            <select
+          <div className="mt-1 flex">
+            <NewsprintSelect
               id="news-source"
+              labelId="news-source-label"
               value={source ?? ""}
-              onChange={(event) => onSourceChange(event.target.value)}
-              className={SELECT_CLASS}
-            >
-              <option value="">{copy.allSources}{setLabel(sourceCount)}</option>
-              {sourceOptions.map((option) => (
-                <option key={option.name} value={option.name}>
-                  {option.name}
-                  {setLabel(option.count)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className={SELECT_CHEVRON_CLASS} strokeWidth={1.5} aria-hidden="true" />
+              options={sourceSelectOptions}
+              onChange={onSourceChange}
+            />
           </div>
         </div>
 

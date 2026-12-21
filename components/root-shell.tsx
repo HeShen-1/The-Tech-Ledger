@@ -1,3 +1,4 @@
+import { Inter, JetBrains_Mono, Lora, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
@@ -6,6 +7,30 @@ import type { Locale } from "@/lib/i18n";
 import { validateConfig } from "@/lib/startup";
 
 validateConfig();
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 interface RootShellProps {
   lang: string;
@@ -20,7 +45,10 @@ interface RootShellProps {
  */
 export function RootShell({ lang, locale, children }: RootShellProps) {
   return (
-    <html lang={lang} className="scroll-smooth">
+    <html
+      lang={lang}
+      className={`${playfair.variable} ${lora.variable} ${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}
+    >
       <body
         className="min-h-screen antialiased"
         style={{

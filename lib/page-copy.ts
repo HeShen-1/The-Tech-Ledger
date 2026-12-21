@@ -32,6 +32,7 @@ export interface FrontPageCopy {
   emptyTitle: string;
   emptyBody: string;
   emptyCta: string;
+  notPublishedBadge: string;
   fallbackNotice: (date: string) => string;
   leadHeading: string;
   itemOf: (itemNo: string, total: number, date: string) => string;
@@ -53,6 +54,7 @@ export interface NewsCopy {
   /** Empty for Chinese; the English archive says why item pages stay Chinese. */
   itemLanguageNote: string;
   emptyArchive: string;
+  notPublishedBadge: string;
   fallbackNotice: (date: string) => string;
   missing: {
     eyebrow: string;
@@ -118,6 +120,7 @@ export interface NewsCopy {
 export interface WireCopy {
   heading: string;
   note: (shown: number, total: number) => string;
+  staleBadge: string;
   stale: string;
   viewAll: string;
   empty: string;
@@ -203,6 +206,35 @@ export interface SignalsCopy extends SignalsTabsCopy {
   backHome: string;
 }
 
+export interface ReportsCopy {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  todayTitle: string;
+  notYetGenerated: string;
+  weeklyTitle: string;
+  weeklyPending: string;
+  monthlyTitle: string;
+  monthlyPending: string;
+  noSnapshotsNotice: string;
+  todayLiveHeading: (date: string) => string;
+  calendarPrevAria: string;
+  calendarNextAria: string;
+}
+
+export interface SystemCopy {
+  skipToContent: string;
+  errorEyebrow: string;
+  errorTitle: string;
+  errorBody: string;
+  errorRetry: string;
+  notFoundEyebrow: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  notFoundBackHome: string;
+  topicLabels: Record<string, string>;
+}
+
 export interface PageCopy {
   insideIndex: InsideIndexCopy;
   frontPage: FrontPageCopy;
@@ -211,6 +243,8 @@ export interface PageCopy {
   news: NewsCopy;
   releases: ReleasesCopy;
   signals: SignalsCopy;
+  reports: ReportsCopy;
+  system: SystemCopy;
   reportsMeta: MetaCopy;
   aboutMeta: MetaCopy;
   apiMeta: MetaCopy;
@@ -259,18 +293,20 @@ const zh: PageCopy = {
     emptyBody:
       "头版在第一期 Digest Issue 刊发时才打开。在那之前这里保持空白——没有占位故事，也没有虚构的版面。",
     emptyCta: "Visit the archive",
+    notPublishedBadge: "今日未刊发",
     fallbackNotice: (date) => `今日尚未刊发，显示最近一期 ${date} 的头版`,
     leadHeading: "Lead Story",
-    itemOf: (itemNo, total, date) => `Item ${itemNo} of ${total} · ${date}`,
+    itemOf: (itemNo, total, date) => `第 ${itemNo} / ${total} 条 · ${date}`,
     filed: "Filed",
-    readItem: "Read the item",
-    todaysIssue: "Today's Issue",
-    allStories: (count) => `All ${count} stories →`,
-    secondaryFooter: (sourceName) => `${sourceName} · read item →`,
+    readItem: "阅读全文",
+    todaysIssue: "本期摘要",
+    allStories: (count) => `查看全部 ${count} 条 →`,
+    secondaryFooter: (sourceName) => `${sourceName} · 阅读条目 →`,
   },
   wire: {
     heading: "The Wire",
     note: (shown, total) => `${shown} / ${total} 条信号`,
+    staleBadge: "缓存兜底",
     stale: "上游刚刚失联，显示最近一次成功的信号。",
     viewAll: "查看完整 Signals →",
     empty: "三个来源这次都没有返回内容。The Wire is quiet.",
@@ -393,6 +429,7 @@ const zh: PageCopy = {
     rss: "RSS 订阅 ↗",
     itemLanguageNote: "",
     emptyArchive: "尚未刊发任何日报。The presses are warming up.",
+    notPublishedBadge: "今日未刊发",
     fallbackNotice: (date) => `今日尚未刊发，显示最近一期 ${date}`,
     missing: {
       eyebrow: "Not In The Archive",
@@ -457,6 +494,47 @@ const zh: PageCopy = {
       truncation: (shown) =>
         `只渲染前 ${shown} 条命中；用更具体的关键词或来源筛选缩小范围。`,
       groupSummary: (matches) => `${matches} 条命中 · 打开这一期 →`,
+    },
+  },
+  reports: {
+    eyebrow: "Archive",
+    title: "Reports",
+    intro:
+      "每日信号快照存档。点击日历中标记的日期可查看当天报告，周报与月报汇总当期核心动态。",
+    todayTitle: "今日报告",
+    notYetGenerated: "尚未生成",
+    weeklyTitle: "每周综述",
+    weeklyPending: "每周一生成上周综述",
+    monthlyTitle: "每月综述",
+    monthlyPending: "每月末生成当月综述",
+    noSnapshotsNotice: "尚无已归档快照。报告随每日刊发生成，下方展示今日实时信号汇总。",
+    todayLiveHeading: (date) => `今日实时报告 — ${date}`,
+    calendarPrevAria: "上一个月",
+    calendarNextAria: "下一个月",
+  },
+  system: {
+    skipToContent: "跳至正文内容",
+    errorEyebrow: "错误",
+    errorTitle: "页面渲染出错",
+    errorBody: "加载内容时出现异常，请稍后重试。",
+    errorRetry: "重新加载",
+    notFoundEyebrow: "404",
+    notFoundTitle: "页面不存在",
+    notFoundBody: "你访问的页面可能已迁移或尚未刊发。",
+    notFoundBackHome: "← 回到头版",
+    topicLabels: {
+      llm: "大模型",
+      agents: "智能体",
+      "open-source": "开源",
+      chips: "AI芯片",
+      infra: "算力设施",
+      "embodied-ai": "具身智能",
+      research: "学术研究",
+      apps: "应用落地",
+      policy: "政策监管",
+      funding: "融资并购",
+      security: "安全",
+      business: "商业动态",
     },
   },
   reportsMeta: {
@@ -526,6 +604,7 @@ const en: PageCopy = {
     emptyBody:
       "The front page opens with the first published Digest Issue. Until then it stays blank — no placeholder stories, no invented layout.",
     emptyCta: "Visit the archive",
+    notPublishedBadge: "Not yet published",
     fallbackNotice: (date) =>
       `Not published today — showing the front page of the most recent issue, ${date}.`,
     leadHeading: "Lead Story",
@@ -539,6 +618,7 @@ const en: PageCopy = {
   wire: {
     heading: "The Wire",
     note: (shown, total) => `${shown} of ${total} signals`,
+    staleBadge: "STALE",
     stale: "An upstream just dropped out — showing the last good signals.",
     viewAll: "View all Signals →",
     empty: "All three Sources returned nothing this hour. The Wire is quiet.",
@@ -661,6 +741,7 @@ const en: PageCopy = {
     rss: "RSS feed ↗",
     itemLanguageNote: "Digest Item pages are published in Chinese.",
     emptyArchive: "No issues have been published yet. The presses are warming up.",
+    notPublishedBadge: "Not yet published",
     fallbackNotice: (date) =>
       `Not published today — showing the most recent issue, ${date}.`,
     missing: {
@@ -726,6 +807,48 @@ const en: PageCopy = {
       truncation: (shown) =>
         `Only the first ${shown} matches are rendered; narrow the search with a more specific keyword or a source filter.`,
       groupSummary: (matches) => `${plural(matches, "match", "matches")} · open this issue →`,
+    },
+  },
+  reports: {
+    eyebrow: "Archive",
+    title: "Reports",
+    intro:
+      "Daily snapshots of trending signals. Click a marked date to view the report. Weekly and monthly digests aggregate the top stories.",
+    todayTitle: "Today's Report",
+    notYetGenerated: "Not yet generated",
+    weeklyTitle: "Weekly Digest",
+    weeklyPending: "Generated Mondays for the prior week",
+    monthlyTitle: "Monthly Digest",
+    monthlyPending: "Generated month-end for the closing month",
+    noSnapshotsNotice:
+      "No stored snapshots yet. Reports are generated daily. Showing today's live data below.",
+    todayLiveHeading: (date) => `Today's Report — ${date}`,
+    calendarPrevAria: "Previous month",
+    calendarNextAria: "Next month",
+  },
+  system: {
+    skipToContent: "Skip to main content",
+    errorEyebrow: "Error",
+    errorTitle: "Something went wrong",
+    errorBody: "We ran into an unexpected error loading this page. Try reloading.",
+    errorRetry: "Try again",
+    notFoundEyebrow: "404",
+    notFoundTitle: "Page not found",
+    notFoundBody: "The page you requested does not exist or has not been published yet.",
+    notFoundBackHome: "← Back to the front page",
+    topicLabels: {
+      llm: "LLM",
+      agents: "Agents",
+      "open-source": "Open Source",
+      chips: "AI Chips",
+      infra: "Compute & Infra",
+      "embodied-ai": "Embodied AI",
+      research: "Research",
+      apps: "Applications",
+      policy: "Policy",
+      funding: "Funding",
+      security: "Security",
+      business: "Business",
     },
   },
   reportsMeta: {

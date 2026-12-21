@@ -29,6 +29,11 @@ export function Nav({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState("New York");
   const pathname = usePathname();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   const links = [
     { href: localizedHref(locale, "/news"), label: copy.nav.news },
@@ -40,17 +45,32 @@ export function Nav({ locale }: { locale: Locale }) {
   const homeHref = localizedHref(locale, "/");
 
   useEffect(() => {
+    try {
+      const cached = window.sessionStorage.getItem("ledger-city");
+      if (cached) {
+        setCity(cached);
+        return;
+      }
+    } catch {
+      // sessionStorage may be unavailable
+    }
     fetch("https://ipapi.co/json/")
       .then((r) => r.json())
-      .then((d) => { if (d.city) setCity(d.city); })
+      .then((d) => {
+        if (d.city) {
+          setCity(d.city);
+          try {
+            window.sessionStorage.setItem("ledger-city", String(d.city));
+          } catch {
+            // ignore storage errors
+          }
+        }
+      })
       .catch(() => {}); // keep default
   }, []);
 
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+    <header
       className="fixed top-0 left-0 right-0 z-40"
       style={{
         backgroundColor: "#F9F9F7",
@@ -82,20 +102,30 @@ export function Nav({ locale }: { locale: Locale }) {
             </span>
           </div>
           <div className="hidden gap-6 md:flex">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
-                className={`font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] ${
-                  isCurrent(pathname, l.href)
-                    ? "text-[#111111] underline decoration-[#111111] decoration-2 underline-offset-[6px]"
-                    : "text-[#737373]"
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
+            {links.map((l) => {
+              const current = isCurrent(pathname, l.href);
+              const pending = pendingHref === l.href && !current;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => {
+                    if (!current) setPendingHref(l.href);
+                  }}
+                  aria-current={current ? "page" : undefined}
+                  aria-busy={pending || undefined}
+                  className={`font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-150 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] ${
+                    current
+                      ? "text-[#111111] underline decoration-[#111111] decoration-2 underline-offset-[6px]"
+                      : pending
+                        ? "text-[#CC0000] underline decoration-[#CC0000] decoration-2 underline-offset-[6px]"
+                        : "text-[#737373]"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -152,6 +182,6 @@ export function Nav({ locale }: { locale: Locale }) {
           ))}
         </motion.div>
       )}
-    </motion.header>
+    </header>
   );
 }

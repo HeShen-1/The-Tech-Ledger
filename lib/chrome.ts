@@ -54,7 +54,7 @@ export interface ChromeCopy {
     noResults: (query: string) => string;
     /** 结果分组标题，按 kind 区分 */
     groups: { digest: string; release: string };
-    footerKeys: string;
+    footerHints: { navigate: string; open: string; close: string };
     itemCount: (count: number) => string;
     suggestions: string[];
   };
@@ -105,7 +105,7 @@ const zh: ChromeCopy = {
       `已索引 ${digests} 条日报条目 · ${releases} 条模型发布`,
     noResults: (query) => `没有找到与「${query}」匹配的日报条目或模型发布。`,
     groups: { digest: "日报条目", release: "模型发布" },
-    footerKeys: "↑↓ navigate · ↵ open · esc close",
+    footerHints: { navigate: "选择", open: "打开", close: "关闭" },
     itemCount: (count) => `${count} 条结果`,
     suggestions: ["模型", "芯片", "Agent", "OpenAI"],
   },
@@ -156,7 +156,7 @@ const en: ChromeCopy = {
       `${digests} Digest Items · ${releases} Model Releases indexed`,
     noResults: (query) => `No Digest Items or Model Releases match “${query}”.`,
     groups: { digest: "Digest Items", release: "Model Releases" },
-    footerKeys: "↑↓ navigate · ↵ open · esc close",
+    footerHints: { navigate: "Navigate", open: "Open", close: "Close" },
     itemCount: (count) => `${count} results`,
     suggestions: ["GPT", "Claude", "DeepSeek", "OpenAI"],
   },

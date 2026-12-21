@@ -15,9 +15,11 @@ npm install
 cp .env.example .env.local   # fill in keys; the site still renders without them (zero signals)
 npm run dev                  # http://localhost:3000
 
-npm run build                # production build: 591 Digest Item pages + the static chrome
+npm run build                # production build: all Digest Item SSG pages + static chrome
 npm run lint                 # next lint
 npm test                     # parser / market / wire / release / search / i18n tests
+npm run validate:digest      # validate content/digest/*.json schema & topics
+npm run validate:releases    # validate content/releases/*.json dataset
 npx tsc --noEmit             # type check — must pass before you call work done
 ```
 
@@ -211,9 +213,53 @@ The gate is:
 npx tsc --noEmit && npm run lint && npm run build && npm test
 ```
 
-`npm test` runs the Node built-in test runner over `tests/**/*.test.mjs`: upstream parsers against checked-in fixtures, market filtering, Wire interleaving, the Releases dataset and schema failure paths, the search index (shape, size budget, anchors, grouping), and the bilingual toggle/hreflang mapping. `npm run validate:digests` and `npm run validate:releases` validate the content datasets and print summaries; CI runs the digest validator on every PR.
+`npm test` runs the Node built-in test runner over `tests/**/*.test.mjs`: upstream parsers against checked-in fixtures, market filtering, Wire interleaving, the Releases dataset and schema failure paths, the search index (shape, size budget, anchors, grouping), and the bilingual toggle/hreflang mapping. `npm run validate:digest` and `npm run validate:releases` validate the content datasets and print summaries; CI runs the digest validator on every PR.
 
 CI (`.github/workflows/ci.yml`) runs node 22: type check, lint, `npm test`, build, digest validation, a non-blocking `npm audit`, and a Gitleaks secret scan. A push to `main` deploys production.
+
+## Development workflow & multi-agent orchestration
+
+Adapted for **The Tech Ledger** so the main session stays lean and high-leverage while mechanical gates catch regressions.
+
+### 1. Coordinator discipline & task tiers
+
+- **Pure orchestration for multi-file work**: for T1/T2 changes, the coordinator reads control docs (`AGENTS.md`, `CHANGELOG.md`, `docs/adr/`, `git log -5 --oneline`), locks shared copy/type contracts first, and delegates implementation, tests, and browser visual audits to subagents or Orca workers.
+- **Clarify once, isolate cleanly**: resolve UX or data-contract ambiguity with one focused question before dispatching; split parallel workers with **zero file overlap**.
+- **Read-only research stays local**: use built-in `research` subagents for codebase surveys and read-only audits; use `scripts/dispatch-worker.mjs` (Orca orchestration) for code-editing lanes, isolated child worktrees, and cross-model reviews.
+
+| Tier | Trigger | Execution & Gate |
+|---|---|---|
+| **T0 · Control / micro-fix** | Doc updates, or single-file ≤ 30-line unambiguous fix | Direct or `lite` worker → `npx tsc --noEmit && npm run lint && npm test` |
+| **T1 · Single-lane UI or data fix** | Local UI polish or isolated parser/copy change without contract shifts | Current worktree (`--worktree current`), no separate review → full verification gate + screenshot check for UI |
+| **T2 · Multi-lane / cross-cutting** | Shared contracts (`lib/types.ts`, `lib/page-copy.ts`, `lib/chrome.ts`), caching/pipeline changes, or multi-page refactors | Freeze contract baseline commit on `main` → parallel `--worktree new-child` lanes (zero file overlap) → merge & clean worktrees → 1 cross-model `milestone` review → full verification gate + local preview confirmation |
+
+### 2. Six-model heterogeneous dispatch (enforced by `scripts/dispatch-worker.mjs`)
+
+- **Codex / GPT (`--agent codex`, efforts `medium | high | xhigh`)**:
+  - `gpt-6.2-sol`: default `--backend-tier fast` (routine `lib/` / API / test fixes), `--frontend-tier logic` (complex state/routing), and routine cross-model review.
+  - `gpt-6.3-astra`: `--backend-tier flagship` (caching invariants, parsers, search index, security, middleware, deep review).
+  - `gpt-6.2-astra`: high-tier alternate.
+- **Gemini (`--agent antigravity`, efforts `medium | high`)**:
+  - `gemini-4-neon`: `--frontend-tier flagship` (editorial typography, visual redesign, global chrome) and primary `milestone` / `backend-critical` review.
+  - `gemini-4-hydrogen`: `--frontend-tier fast` (page rollouts, component polish, bilingual alignment).
+  - `gemini-4-carbon`: `--frontend-tier lite` (small copy/test edits) and `--review-mode incremental` round-2+ fast re-review (`medium` only).
+- **Cross-model review**: review `flagship` frontend lanes with `--agent codex`, and backend/pipeline lanes with `--agent antigravity` (`gemini-4-neon`). Round 2+ uses `--review-mode incremental --base-commit <ref>` (`gemini-4-carbon medium`); 0 P0/P1 findings passes immediately.
+- **Scope cap**: cap each frontend worker at ≤ 12 target files (`--allow-large-scope "<reason>"` for explicit repo-wide sweeps).
+
+### 3. Delivery, cleanup & preview gate
+
+- **Merge & cleanup**: after merging child worktrees into `main`, remove each child worktree and local branch immediately (`orca worktree rm --environment local --worktree "path:<dir>" --delete-branch`).
+- **No silent push**: never `git push` to `origin/main` (which deploys Vercel production) until the user reviews the local preview and explicitly approves.
+- **Sync changelog**: record shipped user-facing changes in `CHANGELOG.md`.
+- **Standard command**:
+
+```bash
+node scripts/dispatch-worker.mjs --lane backend|frontend|review \
+  [--backend-tier fast|flagship] [--frontend-tier flagship|logic|fast|lite] \
+  [--review-scope backend-critical|milestone|standard] [--review-mode full|incremental] \
+  [--base-commit <ref>] [--worktree current|new-child --name <slug>] \
+  --task-title "<title>" --spec-file <path>
+```
 
 ## Automation you must not disturb
 
