@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type MouseEvent } from "react";
 import { getChrome } from "@/lib/chrome";
@@ -39,18 +38,20 @@ export function LanguageToggle() {
 
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (switching) return;
+    if (switching) {
+      event.preventDefault();
+      return;
+    }
     setSwitching(true);
     rememberLocale(targetLocale);
     // Keep news filters and anchor fragments across editions.
-    window.location.assign(`${target}${window.location.search}${window.location.hash}`);
+    event.currentTarget.search = window.location.search;
+    event.currentTarget.hash = window.location.hash;
   }
 
   return (
-    <Link
+    <a
       href={target}
-      prefetch={false}
       onClick={onClick}
       aria-label={copy.toggleAria}
       aria-busy={switching}
@@ -62,6 +63,6 @@ export function LanguageToggle() {
       }`}
     >
       {copy.toggleLabel}
-    </Link>
+    </a>
   );
 }

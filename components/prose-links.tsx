@@ -11,9 +11,7 @@ export function ProseLinks({ text }: { text: string }) {
   const nodes: ReactNode[] = [];
   let last = 0;
   let key = 0;
-  LINK_RE.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = LINK_RE.exec(text)) !== null) {
+  for (const m of text.matchAll(LINK_RE)) {
     if (m.index > last) nodes.push(text.slice(last, m.index));
     const [, label, href] = m;
     const cls =

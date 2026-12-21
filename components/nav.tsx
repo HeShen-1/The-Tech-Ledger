@@ -3,12 +3,23 @@
 import { Github, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { getChrome } from "@/lib/chrome";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { LanguageToggle } from "./language-toggle";
 import { LiveIndicator } from "./live-indicator";
 import { SearchOverlay } from "./search-overlay";
+
+// Keep the server markup stable until the browser can supply the edition details.
+const subscribe = () => () => {};
+
+function cachedCity() {
+  try {
+    return window.sessionStorage.getItem("ledger-city");
+  } catch {
+    return null;
+  }
+}
 
 function isCurrent(pathname: string, href: string): boolean {
   if (pathname === href) return true;
@@ -25,14 +36,13 @@ export function Nav({ locale }: { locale: Locale }) {
   const copy = getChrome(locale);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [city, setCity] = useState("New York");
-  const [dateLabel, setDateLabel] = useState("");
+  const savedCity = useSyncExternalStore(subscribe, cachedCity, () => null);
+  const [city, setCity] = useState<string | null>(null);
+  const dateLabel = useSyncExternalStore(subscribe, () => new Date().toLocaleDateString("en-US"), () => "");
   const pathname = usePathname();
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [navigation, setNavigation] = useState<{ from: string; to: string } | null>(null);
 
-  useEffect(() => {
-    setPendingHref(null);
-  }, [pathname]);
+  if (navigation && navigation.from !== pathname) setNavigation(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -41,16 +51,6 @@ export function Nav({ locale }: { locale: Locale }) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    setDateLabel(
-      new Date().toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "numeric",
-        day: "numeric",
-      }),
-    );
   }, []);
 
   const links = [
@@ -63,15 +63,7 @@ export function Nav({ locale }: { locale: Locale }) {
   const homeHref = localizedHref(locale, "/");
 
   useEffect(() => {
-    try {
-      const cached = window.sessionStorage.getItem("ledger-city");
-      if (cached) {
-        setCity(cached);
-        return;
-      }
-    } catch {
-      // sessionStorage may be unavailable
-    }
+    if (cachedCity()) return;
     const controller = new AbortController();
     fetch("https://ipapi.co/json/", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
@@ -121,19 +113,19 @@ export function Nav({ locale }: { locale: Locale }) {
           <div className="hidden items-center gap-3 lg:flex border border-[#111111] px-3 py-1">
             <div className="h-4 w-px bg-[#E5E5E0]" />
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#737373]">
-              Vol. I{dateLabel ? <> &nbsp;|&nbsp; {dateLabel}</> : null} &nbsp;|&nbsp; {city} Edition
+              Vol. I{dateLabel ? <> &nbsp;|&nbsp; {dateLabel}</> : null} &nbsp;|&nbsp; {city ?? savedCity ?? "New York"} Edition
             </span>
           </div>
           <div className="hidden gap-6 md:flex">
             {links.map((l) => {
               const current = isCurrent(pathname, l.href);
-              const pending = pendingHref === l.href && !current;
+              const pending = navigation?.to === l.href && !current;
               return (
                 <Link
                   key={l.href}
                   href={l.href}
-                  onClick={() => {
-                    if (!current) setPendingHref(l.href);
+                  onNavigate={() => {
+                    if (!current) setNavigation({ from: pathname, to: l.href });
                   }}
                   aria-current={current ? "page" : undefined}
                   aria-busy={pending || undefined}

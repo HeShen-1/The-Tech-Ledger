@@ -13,6 +13,7 @@ import { bilingualAlternates } from "@/lib/hreflang";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { getMarkets } from "@/lib/markets";
 import { getPageCopy } from "@/lib/page-copy";
+import { renderTime } from "@/lib/render-time";
 import { selectEditionSignals } from "@/lib/wire";
 
 /** 头条之后展示的次条数量（票面要求 3–4 条） */
@@ -65,7 +66,8 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
   // 头版每小时重新验证；Wire 与 Markets 各自读 KV 的 UTC 小时窗口。
   const [trending, markets] = await Promise.all([getTrending(), getMarkets()]);
   // 全站统一用 UTC 判断「今天」，不读服务器本地时区
-  const today = new Date().toISOString().slice(0, 10);
+  const now = renderTime();
+  const today = new Date(now).toISOString().slice(0, 10);
 
   const sections: InsideIndexSection[] = copy.insideIndex.sections.map((section) => ({
     index: section.index,
@@ -75,7 +77,6 @@ export default async function FrontPage({ locale }: { locale: Locale }) {
   }));
 
   // Ages are resolved here so the client tabs cannot cause a hydration drift.
-  const now = Date.now();
   const wireRows: WireRow[] = selectEditionSignals(trending.signals, WIRE_ROWS).map(
     (signal) => ({ signal, age: formatAge(signal.timestamp, now, locale) }),
   );

@@ -8,6 +8,7 @@ import { bilingualAlternates } from "@/lib/hreflang";
 import { localizedHref, type Locale } from "@/lib/i18n";
 import { getMarkets } from "@/lib/markets";
 import { getPageCopy, type SignalsTabsCopy } from "@/lib/page-copy";
+import { renderTime } from "@/lib/render-time";
 import { getSourceStatuses } from "@/lib/sources";
 
 export function signalsMetadata(locale: Locale): Metadata {
@@ -31,7 +32,7 @@ export default async function SignalsPage({ locale }: { locale: Locale }) {
   // 本轮的真实 runs 直接交给共享映射，不在页面里重写一遍 SourceStatus。
   const health = await getSourceStatuses(trending.sources);
 
-  const now = Date.now();
+  const now = renderTime();
   const ages: Record<string, string> = {};
   for (const signal of trending.signals) {
     ages[signal.id] = formatAge(signal.timestamp, now, locale);

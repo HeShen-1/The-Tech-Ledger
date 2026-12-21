@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
@@ -31,7 +31,11 @@ const MONTHS = [
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-export function ReportCalendar({
+export function ReportCalendar(props: CalendarProps) {
+  return <CalendarView key={`${props.year}-${props.month}`} {...props} />;
+}
+
+function CalendarView({
   year,
   month,
   dates,
@@ -40,10 +44,6 @@ export function ReportCalendar({
 }: CalendarProps) {
   const copy = getPageCopy(locale).reports;
   const [view, setView] = useState({ year, month });
-
-  useEffect(() => {
-    setView({ year, month });
-  }, [year, month]);
 
   const maxYM = /^\d{4}-\d{2}-\d{2}$/.test(today)
     ? Number(today.slice(0, 4)) * 12 + (Number(today.slice(5, 7)) - 1)
