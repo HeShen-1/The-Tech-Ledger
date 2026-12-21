@@ -1,9 +1,8 @@
-import { kv } from "@vercel/kv";
+import { kvAvailable, kvGet, kvSet, kvSetAdd, kvSetMembers } from "./kv.ts";
 import type { Signal } from "./types.ts";
 import { getTrending } from "./aggregator.ts";
 import { generateAiSummary, generateAiSummaryFromSummaries, type NewsRef } from "./ai-summary.ts";
 import { getDigest } from "./digest.ts";
-import { kvAvailable } from "./cache.ts";
 
 const REPORT_PREFIX = "report:daily:";
 const WEEKLY_PREFIX = "report:weekly:";
@@ -114,7 +113,7 @@ export async function snapshotDaily(
   digestFound: boolean;
   editorial: "stored" | "skipped" | "failed" | "unset";
 }> {
-  if (!kvAvailable()) return { ok: false, key: date, digestFound: false, editorial: "unset" };
+  if (!(await kvAvailable())) return { ok: false, key: date, digestFound: false, editorial: "unset" };
   if (!isValidDate(date)) return { ok: false, key: date, digestFound: false, editorial: "unset" };
 
   const deadline = Date.now() + SNAPSHOT_WORK_MS;
@@ -133,9 +132,9 @@ export async function snapshotDaily(
     summary: item.summary,
   }));
 
-  const previous = await kv.get<StoredDailyReport>(REPORT_PREFIX + date);
-  const existingAi = await kv.get<string>(REPORT_PREFIX + date + ":ai");
-  const lastAiAt = await kv.get<string>(REPORT_PREFIX + date + ":ai:time");
+  const previous = await kvGet<StoredDailyReport>(REPORT_PREFIX + date);
+  const existingAi = await kvGet<string>(REPORT_PREFIX + date + ":ai");
+  const lastAiAt = await kvGet<string>(REPORT_PREFIX + date + ":ai:time");
 
   // 社论结果如实回报：ok:true 不代表社论生成成功
   let editorial: "stored" | "skipped" | "failed" | "unset" = !process.env.DEEPSEEK_API_KEY
@@ -150,7 +149,7 @@ export async function snapshotDaily(
       sources: trending.sources?.length ?? 0,
       newsCount: newsRefs?.length ?? 0,
     };
-    await kv.set(REPORT_PREFIX + date, stored, { ex: TTL_DAILY });
+    await kvSet(REPORT_PREFIX + date, stored, TTL_DAILY);
 
     let shouldGenerate = !existingAi;
     if (existingAi && lastAiAt) {
@@ -166,13 +165,13 @@ export async function snapshotDaily(
       editorial = "failed";
       const aiSummary = await generateAiSummary(stored.signals, "daily", newsRefs);
       if (aiSummary) {
-        await kv.set(REPORT_PREFIX + date + ":ai", aiSummary, { ex: TTL_DAILY });
-        await kv.set(REPORT_PREFIX + date + ":ai:time", new Date().toISOString(), { ex: 86_400 });
+        await kvSet(REPORT_PREFIX + date + ":ai", aiSummary, TTL_DAILY);
+        await kvSet(REPORT_PREFIX + date + ":ai:time", new Date().toISOString(), 86_400);
         editorial = "stored";
       }
     }
 
-    await kv.sadd(DATES_KEY, date);
+    await kvSetAdd(DATES_KEY, date);
   } catch (error) {
     console.error("[reports] 写入日报快照失败:", error);
     return { ok: false, key: date, digestFound, editorial: "failed" };
@@ -209,11 +208,11 @@ export async function snapshotDaily(
 /* --------------------------------- readers -------------------------------- */
 
 export async function getDailyReport(date: string): Promise<(StoredDailyReport & { aiSummary?: string }) | null> {
-  if (!kvAvailable() || !isValidDate(date)) return null;
+  if (!(await kvAvailable()) || !isValidDate(date)) return null;
   try {
     const [report, aiSummary] = await Promise.all([
-      kv.get<StoredDailyReport>(REPORT_PREFIX + date),
-      kv.get<string>(REPORT_PREFIX + date + ":ai"),
+      kvGet<StoredDailyReport>(REPORT_PREFIX + date),
+      kvGet<string>(REPORT_PREFIX + date + ":ai"),
     ]);
     if (!report) return null;
     return { ...report, aiSummary: aiSummary ?? undefined };
@@ -224,18 +223,11 @@ export async function getDailyReport(date: string): Promise<(StoredDailyReport &
 }
 
 async function readReportDates(): Promise<string[]> {
-  const raw = (await kv.smembers(DATES_KEY)) as unknown;
-  // 兼容两种返回形态：数组，或某些版本返回的 Set
-  const list = Array.isArray(raw)
-    ? (raw as string[])
-    : raw && typeof raw === "object" && Symbol.iterator in raw
-      ? Array.from(raw as Iterable<string>)
-      : [];
-  return list.filter(isValidDate).sort().reverse();
+  return (await kvSetMembers(DATES_KEY)).filter(isValidDate).reverse();
 }
 
 export async function getReportDates(): Promise<string[]> {
-  if (!kvAvailable()) return [];
+  if (!(await kvAvailable())) return [];
   try {
     return await readReportDates();
   } catch (error) {
@@ -245,17 +237,17 @@ export async function getReportDates(): Promise<string[]> {
 }
 
 async function readRollup(key: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
-  const report = await kv.get<StoredRollup>(key);
+  const report = await kvGet<StoredRollup>(key);
   if (!report) return null;
   // Older snapshots stored their editorials under a separate key.
   const aiSummary = report.aiEditorial === undefined
-    ? await kv.get<string>(key + ":ai")
+    ? await kvGet<string>(key + ":ai")
     : report.aiEditorial;
   return { ...report, aiSummary: aiSummary ?? undefined };
 }
 
 export async function getWeeklyReport(week: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
-  if (!kvAvailable() || !isValidWeek(week)) return null;
+  if (!(await kvAvailable()) || !isValidWeek(week)) return null;
   try {
     return await readRollup(WEEKLY_PREFIX + week);
   } catch (error) {
@@ -265,7 +257,7 @@ export async function getWeeklyReport(week: string): Promise<(StoredRollup & { a
 }
 
 export async function getMonthlyReport(month: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
-  if (!kvAvailable() || !isValidMonth(month)) return null;
+  if (!(await kvAvailable()) || !isValidMonth(month)) return null;
   try {
     return await readRollup(MONTHLY_PREFIX + month);
   } catch (error) {
@@ -300,7 +292,7 @@ export async function generateWeeklyReport(
   week = isoWeekKey(),
   deadline = Date.now() + SNAPSHOT_WORK_MS,
 ): Promise<{ ok: boolean }> {
-  if (!kvAvailable() || !isValidWeek(week)) return { ok: false };
+  if (!(await kvAvailable()) || !isValidWeek(week)) return { ok: false };
   return generateRollup("weekly", week, deadline);
 }
 
@@ -308,7 +300,7 @@ export async function generateMonthlyReport(
   month = monthOf(utcDateString()),
   deadline = Date.now() + SNAPSHOT_WORK_MS,
 ): Promise<{ ok: boolean }> {
-  if (!kvAvailable() || !isValidMonth(month)) return { ok: false };
+  if (!(await kvAvailable()) || !isValidMonth(month)) return { ok: false };
   return generateRollup("monthly", month, deadline);
 }
 
@@ -325,7 +317,7 @@ async function generateRollup(
     if (dates.length === 0) return null;
     signal.throwIfAborted();
     const reports = await Promise.all(
-      dates.map((date) => kv.get<StoredDailyReport>(REPORT_PREFIX + date)),
+      dates.map((date) => kvGet<StoredDailyReport>(REPORT_PREFIX + date)),
     );
     const stored: StoredRollup = {
       signals: uniqueSignals(reports.flatMap((report) => report?.signals ?? [])).slice(0, 20),
@@ -335,8 +327,8 @@ async function generateRollup(
       aiEditorial: null,
     };
     signal.throwIfAborted();
-    await kv.set(key, stored, { ex: TTL_ROLLUP });
-    return { dates, stored };
+    await kvSet(key, stored, TTL_ROLLUP);
+    return { dates, stored, writtenAt: Date.now() };
   }, deadline - Date.now());
   if (!factual) return { ok: false };
 
@@ -347,7 +339,7 @@ async function generateRollup(
         : Array.from(new Set(factual.dates.map((date) => isoWeekKey(parseUtcDate(date)))));
       const summaries = await Promise.all(labels.map(async (label) => {
         const text = period === "weekly"
-          ? await kv.get<string>(REPORT_PREFIX + label + ":ai")
+          ? await kvGet<string>(REPORT_PREFIX + label + ":ai")
           : (await readRollup(WEEKLY_PREFIX + label))?.aiSummary;
         return text ? `[${period === "monthly" ? "Week " : ""}${label}] ${text.slice(0, 500)}` : null;
       }));
@@ -355,8 +347,14 @@ async function generateRollup(
       if (inputs.length === 0) return;
 
       const aiEditorial = await generateAiSummaryFromSummaries(inputs, period, signal);
+      if (!aiEditorial) return;
+      // Workers KV permits only one write per second to the same key.
+      const nextWriteAt = factual.writtenAt + 1_000;
+      while (Date.now() < nextWriteAt && !signal.aborted) {
+        await new Promise((resolve) => setTimeout(resolve, nextWriteAt - Date.now()));
+      }
       signal.throwIfAborted();
-      if (aiEditorial) await kv.set(key, { ...factual.stored, aiEditorial }, { ex: TTL_ROLLUP });
+      await kvSet(key, { ...factual.stored, aiEditorial }, TTL_ROLLUP);
     }, deadline - Date.now());
   } catch (error) {
     console.error(`[reports] ${period} editorial failed:`, error);

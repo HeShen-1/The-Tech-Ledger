@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { DIGEST_BUNDLE } from "./generated/digests-bundle.ts";
 
 export interface DigestItem {
   /** 期内序号，从 1 开始 */
@@ -11,7 +12,7 @@ export interface DigestItem {
   sourceName: string;
   sourceUrl: string;
   /** 受控词汇表里的 Topic key，见 content/topics.json（旧期数可能没有） */
-  topics?: string[];
+  topics?: readonly string[];
 }
 
 export interface Digest {
@@ -22,27 +23,42 @@ export interface Digest {
 
 const DIGEST_DIR = path.join(process.cwd(), "content", "digest");
 
-interface DigestArchiveCache {
-  mtimeMs: number;
+interface DigestArchive {
   dates: string[];
-  digests: Digest[];
+  digests: readonly Digest[];
   byDate: Map<string, Digest>;
 }
 
-let archiveCache: DigestArchiveCache | null = null;
+let archiveCache: (DigestArchive & { mtimeMs: number }) | null = null;
+
+// Workers have no content directory. Keep the public mutable items array type.
+const bundledDigests: readonly Digest[] = DIGEST_BUNDLE.map(({ date, items }) => ({
+  date,
+  items: [...items],
+}));
+const bundledArchive: DigestArchive = {
+  dates: bundledDigests.map((issue) => issue.date),
+  digests: bundledDigests,
+  byDate: new Map(bundledDigests.map((issue) => [issue.date, issue])),
+};
 
 function readIssue(date: string): Digest | null {
+  let text: string;
   try {
-    const raw = JSON.parse(
-      fs.readFileSync(path.join(DIGEST_DIR, `${date}.json`), "utf8"),
-    ) as Digest;
+    text = fs.readFileSync(path.join(DIGEST_DIR, `${date}.json`), "utf8");
+  } catch {
+    return bundledArchive.byDate.get(date) ?? null;
+  }
+  if (!text) return bundledArchive.byDate.get(date) ?? null;
+  try {
+    const raw = JSON.parse(text) as Digest;
     return Array.isArray(raw?.items) && raw.items.length > 0 ? raw : null;
   } catch {
     return null;
   }
 }
 
-function readArchive(): DigestArchiveCache {
+function readArchive(): DigestArchive {
   try {
     const stat = fs.statSync(DIGEST_DIR);
     if (archiveCache && archiveCache.mtimeMs === stat.mtimeMs) {
@@ -54,6 +70,7 @@ function readArchive(): DigestArchiveCache {
       .map((f) => f.replace(/\.json$/, ""))
       .sort()
       .reverse();
+    if (!dates.length) return bundledArchive;
     const digests: Digest[] = [];
     const byDate = new Map<string, Digest>();
     for (const date of dates) {
@@ -66,7 +83,7 @@ function readArchive(): DigestArchiveCache {
     archiveCache = { mtimeMs: stat.mtimeMs, dates, digests, byDate };
     return archiveCache;
   } catch {
-    return { mtimeMs: -1, dates: [], digests: [], byDate: new Map() };
+    return bundledArchive;
   }
 }
 
@@ -83,7 +100,7 @@ export function getDigest(date: string): Digest | null {
         return archiveCache.byDate.get(date) ?? null;
       }
     } catch {
-      return null;
+      return bundledArchive.byDate.get(date) ?? null;
     }
   }
   return readIssue(date);

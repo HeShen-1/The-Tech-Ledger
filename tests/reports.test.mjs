@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { setKvNamespaceForTests } from "../lib/kv.ts";
 
 const date = "2026-11-30"; // Month-end Monday
 const previousDate = "2026-11-25";
@@ -11,20 +12,36 @@ const report = { signals: [{ title: "Test", url: "https://example.org", source: 
 async function mockPublish(t, { stallEditorial = false, stallWeeklyDates = false, failWrite } = {}) {
   const env = process.env;
   t.after(() => { process.env = env; });
-  process.env = {
-    ...env,
-    KV_URL: "",
-    KV_REST_API_URL: "https://cache.example",
-    KV_REST_API_TOKEN: "fixture",
-    DEEPSEEK_API_KEY: "fixture",
-  };
+  process.env = { ...env, DEEPSEEK_API_KEY: "fixture" };
   const reports = await import("../lib/reports.ts");
   const stored = new Map([
+    ["report:dates", [previousDate]],
     [dailyKey + ":ai", "existing editorial"],
     ["report:daily:" + previousDate, report],
     ["report:daily:" + previousDate + ":ai", "weekly input"],
   ]);
-  const dates = new Set([previousDate]);
+  const writes = new Map();
+  t.after(() => setKvNamespaceForTests(null));
+  setKvNamespaceForTests({
+    async get(key, type) {
+      assert.equal(type, "json");
+      if (key.startsWith("trending:hourly:")) return report;
+      if (stallWeeklyDates && key === "report:dates" && writes.has(key)) {
+        stallWeeklyDates = false;
+        return new Promise(() => {});
+      }
+      return stored.get(key) ?? null;
+    },
+    async put(key, value, options) {
+      if (key === failWrite) throw new Error("factual write failed");
+      const now = Date.now();
+      if (now - writes.get(key) < 1000) throw new Error("KV write rate exceeded");
+      writes.set(key, now);
+      const days = key.startsWith("report:daily:") ? 90 : 365;
+      assert.equal(options?.expirationTtl, key === "report:dates" ? undefined : days * 86_400);
+      stored.set(key, JSON.parse(value));
+    },
+  });
   const requests = [];
   const errors = t.mock.method(console, "error", () => {});
   const schedule = globalThis.setTimeout;
@@ -34,43 +51,19 @@ async function mockPublish(t, { stallEditorial = false, stallWeeklyDates = false
   });
 
   t.mock.method(globalThis, "fetch", async (url, init) => {
-    if (url === "https://api.deepseek.com/chat/completions") {
-      const prompt = JSON.parse(init.body).messages[1].content;
-      const request = { prompt, weekly: stored.get(weeklyKey), monthly: stored.get(monthlyKey) };
-      requests.push(request);
-      if (stallEditorial) {
-        return new Promise((_, reject) => {
-          init.signal.addEventListener("abort", () => {
-            request.aborted = true;
-            reject(init.signal.reason);
-          }, { once: true });
-        });
-      }
-      return Response.json({ choices: [{ message: { content: `editorial ${requests.length}` } }] });
+    assert.equal(url, "https://api.deepseek.com/chat/completions");
+    const prompt = JSON.parse(init.body).messages[1].content;
+    const request = { prompt, weekly: stored.get(weeklyKey), monthly: stored.get(monthlyKey) };
+    requests.push(request);
+    if (stallEditorial) {
+      return new Promise((_, reject) => {
+        init.signal.addEventListener("abort", () => {
+          request.aborted = true;
+          reject(init.signal.reason);
+        }, { once: true });
+      });
     }
-
-    const [command, key, value] = JSON.parse(init.body);
-    // The KV REST client asks for base64 values, including individual set members.
-    const encode = (item) => Buffer.from(JSON.stringify(item)).toString("base64");
-    let result = null;
-    if (command === "get") {
-      const entry = key.startsWith("trending:hourly:") ? report : stored.get(key);
-      if (entry !== undefined) result = encode(entry);
-    } else if (command === "smembers") {
-      if (stallWeeklyDates) {
-        stallWeeklyDates = false;
-        return new Promise(() => {});
-      }
-      result = [...dates].map(encode);
-    } else if (command === "set") {
-      if (key === failWrite) return Response.json({ error: "factual write failed" });
-      stored.set(key, JSON.parse(value));
-      result = "OK";
-    } else if (command === "sadd") {
-      dates.add(value);
-      result = 1;
-    }
-    return Response.json({ result });
+    return Response.json({ choices: [{ message: { content: `editorial ${requests.length}` } }] });
   });
 
   return { ...reports, stored, requests, errors };
@@ -136,4 +129,21 @@ test("successful editors update the factual rollups and legacy editorials remain
   assert.deepEqual(stored.get(monthlyKey), { ...requests[1].monthly, aiEditorial: "editorial 2" });
   assert.equal((await getWeeklyReport("2026-W48")).aiSummary, "editorial 1");
   assert.equal((await getMonthlyReport("2026-11")).aiSummary, "editorial 2");
+});
+
+test("the report index is sorted newest first and filters invalid dates", async (t) => {
+  const { getReportDates, stored } = await mockPublish(t);
+  stored.set("report:dates", [previousDate, date, previousDate, "2026-11-31"]);
+  assert.deepEqual(await getReportDates(), [date, previousDate]);
+});
+
+test("daily and date-index write failures are retryable before synthesis", async (t) => {
+  for (const failWrite of [dailyKey, "report:dates"]) {
+    await t.test(failWrite, async (t) => {
+      const { snapshotDaily, requests, stored } = await mockPublish(t, { failWrite });
+      assert.equal((await snapshotDaily(date)).ok, false);
+      assert.deepEqual(stored.get("report:dates"), [previousDate]);
+      assert.equal(requests.length, 0);
+    });
+  }
 });
