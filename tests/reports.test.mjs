@@ -5,39 +5,53 @@ import { setKvNamespaceForTests } from "../lib/kv.ts";
 const date = "2026-11-30"; // Month-end Monday
 const previousDate = "2026-11-25";
 const dailyKey = "report:daily:" + date;
+const previousDailyKey = "report:daily:" + previousDate;
 const weeklyKey = "report:weekly:2026-W48";
 const monthlyKey = "report:monthly:2026-11";
 const report = { signals: [{ title: "Test", url: "https://example.org", source: "github" }] };
 
-async function mockPublish(t, { stallEditorial = false, stallWeeklyDates = false, failWrite } = {}) {
+async function mockPublish(t, {
+  stallEditorial = false,
+  stallWeeklyFacts = false,
+  failWrite,
+  frozenClock = false,
+  existingEditorial = true,
+  staleKeys = [],
+  trending = report,
+} = {}) {
   const env = process.env;
   t.after(() => { process.env = env; });
   process.env = { ...env, DEEPSEEK_API_KEY: "fixture" };
   const reports = await import("../lib/reports.ts");
   const stored = new Map([
     ["report:dates", [previousDate]],
-    [dailyKey + ":ai", "existing editorial"],
-    ["report:daily:" + previousDate, report],
-    ["report:daily:" + previousDate + ":ai", "weekly input"],
+    [previousDailyKey, report],
+    [previousDailyKey + ":ai", "weekly input"],
   ]);
+  if (existingEditorial) stored.set(dailyKey + ":ai", "existing editorial");
+  const stale = new Map(staleKeys.map((key) => [key, stored.get(key) ?? null]));
   const writes = new Map();
+  const waits = [];
+  let elapsedMs = 0;
+  if (frozenClock) t.mock.method(Date, "now", () => Date.parse("2026-11-30T12:00:00Z"));
   t.after(() => setKvNamespaceForTests(null));
   setKvNamespaceForTests({
     async get(key, type) {
       assert.equal(type, "json");
-      if (key.startsWith("trending:hourly:")) return report;
-      if (stallWeeklyDates && key === "report:dates" && writes.has(key)) {
-        stallWeeklyDates = false;
+      if (key.startsWith("trending:hourly:")) return trending;
+      if (stallWeeklyFacts && key === previousDailyKey) {
+        stallWeeklyFacts = false;
         return new Promise(() => {});
       }
+      if (stale.has(key)) return stale.get(key);
       return stored.get(key) ?? null;
     },
     async put(key, value, options) {
       if (key === failWrite) throw new Error("factual write failed");
-      const now = Date.now();
+      const now = Date.now() + elapsedMs;
       if (now - writes.get(key) < 1000) throw new Error("KV write rate exceeded");
       writes.set(key, now);
-      const days = key.startsWith("report:daily:") ? 90 : 365;
+      const days = key.endsWith(":ai:time") ? 1 : key.startsWith("report:daily:") ? 90 : 365;
       assert.equal(options?.expirationTtl, key === "report:dates" ? undefined : days * 86_400);
       stored.set(key, JSON.parse(value));
     },
@@ -46,7 +60,14 @@ async function mockPublish(t, { stallEditorial = false, stallWeeklyDates = false
   const errors = t.mock.method(console, "error", () => {});
   const schedule = globalThis.setTimeout;
   t.mock.method(globalThis, "setTimeout", (fn, ms, ...args) => {
-    const shorten = (stallEditorial && ms === 25_000) || (stallWeeklyDates && ms > 25_000);
+    if (frozenClock && ms === 1_000) {
+      waits.push(ms);
+      return schedule((...callbackArgs) => {
+        elapsedMs += ms;
+        fn(...callbackArgs);
+      }, 1, ...args);
+    }
+    const shorten = (stallEditorial && ms === 25_000) || (stallWeeklyFacts && ms > 25_000);
     return schedule(fn, shorten ? 1 : ms, ...args);
   });
 
@@ -66,7 +87,7 @@ async function mockPublish(t, { stallEditorial = false, stallWeeklyDates = false
     return Response.json({ choices: [{ message: { content: `editorial ${requests.length}` } }] });
   });
 
-  return { ...reports, stored, requests, errors };
+  return { ...reports, stored, requests, errors, waits };
 }
 
 test("weekly editorial timeout preserves the weekly facts and completes the daily and monthly reports", async (t) => {
@@ -93,7 +114,7 @@ test("weekly editorial timeout preserves the weekly facts and completes the dail
 });
 
 test("a factual weekly timeout is retryable and still leaves time for the monthly report", async (t) => {
-  const { snapshotDaily, stored, errors } = await mockPublish(t, { stallWeeklyDates: true });
+  const { snapshotDaily, stored, errors } = await mockPublish(t, { stallWeeklyFacts: true });
   assert.equal((await snapshotDaily(date)).ok, false);
   assert.ok(errors.mock.calls.some(({ arguments: [, error] }) => error?.message === "Rollup timed out"));
   assert.ok(stored.has(dailyKey));
@@ -129,6 +150,43 @@ test("successful editors update the factual rollups and legacy editorials remain
   assert.deepEqual(stored.get(monthlyKey), { ...requests[1].monthly, aiEditorial: "editorial 2" });
   assert.equal((await getWeeklyReport("2026-W48")).aiSummary, "editorial 1");
   assert.equal((await getMonthlyReport("2026-11")).aiSummary, "editorial 2");
+});
+
+test("a frozen Workers clock still lets the weekly editorial write after one wait", async (t) => {
+  const { generateWeeklyReport, stored, waits, errors } = await mockPublish(t, { frozenClock: true });
+  const now = Date.now();
+
+  assert.equal((await generateWeeklyReport("2026-W48", now + 200)).ok, true);
+  assert.equal(Date.now(), now);
+  assert.equal(stored.get(weeklyKey).aiEditorial, "editorial 1");
+  assert.deepEqual(waits, [1_000]);
+  assert.equal(errors.mock.callCount(), 0);
+});
+
+test("month-end Monday rollups use fresh publish data when KV reads remain stale", async (t) => {
+  const trending = { signals: [{ title: "Month-end signal", url: "https://example.org/month-end", source: "github" }] };
+  const { snapshotDaily, stored, requests, errors } = await mockPublish(t, {
+    existingEditorial: false,
+    staleKeys: ["report:dates", dailyKey, dailyKey + ":ai", weeklyKey],
+    trending,
+  });
+
+  const result = await snapshotDaily(date);
+
+  assert.equal(result.ok, true);
+  assert.equal(result.editorial, "stored");
+  assert.deepEqual(stored.get("report:dates"), [previousDate, date]);
+  assert.deepEqual(stored.get(weeklyKey).signals, report.signals);
+  assert.equal(stored.get(weeklyKey).days, 1);
+  assert.deepEqual(stored.get(monthlyKey).signals, [...trending.signals, ...report.signals]);
+  assert.equal(stored.get(monthlyKey).days, 2);
+  assert.equal(stored.get(dailyKey + ":ai"), "editorial 1");
+  assert.equal(stored.get(weeklyKey).aiEditorial, "editorial 2");
+  assert.equal(stored.get(monthlyKey).aiEditorial, "editorial 3");
+  assert.match(requests[1].prompt, /\[2026-11-25\] weekly input/);
+  assert.match(requests[2].prompt, /\[Week 2026-W48\] editorial 2/);
+  assert.match(requests[2].prompt, /\[2026-11-30\] editorial 1/);
+  assert.equal(errors.mock.callCount(), 0);
 });
 
 test("the report index is sorted newest first and filters invalid dates", async (t) => {

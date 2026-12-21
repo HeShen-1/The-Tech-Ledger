@@ -32,6 +32,13 @@ export interface StoredRollup {
   aiEditorial?: string | null;
 }
 
+interface RollupOverrides {
+  dates?: string[];
+  dailyReports?: Map<string, StoredDailyReport>;
+  dailyEditorials?: Map<string, string>;
+  weeklyEditorials?: Map<string, string>;
+}
+
 /* ---------------------------------- dates --------------------------------- */
 
 export function utcDateString(date = new Date()): string {
@@ -141,6 +148,7 @@ export async function snapshotDaily(
     ? "unset"
     : "skipped";
 
+  let overrides: RollupOverrides;
   try {
     const stored: StoredDailyReport = {
       signals: trending.signals.slice(0, 20),
@@ -161,9 +169,10 @@ export async function snapshotDaily(
       }
     }
 
+    let aiSummary: string | null = null;
     if (shouldGenerate) {
       editorial = "failed";
-      const aiSummary = await generateAiSummary(stored.signals, "daily", newsRefs);
+      aiSummary = await generateAiSummary(stored.signals, "daily", newsRefs);
       if (aiSummary) {
         await kvSet(REPORT_PREFIX + date + ":ai", aiSummary, TTL_DAILY);
         await kvSet(REPORT_PREFIX + date + ":ai:time", new Date().toISOString(), 86_400);
@@ -171,7 +180,13 @@ export async function snapshotDaily(
       }
     }
 
-    await kvSetAdd(DATES_KEY, date);
+    // KV reads can still return pre-publish values, including cached misses.
+    overrides = {
+      dates: await kvSetAdd(DATES_KEY, date),
+      dailyReports: new Map([[date, stored]]),
+      dailyEditorials: aiSummary ? new Map([[date, aiSummary]]) : undefined,
+      weeklyEditorials: new Map(),
+    };
   } catch (error) {
     console.error("[reports] 写入日报快照失败:", error);
     return { ok: false, key: date, digestFound, editorial: "failed" };
@@ -187,7 +202,7 @@ export async function snapshotDaily(
       // The monthly synthesis reads weekly summaries. Run in order and share the remaining time.
       const week = isoWeekKey(new Date(day.getTime() - 7 * MS_DAY));
       const weeklyDeadline = monthly ? (deadline + Date.now()) / 2 : deadline;
-      await generateWeeklyReport(week, weeklyDeadline);
+      await generateWeeklyReport(week, weeklyDeadline, overrides);
     } catch (error) {
       console.error("[reports] 周报生成失败:", error);
       ok = false;
@@ -195,7 +210,7 @@ export async function snapshotDaily(
   }
   if (monthly) {
     try {
-      await generateMonthlyReport(monthOf(date), deadline);
+      await generateMonthlyReport(monthOf(date), deadline, overrides);
     } catch (error) {
       console.error("[reports] 月报生成失败:", error);
       ok = false;
@@ -222,8 +237,8 @@ export async function getDailyReport(date: string): Promise<(StoredDailyReport &
   }
 }
 
-async function readReportDates(): Promise<string[]> {
-  return (await kvSetMembers(DATES_KEY)).filter(isValidDate).reverse();
+async function readReportDates(dates?: string[]): Promise<string[]> {
+  return (dates ?? await kvSetMembers(DATES_KEY)).filter(isValidDate).reverse();
 }
 
 export async function getReportDates(): Promise<string[]> {
@@ -288,36 +303,54 @@ async function runRollup<T>(
   }
 }
 
+function waitWithAbort(ms: number, signal: AbortSignal): Promise<void> {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 export async function generateWeeklyReport(
   week = isoWeekKey(),
   deadline = Date.now() + SNAPSHOT_WORK_MS,
+  overrides?: RollupOverrides,
 ): Promise<{ ok: boolean }> {
   if (!(await kvAvailable()) || !isValidWeek(week)) return { ok: false };
-  return generateRollup("weekly", week, deadline);
+  return generateRollup("weekly", week, deadline, overrides);
 }
 
 export async function generateMonthlyReport(
   month = monthOf(utcDateString()),
   deadline = Date.now() + SNAPSHOT_WORK_MS,
+  overrides?: RollupOverrides,
 ): Promise<{ ok: boolean }> {
   if (!(await kvAvailable()) || !isValidMonth(month)) return { ok: false };
-  return generateRollup("monthly", month, deadline);
+  return generateRollup("monthly", month, deadline, overrides);
 }
 
 async function generateRollup(
   period: "weekly" | "monthly",
   id: string,
   deadline: number,
+  overrides?: RollupOverrides,
 ): Promise<{ ok: boolean }> {
   const key = (period === "weekly" ? WEEKLY_PREFIX : MONTHLY_PREFIX) + id;
   const factual = await runRollup(async (signal) => {
-    const dates = (await readReportDates()).filter((date) =>
+    const dates = (await readReportDates(overrides?.dates)).filter((date) =>
       period === "weekly" ? isoWeekKey(parseUtcDate(date)) === id : monthOf(date) === id,
     );
     if (dates.length === 0) return null;
     signal.throwIfAborted();
     const reports = await Promise.all(
-      dates.map((date) => kvGet<StoredDailyReport>(REPORT_PREFIX + date)),
+      dates.map((date) => overrides?.dailyReports?.get(date) ?? kvGet<StoredDailyReport>(REPORT_PREFIX + date)),
     );
     const stored: StoredRollup = {
       signals: uniqueSignals(reports.flatMap((report) => report?.signals ?? [])).slice(0, 20),
@@ -333,29 +366,38 @@ async function generateRollup(
   if (!factual) return { ok: false };
 
   try {
-    await runRollup(async (signal) => {
+    const aiEditorial = await runRollup(async (signal) => {
       const labels = period === "weekly"
         ? factual.dates
         : Array.from(new Set(factual.dates.map((date) => isoWeekKey(parseUtcDate(date)))));
       const summaries = await Promise.all(labels.map(async (label) => {
-        const text = period === "weekly"
-          ? await kvGet<string>(REPORT_PREFIX + label + ":ai")
-          : (await readRollup(WEEKLY_PREFIX + label))?.aiSummary;
-        return text ? `[${period === "monthly" ? "Week " : ""}${label}] ${text.slice(0, 500)}` : null;
+        if (period === "weekly") {
+          const text = overrides?.dailyEditorials?.get(label)
+            ?? await kvGet<string>(REPORT_PREFIX + label + ":ai");
+          return text ? [`[${label}] ${text.slice(0, 500)}`] : [];
+        }
+        const text = overrides?.weeklyEditorials?.get(label)
+          ?? (await readRollup(WEEKLY_PREFIX + label))?.aiSummary;
+        if (text) return [`[Week ${label}] ${text.slice(0, 500)}`];
+        // Month-end can arrive before the final week's editorial exists.
+        return factual.dates.flatMap((date) => {
+          const daily = overrides?.dailyEditorials?.get(date);
+          return daily && isoWeekKey(parseUtcDate(date)) === label ? [`[${date}] ${daily.slice(0, 500)}`] : [];
+        });
       }));
-      const inputs = summaries.filter((text): text is string => text !== null);
+      const inputs = summaries.flat();
       if (inputs.length === 0) return;
 
       const aiEditorial = await generateAiSummaryFromSummaries(inputs, period, signal);
       if (!aiEditorial) return;
-      // Workers KV permits only one write per second to the same key.
-      const nextWriteAt = factual.writtenAt + 1_000;
-      while (Date.now() < nextWriteAt && !signal.aborted) {
-        await new Promise((resolve) => setTimeout(resolve, nextWriteAt - Date.now()));
-      }
+      // Workers KV permits one write per second to a key, and timers may leave Date.now() frozen.
+      const remainingMs = Math.max(0, factual.writtenAt + 1_000 - Date.now());
+      if (remainingMs > 0) await waitWithAbort(remainingMs, signal);
       signal.throwIfAborted();
       await kvSet(key, { ...factual.stored, aiEditorial }, TTL_ROLLUP);
+      return aiEditorial;
     }, deadline - Date.now());
+    if (period === "weekly" && aiEditorial) overrides?.weeklyEditorials?.set(id, aiEditorial);
   } catch (error) {
     console.error(`[reports] ${period} editorial failed:`, error);
   }

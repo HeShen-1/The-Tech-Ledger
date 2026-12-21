@@ -52,7 +52,11 @@ export async function kvSetMembers(key: string): Promise<string[]> {
 }
 
 // Publish is the single writer. Workers KV has no atomic set operations.
-export async function kvSetAdd(key: string, member: string): Promise<void> {
+export async function kvSetAdd(key: string, member: string): Promise<string[]> {
   const members = await kvSetMembers(key);
-  if (!members.includes(member)) await kvSet(key, [...members, member].sort());
+  if (members.includes(member)) return members;
+  members.push(member);
+  members.sort();
+  await kvSet(key, members);
+  return members;
 }
