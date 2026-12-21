@@ -37,6 +37,12 @@ export function formatPrice(value: number): string {
   });
 }
 
+/** Format an equity price with its native currency prefix. */
+export function formatCurrencyPrice(value: number, currency: "USD" | "HKD"): string {
+  const prefix = currency === "USD" ? "$" : "HK$";
+  return `${prefix}${formatPrice(value)}`;
+}
+
 /** Move percentages carry an explicit sign; Chinese markets colour up red. */
 export function formatSignedPercent(value: number): string {
   const sign = value > 0 ? "+" : "";
@@ -77,4 +83,17 @@ export function formatUtcTime(iso: string): string {
     hour12: false,
     timeZone: "UTC",
   })} UTC`;
+}
+
+/** Localized clock stamp for Markets ("15:12 CST" on zh, "07:12 UTC" on en). */
+export function formatMarketClock(iso: string, locale: Locale = "zh"): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  if (locale === "en") return formatUtcTime(iso);
+  return `${date.toLocaleTimeString("zh-CN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Shanghai",
+  })} CST`;
 }

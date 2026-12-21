@@ -1,6 +1,173 @@
 {
   "hotLimit": 10,
-  "indexCodes": ["1.000001", "0.399001", "0.399006"],
+  "indices": [
+    {
+      "symbol": "sh000001",
+      "code": "000001",
+      "name": "上证指数",
+      "nameEn": "SSE Composite",
+      "region": "cn",
+      "quoteUrl": "https://quote.eastmoney.com/zs000001.html"
+    },
+    {
+      "symbol": "sz399001",
+      "code": "399001",
+      "name": "深证成指",
+      "nameEn": "SZSE Component",
+      "region": "cn",
+      "quoteUrl": "https://quote.eastmoney.com/zs399001.html"
+    },
+    {
+      "symbol": "sz399006",
+      "code": "399006",
+      "name": "创业板指",
+      "nameEn": "ChiNext",
+      "region": "cn",
+      "quoteUrl": "https://quote.eastmoney.com/zs399006.html"
+    },
+    {
+      "symbol": "sh000688",
+      "code": "000688",
+      "name": "科创50",
+      "nameEn": "STAR 50",
+      "region": "cn",
+      "quoteUrl": "https://quote.eastmoney.com/zs000688.html"
+    },
+    {
+      "symbol": "r_hkHSTECH",
+      "code": "HSTECH",
+      "name": "恒生科技",
+      "nameEn": "Hang Seng Tech",
+      "region": "hk",
+      "quoteUrl": "https://quote.eastmoney.com/hk/HSTECH.html"
+    },
+    {
+      "symbol": "us.NDX",
+      "code": "NDX",
+      "name": "纳斯达克100",
+      "nameEn": "NASDAQ 100",
+      "region": "us",
+      "quoteUrl": "https://quote.eastmoney.com/gb/zsNDX.html"
+    },
+    {
+      "symbol": "usSOXX",
+      "code": "SOXX",
+      "name": "费城半导体ETF",
+      "nameEn": "PHLX Semi (SOXX)",
+      "region": "us",
+      "quoteUrl": "https://quote.eastmoney.com/us/SOXX.html"
+    }
+  ],
+  "techStocks": [
+    {
+      "symbol": "usNVDA",
+      "code": "NVDA",
+      "name": "英伟达",
+      "nameEn": "NVIDIA",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/NVDA.html"
+    },
+    {
+      "symbol": "usMSFT",
+      "code": "MSFT",
+      "name": "微软",
+      "nameEn": "Microsoft",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/MSFT.html"
+    },
+    {
+      "symbol": "usGOOGL",
+      "code": "GOOGL",
+      "name": "谷歌",
+      "nameEn": "Alphabet",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/GOOGL.html"
+    },
+    {
+      "symbol": "usMETA",
+      "code": "META",
+      "name": "Meta",
+      "nameEn": "Meta",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/META.html"
+    },
+    {
+      "symbol": "usAMD",
+      "code": "AMD",
+      "name": "AMD",
+      "nameEn": "AMD",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/AMD.html"
+    },
+    {
+      "symbol": "usTSM",
+      "code": "TSM",
+      "name": "台积电",
+      "nameEn": "TSMC",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/TSM.html"
+    },
+    {
+      "symbol": "usAVGO",
+      "code": "AVGO",
+      "name": "博通",
+      "nameEn": "Broadcom",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/AVGO.html"
+    },
+    {
+      "symbol": "usAAPL",
+      "code": "AAPL",
+      "name": "苹果",
+      "nameEn": "Apple",
+      "region": "us",
+      "currency": "USD",
+      "quoteUrl": "https://quote.eastmoney.com/us/AAPL.html"
+    },
+    {
+      "symbol": "r_hk00700",
+      "code": "00700",
+      "name": "腾讯控股",
+      "nameEn": "Tencent",
+      "region": "hk",
+      "currency": "HKD",
+      "quoteUrl": "https://quote.eastmoney.com/hk/00700.html"
+    },
+    {
+      "symbol": "r_hk09988",
+      "code": "09988",
+      "name": "阿里巴巴",
+      "nameEn": "Alibaba",
+      "region": "hk",
+      "currency": "HKD",
+      "quoteUrl": "https://quote.eastmoney.com/hk/09988.html"
+    },
+    {
+      "symbol": "r_hk01810",
+      "code": "01810",
+      "name": "小米集团",
+      "nameEn": "Xiaomi",
+      "region": "hk",
+      "currency": "HKD",
+      "quoteUrl": "https://quote.eastmoney.com/hk/01810.html"
+    },
+    {
+      "symbol": "r_hk00981",
+      "code": "00981",
+      "name": "中芯国际",
+      "nameEn": "SMIC",
+      "region": "hk",
+      "currency": "HKD",
+      "quoteUrl": "https://quote.eastmoney.com/hk/00981.html"
+    }
+  ],
   "conceptAllowList": [
     "算力",
     "大模型",
@@ -30,8 +197,8 @@
     "ChatGPT"
   ],
   "attribution": {
-    "zh": "热门股榜单：同花顺公开热度榜 · 指数行情：东方财富公开行情数据。",
-    "en": "Hot list: THS public heat ranking · Index quotes: Eastmoney public market data."
+    "zh": "全球指数与科技股行情：腾讯财经公开行情 · A股热门榜：同花顺公开热度榜。",
+    "en": "Global indices & tech equities: Tencent Finance public quotes · A-share heat list: THS public ranking."
   },
   "disclaimer": {
     "zh": "非投资建议。行情数据仅供技术观察，不构成任何投资参考。",

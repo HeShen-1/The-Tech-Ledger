@@ -161,7 +161,11 @@ export default async function ReportsPage({ locale }: { locale: Locale }) {
         <h2 className="mb-6 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#737373]">
           {copy.todayLiveHeading(today)}
         </h2>
-        <AiReport trending={trending} sources={{ sources, updatedAt: new Date().toISOString() }} />
+        <AiReport
+          trending={trending}
+          sources={{ sources, updatedAt: new Date().toISOString() }}
+          locale={locale}
+        />
       </div>
     </main>
   );

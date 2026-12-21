@@ -35,7 +35,7 @@ function sourceEntries(locale: Locale) {
       name: "arXiv",
       role: "The Wire · research",
       description:
-        "Recent cs.AI / cs.LG / cs.CL submissions from arXiv's official export API (Atom XML), newest first. Papers link to their abstract page, never to a listing.",
+        "Recent cs.AI / cs.LG / cs.CL submissions from arXiv's official export API (Atom XML), newest first, linking directly to each paper's abstract page.",
       url: "https://info.arxiv.org/help/api/index.html",
       endpoint: "export.arxiv.org/api/query",
       icon: FileText,
@@ -51,21 +51,20 @@ function sourceEntries(locale: Locale) {
     },
     {
       name: zh ? "同花顺 THS" : "THS",
-      role: "Markets · AI-chain names",
-      description: zh
-        ? "Public hot list, filtered through a concept-tag allow-list kept as content. Only factual fields (name, code, change, heat, concept tags) are published — never vendor commentary."
-        : "Public hot list (Tonghuashun), filtered through a concept-tag allow-list kept as content. Only factual fields — name, code, change, heat, concept tags — are published; vendor commentary is never republished.",
+      role: "Markets · AI-chain heat",
+      description:
+        "Public A-share heat ranking filtered through a maintained concept allow-list, displaying factual market fields only (name, code, change, heat, concept tags).",
       url: "https://eq.10jqka.com.cn/",
       endpoint: "dq.10jqka.com.cn (unofficial)",
       icon: TrendingUp,
     },
     {
-      name: zh ? "东方财富 Eastmoney" : "Eastmoney",
-      role: "Markets · index quotes",
+      name: zh ? "腾讯财经 Tencent Finance" : "Tencent Finance",
+      role: "Markets · global indices & AI equities",
       description:
-        "Public index quotes for the Shanghai Composite, Shenzhen Component and ChiNext. Values are shown as received, attributed, with a not-investment-advice disclaimer.",
-      url: "https://quote.eastmoney.com/",
-      endpoint: "push2.eastmoney.com (unofficial)",
+        "Public quotes for seven CN/HK/US tech benchmarks and twelve global AI core equities, refreshed every 3 minutes during trading hours with attribution and a not-investment-advice disclaimer.",
+      url: "https://gu.qq.com/",
+      endpoint: "qt.gtimg.cn (unofficial)",
       icon: LineChart,
     },
   ];
@@ -82,8 +81,8 @@ export default function ApiPage({ locale }: { locale: Locale }) {
         Data Sources
       </h1>
       <p className="mb-12 max-w-2xl font-body text-base leading-relaxed text-[#525252]">
-        The Tech Ledger reads five public endpoints: three zero-key Sources for The Wire, and two
-        market feeds for Markets. No paid general-purpose search API sits in the pipeline.
+        The Tech Ledger reads five public endpoints: three zero-key sources for The Wire and two
+        market feeds for Markets.
       </p>
 
       <div className="grid gap-0 border-l border-t border-[#111111] sm:grid-cols-2 lg:grid-cols-3">

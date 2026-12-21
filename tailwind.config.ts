@@ -46,7 +46,6 @@ const config: Config = {
         "pulse-soft": "pulse-soft 2s ease-in-out infinite",
         "slide-down": "slide-down 0.3s ease-out",
         "slide-up": "slide-up 0.4s ease-out",
-        "ticker-scroll": "ticker-scroll 45s linear infinite",
       },
       keyframes: {
         "pulse-soft": {
@@ -60,10 +59,6 @@ const config: Config = {
         "slide-up": {
           "0%": { transform: "translateY(100%)", opacity: "0" },
           "100%": { transform: "translateY(0)", opacity: "1" },
-        },
-        "ticker-scroll": {
-          "0%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(-50%)" },
         },
       },
     },

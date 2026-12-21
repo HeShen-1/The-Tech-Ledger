@@ -55,6 +55,7 @@ const sources = { sources: [{ status: "ok" }] };
 
 test("UTC hourly keys roll over before KV expiry, while last-good values persist", async (t) => {
   const stored = mockKv(t);
+  // Sunday 23:59:50Z -> all markets closed -> 1800s bucket; 10s left before midnight rollover
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-20T23:59:50Z") });
   await setCachedTrending(trending);
   await setLastGoodTrending(trending);
@@ -62,9 +63,10 @@ test("UTC hourly keys roll over before KV expiry, while last-good values persist
   await setLastGoodMarkets(markets);
   await setCachedSources(sources);
   assert.equal(stored.get("trending:hourly:v3:2026-12-20T23").options.expirationTtl, 60);
-  assert.equal(stored.get("markets:hourly:v1:2026-12-20T23").options.expirationTtl, 60);
+  const marketBucket = Math.floor(Date.parse("2026-12-20T23:59:50Z") / 1_800_000);
+  assert.equal(stored.get(`markets:live:v2:1800:${marketBucket}`).options.expirationTtl, 60);
   assert.equal(stored.get("trending:last:v3").options, undefined);
-  assert.equal(stored.get("markets:last:v1").options, undefined);
+  assert.equal(stored.get("markets:last:v2").options, undefined);
   assert.equal(stored.get("sources:latest").options.expirationTtl, 300);
   assert.deepEqual(await getCachedTrending(), trending);
   assert.deepEqual(await getCachedMarkets(), markets);
@@ -74,6 +76,19 @@ test("UTC hourly keys roll over before KV expiry, while last-good values persist
   assert.equal(await getCachedMarkets(), null);
   assert.deepEqual(await getLastGoodTrending(), trending);
   assert.deepEqual(await getLastGoodMarkets(), markets);
+});
+
+test("Markets KV cache tightens to 3-minute buckets during open trading sessions", async (t) => {
+  const stored = mockKv(t);
+  // Monday 02:02:50Z = 10:02:50 CST -> CN/HK open -> 180s bucket with 10s remaining
+  const now = Date.parse("2026-12-21T02:02:50Z");
+  t.mock.timers.enable({ apis: ["Date"], now });
+  await setCachedMarkets(markets);
+  const bucket = Math.floor(now / 180_000);
+  assert.equal(stored.get(`markets:live:v2:180:${bucket}`).options.expirationTtl, 60);
+  assert.deepEqual(await getCachedMarkets(), markets);
+  t.mock.timers.tick(10_000);
+  assert.equal(await getCachedMarkets(), null);
 });
 
 test("empty, stale and unhealthy payloads cannot replace good data", async (t) => {

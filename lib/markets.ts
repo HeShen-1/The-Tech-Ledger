@@ -4,30 +4,41 @@ import {
   setCachedMarkets,
   setLastGoodMarkets,
 } from "./cache.ts";
-import { fetchJson } from "./http.ts";
-import { parseEastmoneyIndices, parseThsHotList } from "./markets/parsers.ts";
+import { fetchGbkText, fetchJson } from "./http.ts";
+import {
+  parseTencentQuotes,
+  parseThsHotList,
+  type IndexDescriptor,
+  type TechStockDescriptor,
+} from "./markets/parsers.ts";
 import { createSingleFlight } from "./single-flight.ts";
 import type {
   LocalizedText,
   MarketHotName,
   MarketIndexQuote,
   MarketsResponse,
+  MarketTechStock,
 } from "./types.ts";
 import marketsConfig from "../content/markets.json" with { type: "json" };
 
 /**
- * The Markets feed: three index quotes from Eastmoney and the AI-chain hot
- * names from THS, filtered by a reviewable concept allow-list kept as content
- * (`content/markets.json`) so the strip can be retargeted without a code change.
+ * The Markets feed:
+ * - Global tech & benchmark indices (CN / HK / US) + global AI core tech stocks
+ *   from Tencent Finance public quotes (`qt.gtimg.cn`), one batched request.
+ * - A-share AI-chain hot names from THS, filtered by a reviewable concept
+ *   allow-list kept as content (`content/markets.json`).
  *
- * Both endpoints are unofficial. Mitigations: hourly UTC cache, factual fields
- * only, visible attribution + disclaimer, and graceful degradation. Keep live
- * rows from either feed, falling back to the last complete snapshot only if both fail.
+ * Both endpoints are unofficial. Mitigations: dynamic session-aware KV cache
+ * (3 min during CN/HK/US trading hours, 30 min off-hours), single-flight
+ * deduplication, factual fields only, visible attribution + disclaimer, and
+ * graceful degradation. Keep live rows from whichever feed succeeded, falling
+ * back to the last complete snapshot only when every feed fails.
  */
 
 interface MarketsConfig {
   hotLimit: number;
-  indexCodes: string[];
+  indices: IndexDescriptor[];
+  techStocks: TechStockDescriptor[];
   conceptAllowList: string[];
   /** Both editions read the same feed; the legal copy is the one localized field. */
   attribution: LocalizedText;
@@ -35,27 +46,38 @@ interface MarketsConfig {
 }
 
 const config = marketsConfig as MarketsConfig;
-const indexCodes = config.indexCodes.map((id) => id.split(".")[1]);
+const indexCodes = config.indices.map((entry) => entry.code);
+const stockCodes = config.techStocks.map((entry) => entry.code);
 
-function hasCompleteQuotes(indices: MarketIndexQuote[]): boolean {
-  return indexCodes.every((code) => indices.some((quote) => quote.code === code));
+function hasCompleteQuotes(
+  indices: MarketIndexQuote[],
+  techStocks: MarketTechStock[],
+): boolean {
+  return (
+    indexCodes.every((code) => indices.some((quote) => quote.code === code)) &&
+    stockCodes.every((code) => techStocks.some((quote) => quote.code === code))
+  );
 }
 
-const EASTMONEY_FIELDS = "f2,f3,f4,f12,f14";
+const ALL_TENCENT_SYMBOLS = [
+  ...config.indices.map((entry) => entry.symbol),
+  ...config.techStocks.map((entry) => entry.symbol),
+].join(",");
 
-const EASTMONEY_INDEX_URL = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=${config.indexCodes.join(
-  ",",
-)}&fields=${EASTMONEY_FIELDS}`;
+const TENCENT_QUOTE_URL = `https://qt.gtimg.cn/q=${ALL_TENCENT_SYMBOLS}`;
 const THS_HOT_URL =
   "https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock?stock_type=a&type=hour&list_type=normal";
 
-async function fetchIndexQuotes(): Promise<MarketIndexQuote[]> {
-  const payload = await fetchJson(EASTMONEY_INDEX_URL, "https://quote.eastmoney.com/");
-  const quotes = parseEastmoneyIndices(payload);
-  if (quotes.length === 0) {
-    throw new Error("Eastmoney 没有返回有效指数报价");
+async function fetchGlobalQuotes(): Promise<{
+  indices: MarketIndexQuote[];
+  techStocks: MarketTechStock[];
+}> {
+  const raw = await fetchGbkText(TENCENT_QUOTE_URL, "https://gu.qq.com/");
+  const parsed = parseTencentQuotes(raw, config.indices, config.techStocks);
+  if (parsed.indices.length === 0 && parsed.techStocks.length === 0) {
+    throw new Error("腾讯财经没有返回有效指数或科技股报价");
   }
-  return quotes;
+  return parsed;
 }
 
 async function fetchHotNames(): Promise<MarketHotName[]> {
@@ -68,22 +90,23 @@ async function fetchHotNames(): Promise<MarketHotName[]> {
 }
 
 async function buildMarkets(): Promise<MarketsResponse> {
-  const [indexResult, hotResult] = await Promise.allSettled([
-    fetchIndexQuotes(),
+  const [quotesResult, hotResult] = await Promise.allSettled([
+    fetchGlobalQuotes(),
     fetchHotNames(),
   ]);
 
-  if (indexResult.status === "rejected") {
-    console.error("[markets] index quotes failed:", indexResult.reason);
+  if (quotesResult.status === "rejected") {
+    console.error("[markets] global quotes failed:", quotesResult.reason);
   }
   if (hotResult.status === "rejected") {
     console.error("[markets] hot names failed:", hotResult.reason);
   }
 
-  const indices = indexResult.status === "fulfilled" ? indexResult.value : [];
+  const indices = quotesResult.status === "fulfilled" ? quotesResult.value.indices : [];
+  const techStocks = quotesResult.status === "fulfilled" ? quotesResult.value.techStocks : [];
   const hot = hotResult.status === "fulfilled" ? hotResult.value : [];
-  const hasRows = indices.length > 0 || hot.length > 0;
-  const healthy = hasCompleteQuotes(indices) && hot.length > 0;
+  const hasRows = indices.length > 0 || techStocks.length > 0 || hot.length > 0;
+  const healthy = hasCompleteQuotes(indices, techStocks) && hot.length > 0;
   if (!hasRows) {
     const lastGood = await getLastGoodMarkets();
     if (lastGood) return { ...lastGood, healthy: false, partial: false, stale: true };
@@ -91,6 +114,7 @@ async function buildMarkets(): Promise<MarketsResponse> {
 
   const response: MarketsResponse = {
     indices,
+    techStocks,
     hot,
     updatedAt: new Date().toISOString(),
     healthy,
@@ -112,8 +136,11 @@ const coldPath = createSingleFlight<MarketsResponse>();
 export async function getMarkets(): Promise<MarketsResponse> {
   const cached = await getCachedMarkets();
   if (
-    cached?.healthy && !cached.stale && !cached.partial &&
-    hasCompleteQuotes(cached.indices) && cached.hot.length > 0
+    cached?.healthy &&
+    !cached.stale &&
+    !cached.partial &&
+    hasCompleteQuotes(cached.indices, cached.techStocks ?? []) &&
+    cached.hot.length > 0
   ) {
     return cached;
   }

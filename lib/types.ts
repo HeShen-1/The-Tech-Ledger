@@ -79,13 +79,30 @@ export interface LocalizedText {
   en: string;
 }
 
+export type MarketRegion = "cn" | "hk" | "us";
+
 /** One index quote in the Markets feed. Factual fields only. */
 export interface MarketIndexQuote {
   name: string;
+  nameEn?: string;
   code: string;
+  region?: MarketRegion;
   price: number;
   change: number;
   changePercent: number;
+  quoteUrl: string;
+}
+
+/** One global AI/tech bellwether stock quote. Factual fields only. */
+export interface MarketTechStock {
+  name: string;
+  nameEn?: string;
+  code: string;
+  region: "us" | "hk";
+  price: number;
+  change: number;
+  changePercent: number;
+  currency: "USD" | "HKD";
   quoteUrl: string;
 }
 
@@ -102,6 +119,7 @@ export interface MarketHotName {
 
 export interface MarketsResponse {
   indices: MarketIndexQuote[];
+  techStocks?: MarketTechStock[];
   hot: MarketHotName[];
   updatedAt: string;
   healthy: boolean;

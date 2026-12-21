@@ -6,8 +6,16 @@ import { getCachedMarkets, getLastGoodMarkets, setLastGoodMarkets } from "../lib
 import {
   matchesConcept,
   parseEastmoneyIndices,
+  parseTencentQuotes,
   parseThsHotList,
 } from "../lib/markets/parsers.ts";
+import {
+  getMarketSessions,
+  MARKETS_CLOSED_TTL_SECONDS,
+  MARKETS_OPEN_TTL_SECONDS,
+  marketsCacheTtlSeconds,
+  marketsPollIntervalMs,
+} from "../lib/markets/session.ts";
 
 const fixture = (name) =>
   readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
@@ -21,12 +29,18 @@ test("Markets retries partial feeds, falls back only on total failure and caches
   t.after(() => { process.env = env; });
   process.env = { ...env, KV_URL: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "" };
   t.mock.method(console, "error", () => {});
-  let indices;
+  let quotesText;
   let hot;
   const fetch = t.mock.method(globalThis, "fetch", async (url) => {
-    const payload = url.includes("eastmoney.com") ? indices : hot;
-    if (!payload) throw new Error("offline");
-    return Response.json(payload);
+    if (String(url).includes("gtimg.cn")) {
+      if (!quotesText) throw new Error("offline");
+      return new Response(Buffer.from(quotesText, "utf8"), {
+        status: 200,
+        headers: { "Content-Type": "text/plain" },
+      });
+    }
+    if (!hot) throw new Error("offline");
+    return Response.json(hot);
   });
 
   const flags = ({ healthy, partial, stale }) => ({ healthy, partial, stale });
@@ -36,41 +50,50 @@ test("Markets retries partial feeds, falls back only on total failure and caches
   const unavailable = await getMarkets();
   assert.deepEqual(flags(unavailable), { healthy: false, partial: false, stale: false });
   assert.deepEqual(unavailable.indices, []);
+  assert.deepEqual(unavailable.techStocks, []);
   assert.deepEqual(unavailable.hot, []);
   assert.equal(await getCachedMarkets(), null);
   assert.equal(await getLastGoodMarkets(), null);
 
-  indices = json("eastmoney-indices.json");
-  const quotes = await getMarkets();
-  assert.deepEqual(flags(quotes), partial);
-  assert.equal(quotes.indices.length, config.indexCodes.length);
-  assert.equal(quotes.hot.length, 0);
+  quotesText = fixture("tencent-quotes.txt");
+  const quotesOnly = await getMarkets();
+  assert.deepEqual(flags(quotesOnly), partial);
+  assert.equal(quotesOnly.indices.length, config.indices.length);
+  assert.equal(quotesOnly.techStocks.length, config.techStocks.length);
+  assert.equal(quotesOnly.hot.length, 0);
   assert.equal(await getCachedMarkets(), null);
   assert.equal(await getLastGoodMarkets(), null);
 
   hot = json("ths-hot-list.json");
   const previous = {
-    indices: quotes.indices,
-    attribution: quotes.attribution,
-    disclaimer: quotes.disclaimer,
+    indices: quotesOnly.indices,
+    techStocks: quotesOnly.techStocks,
+    attribution: quotesOnly.attribution,
+    disclaimer: quotesOnly.disclaimer,
     healthy: true,
     updatedAt: "2026-10-01T00:00:00.000Z",
     hot: parseThsHotList(hot, config.conceptAllowList, config.hotLimit),
   };
   await setLastGoodMarkets(previous);
-  indices.data.diff.pop();
+
+  // Drop one configured symbol -> partial, must not cache or overwrite last-good
+  quotesText = fixture("tencent-quotes.txt")
+    .split("\n")
+    .filter((line) => !line.startsWith("v_usNVDA="))
+    .join("\n");
   const incompleteQuotes = await getMarkets();
-  assert.equal(incompleteQuotes.indices.length, 2);
+  assert.equal(incompleteQuotes.techStocks.length, config.techStocks.length - 1);
   assert.deepEqual(incompleteQuotes.hot, previous.hot);
   assert.deepEqual(flags(incompleteQuotes), partial);
   assert.equal(await getCachedMarkets(), null);
   assert.deepEqual(await getLastGoodMarkets(), previous);
 
-  indices = null;
-  const names = await getMarkets();
-  assert.deepEqual(flags(names), partial);
-  assert.equal(names.indices.length, 0);
-  assert.deepEqual(names.hot, previous.hot);
+  quotesText = null;
+  const namesOnly = await getMarkets();
+  assert.deepEqual(flags(namesOnly), partial);
+  assert.equal(namesOnly.indices.length, 0);
+  assert.equal(namesOnly.techStocks.length, 0);
+  assert.deepEqual(namesOnly.hot, previous.hot);
   assert.equal(await getCachedMarkets(), null);
   assert.deepEqual(await getLastGoodMarkets(), previous);
 
@@ -79,7 +102,7 @@ test("Markets retries partial feeds, falls back only on total failure and caches
   assert.equal(await getCachedMarkets(), null);
   assert.deepEqual(await getLastGoodMarkets(), previous);
 
-  indices = json("eastmoney-indices.json");
+  quotesText = fixture("tencent-quotes.txt");
   hot = json("ths-hot-list.json");
   const [complete, concurrent] = await Promise.all([getMarkets(), getMarkets()]);
   assert.equal(concurrent, complete);
@@ -89,6 +112,47 @@ test("Markets retries partial feeds, falls back only on total failure and caches
   assert.deepEqual(await getCachedMarkets(), complete);
   assert.deepEqual(await getMarkets(), complete);
   assert.equal(fetch.mock.callCount(), 12);
+});
+
+test("Tencent quotes parse all configured global indices and AI core tech stocks", () => {
+  const { indices, techStocks } = parseTencentQuotes(
+    fixture("tencent-quotes.txt"),
+    config.indices,
+    config.techStocks,
+  );
+
+  assert.equal(indices.length, config.indices.length);
+  assert.deepEqual(
+    indices.map((quote) => quote.code),
+    ["000001", "399001", "399006", "000688", "HSTECH", "NDX", "SOXX"],
+  );
+  assert.equal(indices[0].region, "cn");
+  assert.equal(indices[4].region, "hk");
+  assert.equal(indices[4].nameEn, "Hang Seng Tech");
+  assert.equal(indices[5].price, 27826.76);
+  assert.equal(indices[5].changePercent, 1.53);
+
+  assert.equal(techStocks.length, config.techStocks.length);
+  assert.equal(techStocks[0].code, "NVDA");
+  assert.equal(techStocks[0].currency, "USD");
+  assert.equal(techStocks[0].price, 141.22);
+  assert.equal(techStocks[0].change, 3.45);
+  assert.equal(techStocks[0].changePercent, 2.5);
+  assert.equal(techStocks[8].code, "00700");
+  assert.equal(techStocks[8].region, "hk");
+  assert.equal(techStocks[8].currency, "HKD");
+  assert.equal(techStocks[8].nameEn, "Tencent");
+});
+
+test("Tencent malformed payloads yield empty arrays instead of fabricated rows", () => {
+  assert.deepEqual(parseTencentQuotes(null, config.indices, config.techStocks), {
+    indices: [],
+    techStocks: [],
+  });
+  assert.deepEqual(parseTencentQuotes('v_usNVDA="bad~data";', config.indices, config.techStocks), {
+    indices: [],
+    techStocks: [],
+  });
 });
 
 test("Eastmoney index quotes become three factual entries", () => {
@@ -143,6 +207,30 @@ test("THS hot list honours the limit and the allow-list is case-insensitive", ()
   assert.equal(matchesConcept("AI视频", ["ai"]), true);
   assert.equal(matchesConcept("共封装光学(CPO)", ["cpo"]), true);
   assert.equal(matchesConcept("白酒", ["芯片"]), false);
+});
+
+test("market session detection tightens TTL during CN/HK/US trading hours", () => {
+  // Monday 10:00 CST = 02:00 UTC -> CN & HK open, US closed
+  const cnOpen = new Date("2026-12-21T02:00:00Z");
+  assert.deepEqual(getMarketSessions(cnOpen), { cn: true, hk: true, us: false, anyOpen: true });
+  assert.equal(marketsCacheTtlSeconds(cnOpen), MARKETS_OPEN_TTL_SECONDS);
+  assert.equal(marketsPollIntervalMs(cnOpen), 60_000);
+
+  // Monday 15:30 CST = 07:30 UTC -> CN closed, HK still open (until 16:00), US closed
+  const hkOnly = new Date("2026-12-21T07:30:00Z");
+  assert.deepEqual(getMarketSessions(hkOnly), { cn: false, hk: true, us: false, anyOpen: true });
+  assert.equal(marketsCacheTtlSeconds(hkOnly), MARKETS_OPEN_TTL_SECONDS);
+
+  // Monday 10:30 EST = 15:30 UTC -> US open, CN & HK closed
+  const usOpen = new Date("2026-12-21T15:30:00Z");
+  assert.deepEqual(getMarketSessions(usOpen), { cn: false, hk: false, us: true, anyOpen: true });
+  assert.equal(marketsCacheTtlSeconds(usOpen), MARKETS_OPEN_TTL_SECONDS);
+
+  // Sunday 12:00 UTC -> all closed
+  const weekend = new Date("2026-12-20T12:00:00Z");
+  assert.deepEqual(getMarketSessions(weekend), { cn: false, hk: false, us: false, anyOpen: false });
+  assert.equal(marketsCacheTtlSeconds(weekend), MARKETS_CLOSED_TTL_SECONDS);
+  assert.equal(marketsPollIntervalMs(weekend), 300_000);
 });
 
 test("the allow-list content covers the required concept families", () => {

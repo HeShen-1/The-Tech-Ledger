@@ -60,7 +60,7 @@ export default function AboutPage({ locale }: { locale: Locale }) {
                 className="mt-1 block w-fit italic"
                 style={{ borderBottom: "3px solid #CC0000", paddingBottom: "0.04em" }}
               >
-                No infinite scroll.
+                Edited every day.
               </span>
             </h2>
             <p className="mt-6 max-w-xl font-body text-base leading-relaxed text-[#525252]">
@@ -130,10 +130,9 @@ export default function AboutPage({ locale }: { locale: Locale }) {
             checking a dozen tabs, filtering noise, and still missing what matters.
           </p>
           <p>
-            <strong className="font-bold text-[#111111]">The Tech Ledger</strong> solves this. It is a single page that
-            aggregates trending signals from the most important sources in software engineering and AI research, then
-            presents them with the clarity and hierarchy of a well-edited newspaper. No infinite scroll. No algorithmic
-            feed. No dark patterns. Just ink and paper, rendered in pixels.
+            <strong className="font-bold text-[#111111]">The Tech Ledger</strong> gathers these updates onto one
+            page, pulling trending signals from software engineering and AI research and presenting them with the
+            hierarchy of a daily newspaper.
           </p>
           <p>
             Built as a demonstration of full-stack capability — from API integration and caching strategy to typographic

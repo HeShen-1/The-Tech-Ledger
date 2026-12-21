@@ -4,6 +4,22 @@ All notable changes to The Tech Ledger.
 
 ---
 
+## 2026-12-21 — Crisp Market Ticker, Global Near-Real-Time Markets & Bilingual Live Reports
+
+### Added
+- **2026-12 Model Releases backfill (`content/releases/2026.json`)** — added 16 verified December 2026 releases (188 total across 25 labs), including Gemini Helium, GPT-Live-1.2, Muse Glimmer 1.5, Mistral 5 Nano & Flash, Gemini Titanium, DeepSeek-V4.1-Flash-1214, Seed3D 3.0, GPT-6.3 Astra, Qwen4-35B-A3B, MiniMax M4, and Amazon Ergo.
+- **OMP-style scrolling lab icon rail & single-scroll Releases timeline (`components/lab-icons.tsx`, `public/lab-icons/*.svg`, `components/releases-timeline.tsx`)** — replaced text-heavy lab filter chips with official multi-color brand SVGs featuring edge fade and center-focal monochrome-to-color bloom; eliminated nested scrolling in favor of a single native page scroll with a sticky docked red-underlined year switcher (`2026` default + `All`, preserving `#slug` deep-links), scroll-driven card fade/reveal motion, unified concise Chinese type badges (`语言/推理/多模态/...`), and wide-screen left-pulled date/lab gutter.
+- **Site-wide route-matched loading skeletons (`components/page-skeletons.tsx`, `app/**/loading.tsx`)** — added dedicated newsprint loading skeletons across all ZH/EN routes (Front Page, News, Digest Item, Signals, Releases, Reports, Report Detail, About, API).
+- **Global tech & AI Markets coverage (`content/markets.json`, `lib/markets.ts`, `lib/markets/parsers.ts`)** — expanded benchmarks to 7 indices across CN/HK/US (`上证指数`, `深证成指`, `创业板指`, `科创50`, `恒生科技`, `纳斯达克100`, `费城半导体ETF SOXX`) and added 12 global AI core tech stocks (US: `NVDA`, `MSFT`, `GOOGL`, `META`, `AMD`, `TSM`, `AVGO`, `AAPL`; HK: `腾讯控股`, `阿里巴巴`, `小米集团`, `中芯国际`) fetched via Tencent Finance public quotes (`qt.gtimg.cn`), alongside the existing THS A-share AI-chain hot list.
+- **Session-aware near-real-time Markets refresh (`lib/markets/session.ts`, `components/use-live-markets.ts`)** — tightened KV cache TTL to 3 minutes while CN/HK/US cash markets are open (30 minutes off-hours), added tab-shared client polling against `/api/markets` (60s open / 5m closed, paused when hidden), and surfaced live market session badges (`A股/港股/美股 交易中/已休市`) plus update timestamps across the ticker, Front Page strip, and `/signals#markets`.
+
+### Fixed
+- **Blurry homepage market marquee (`components/market-ticker.tsx`)** — replaced the wide GPU-composited CSS `transform: translateX(-50%)` animation with integer-pixel `scrollLeft` progression at ~34px/s and crisp `font-sans font-semibold` ticker labels so text stays razor-sharp by default (not only on hover), while keeping hover/focus pause and `prefers-reduced-motion` support.
+- **Bilingual live report & daily report snapshot fallback (`components/ai-report.tsx`, `components/pages/reports-page.tsx`, `app/(zh)/reports/[date]/page.tsx`)** — passed `locale` into `<AiReport />` so `/reports` renders Chinese editorial copy and `/en/reports` renders English; replaced the dead-end English `"Snapshot captured, editorial not generated yet."` notice on `/reports/[date]` with a localized banner plus the structured snapshot overview; unified residual English UI labels on the Chinese daily report page.
+- **Backfill snapshot guard (`.github/workflows/report-on-publish.yml`)** — ensured `push` triggers only call `/api/reports/snapshot` when today's UTC `content/digest/YYYY-MM-DD.json` was actually modified, preventing historical backfill PRs from creating empty-editorial snapshots for today.
+
+---
+
 ## 2026-12-21 — Cloudflare Workers Migration (`news.riverkits.com`), Next.js 16 & Workers KV
 
 ### Added

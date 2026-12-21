@@ -1,15 +1,40 @@
-import type { MarketHotName, MarketIndexQuote } from "../types.ts";
+import type {
+  MarketHotName,
+  MarketIndexQuote,
+  MarketRegion,
+  MarketTechStock,
+} from "../types.ts";
 
 /**
  * Pure adapters for the Markets feed. Like the Wire parsers, they are the
- * brittle seam: THS and Eastmoney are unofficial public endpoints, so each
- * payload shape is normalised and tested against a checked-in fixture.
+ * brittle seam: Tencent Finance, THS and Eastmoney are unofficial public
+ * endpoints, so each payload shape is normalised and tested against checked-in
+ * fixtures.
  *
  * Hard rule: vendor commentary is never read. THS payloads include an
  * `analyse` essay and an `analyse_title`; neither field is touched here, so no
  * commentary can reach the cache, the API or the page. Only factual fields —
- * name, code, change, heat, concept tags — plus a quote link are returned.
+ * name, code, price, change, heat, concept tags — plus a quote link are returned.
  */
+
+export interface IndexDescriptor {
+  symbol: string;
+  code: string;
+  name: string;
+  nameEn: string;
+  region: MarketRegion;
+  quoteUrl: string;
+}
+
+export interface TechStockDescriptor {
+  symbol: string;
+  code: string;
+  name: string;
+  nameEn: string;
+  region: "us" | "hk";
+  currency: "USD" | "HKD";
+  quoteUrl: string;
+}
 
 /** Index quote page on Eastmoney (indices use the `zs` prefix). */
 function indexQuoteUrl(code: string): string {
@@ -135,4 +160,72 @@ export function parseThsHotList(
     });
   }
   return hot;
+}
+
+/**
+ * Tencent Finance `qt.gtimg.cn/q=...` payload → factual index & tech-equity
+ * quotes, preserving the configured display order.
+ *
+ * Each line has the shape `v_<symbol>="f0~f1~f2~price~...~f31(chg)~f32(pct)~..."`.
+ * Field indices used: 3 = latest price, 31 = change amount, 32 = change percent.
+ */
+export function parseTencentQuotes(
+  rawText: unknown,
+  indexDescriptors: readonly IndexDescriptor[],
+  stockDescriptors: readonly TechStockDescriptor[],
+): { indices: MarketIndexQuote[]; techStocks: MarketTechStock[] } {
+  if (typeof rawText !== "string" || !rawText.trim()) {
+    return { indices: [], techStocks: [] };
+  }
+
+  const rows = new Map<string, { price: number; change: number; changePercent: number }>();
+  for (const line of rawText.split(/\r?\n/)) {
+    const match = line.trim().match(/^v_([^=]+)="([^"]*)";?$/);
+    if (!match) continue;
+    const [, symbol, payload] = match;
+    if (!payload) continue;
+    const fields = payload.split("~");
+    const price = toNumber(fields[3]);
+    const change = toNumber(fields[31]);
+    const changePercent = toNumber(fields[32]);
+    if (price === null || price <= 0 || change === null || changePercent === null) {
+      continue;
+    }
+    rows.set(symbol, { price, change, changePercent });
+  }
+
+  const indices: MarketIndexQuote[] = [];
+  for (const desc of indexDescriptors) {
+    const quote = rows.get(desc.symbol);
+    if (!quote) continue;
+    indices.push({
+      name: desc.name,
+      nameEn: desc.nameEn,
+      code: desc.code,
+      region: desc.region,
+      price: quote.price,
+      change: quote.change,
+      changePercent: quote.changePercent,
+      quoteUrl: desc.quoteUrl,
+    });
+  }
+
+  const techStocks: MarketTechStock[] = [];
+  for (const desc of stockDescriptors) {
+    const quote = rows.get(desc.symbol);
+    if (!quote) continue;
+    techStocks.push({
+      name: desc.name,
+      nameEn: desc.nameEn,
+      code: desc.code,
+      region: desc.region,
+      price: quote.price,
+      change: quote.change,
+      changePercent: quote.changePercent,
+      currency: desc.currency,
+      quoteUrl: desc.quoteUrl,
+    });
+  }
+
+  return { indices, techStocks };
 }

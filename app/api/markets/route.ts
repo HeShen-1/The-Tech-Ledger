@@ -3,8 +3,8 @@ import { getMarkets } from "@/lib/markets";
 
 /**
  * Independently verifiable Markets feed. A healthy payload is cacheable for a
- * minute at the CDN on top of the hourly KV window; a failed fetch is
- * `no-store` so an unhealthy response cannot stick.
+ * minute at the CDN on top of the session-aware KV window (3 min open / 30 min
+ * closed); a failed or partial fetch is `no-store` so it cannot stick.
  */
 export async function GET() {
   try {
@@ -13,7 +13,7 @@ export async function GET() {
       headers: {
         "Cache-Control": !data.healthy || data.stale || data.partial
           ? "no-store"
-          : "public, s-maxage=60, stale-while-revalidate=300",
+          : "public, s-maxage=60, stale-while-revalidate=120",
       },
     });
   } catch (error) {

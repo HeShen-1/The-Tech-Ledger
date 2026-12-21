@@ -1,4 +1,5 @@
 import { getKvNamespace, kvGet, kvSet } from "./kv.ts";
+import { marketsCacheTtlSeconds } from "./markets/session.ts";
 import type { MarketsResponse, TrendingResponse, SourcesResponse } from "./types.ts";
 
 export { kvAvailable } from "./kv.ts";
@@ -6,10 +7,10 @@ export { kvAvailable } from "./kv.ts";
 const SOURCES_KEY = "sources:latest";
 /** 最近一次成功抓取，无过期时间：上游全挂时用它兜底 */
 const LAST_GOOD_KEY = "trending:last:v3";
-const LAST_GOOD_MARKETS_KEY = "markets:last:v1";
+const LAST_GOOD_MARKETS_KEY = "markets:last:v2";
 /** 结构变更时递增，避免旧缓存被当成新结构读出来 */
 const KEY_VERSION = "v3";
-const MARKETS_VERSION = "v1";
+const MARKETS_VERSION = "v2";
 const SOURCES_TTL = 300;
 
 interface MemoryEntry<T> {
@@ -118,18 +119,36 @@ export async function setCachedSources(data: SourcesResponse, ttl = SOURCES_TTL)
 
 /* --------------------------------- markets -------------------------------- */
 
+function marketsWindow(now = new Date()): { key: string; ttlSeconds: number } {
+  const bucketSeconds = marketsCacheTtlSeconds(now);
+  const bucketMs = bucketSeconds * 1000;
+  const bucketIndex = Math.floor(now.getTime() / bucketMs);
+  const nextBucketMs = (bucketIndex + 1) * bucketMs;
+  const remainingSeconds = Math.max(1, Math.floor((nextBucketMs - now.getTime()) / 1000));
+  return {
+    key: `markets:live:${MARKETS_VERSION}:${bucketSeconds}:${bucketIndex}`,
+    ttlSeconds: remainingSeconds,
+  };
+}
+
 function cacheableMarkets(data: MarketsResponse): boolean {
-  return data.healthy && !data.stale && !data.partial && data.indices.length > 0 && data.hot.length > 0;
+  return (
+    data.healthy &&
+    !data.stale &&
+    !data.partial &&
+    data.indices.length > 0 &&
+    data.hot.length > 0
+  );
 }
 
 export async function getCachedMarkets(): Promise<MarketsResponse | null> {
-  return readCache(hourlyKey("markets:hourly", MARKETS_VERSION));
+  return readCache(marketsWindow().key);
 }
 
 export async function setCachedMarkets(data: MarketsResponse): Promise<void> {
   if (!cacheableMarkets(data)) return;
-  const now = new Date();
-  await writeCache(hourlyKey("markets:hourly", MARKETS_VERSION, now), data, secondsUntilNextUtcHour(now));
+  const { key, ttlSeconds } = marketsWindow(new Date());
+  await writeCache(key, data, ttlSeconds);
 }
 
 export async function getLastGoodMarkets(): Promise<MarketsResponse | null> {

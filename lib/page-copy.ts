@@ -131,11 +131,16 @@ export interface WireCopy {
 export interface MarketsCopy {
   heading: string;
   indicesHeading: string;
+  techStocksHeading: string;
   hotHeading: string;
   viewAll: string;
   empty: string;
   tickerLabel: string;
   conceptsLabel: string;
+  updatedPrefix: string;
+  sessionOpen: string;
+  sessionClosed: string;
+  regions: { cn: string; hk: string; us: string };
 }
 
 export interface ReleasesTimelineCopy {
@@ -144,6 +149,7 @@ export interface ReleasesTimelineCopy {
   allLabs: string;
   clearFilter: string;
   jumpLabel: string;
+  allYears: string;
   entriesSingular: string;
   entriesPlural: string;
   filteredBy: string;
@@ -174,10 +180,20 @@ export interface SignalsTabsCopy {
   allHeading: string;
   signalCountLabel: string;
   marketCountLabel: string;
+  techStockCountLabel: string;
   emptyAll: string;
   emptySource: string;
   marketsUnavailable: string;
   marketsHeading: string;
+  techStocksHeading: string;
+  techColumns: {
+    name: string;
+    region: string;
+    price: string;
+    change: string;
+    changePercent: string;
+    quote: string;
+  };
   marketColumns: {
     rank: string;
     name: string;
@@ -290,8 +306,7 @@ const zh: PageCopy = {
   frontPage: {
     emptyEyebrow: "The Presses Are Cold",
     emptyTitle: "No issue has been published yet.",
-    emptyBody:
-      "头版在第一期 Digest Issue 刊发时才打开。在那之前这里保持空白——没有占位故事，也没有虚构的版面。",
+    emptyBody: "头版将在第一期日报刊发后展示。",
     emptyCta: "Visit the archive",
     notPublishedBadge: "今日未刊发",
     fallbackNotice: (date) => `今日尚未刊发，显示最近一期 ${date} 的头版`,
@@ -320,12 +335,17 @@ const zh: PageCopy = {
   },
   markets: {
     heading: "Markets",
-    indicesHeading: "指数",
-    hotHeading: "AI 产业链热门",
+    indicesHeading: "全球科技与基准指数",
+    techStocksHeading: "全球 AI 核心科技股",
+    hotHeading: "A 股 AI 产业链热门",
     viewAll: "完整行情表 →",
     empty: "行情数据暂不可用。",
     tickerLabel: "Markets",
     conceptsLabel: "概念",
+    updatedPrefix: "更新于",
+    sessionOpen: "交易中",
+    sessionClosed: "已休市",
+    regions: { cn: "A股", hk: "港股", us: "美股" },
   },
   releases: {
     metaTitle: "模型发布年表 — The Tech Ledger",
@@ -334,10 +354,10 @@ const zh: PageCopy = {
     eyebrow: "The Archive",
     title: "Releases",
     intro:
-      "2022 年末以来每一次重要的模型发布，按发布时间排列。全球与中国实验室兼收，全部人工校订，每条都指向官方公告，而不是二手转述。",
+      "2022 年末以来每一次重要的模型发布，按发布时间排列。全球与中国实验室兼收，全部人工校订，每条都指向官方公告。",
     stats: (releases, labs, from, to) =>
       `共 ${releases} 条发布 · ${labs} 家实验室 · ${from} 至 ${to}`,
-    openWeightsStat: (open, total) => `其中 ${open} 条开放权重（共 ${total} 条）`,
+    openWeightsStat: (open) => `其中 ${open} 条开放权重`,
     emptyArchive: "档案尚未录入任何发布。",
     backHome: "← 回到头版",
     timeline: {
@@ -345,7 +365,8 @@ const zh: PageCopy = {
       filterAria: "按实验室筛选发布年表",
       allLabs: "全部实验室",
       clearFilter: "清除筛选",
-      jumpLabel: "跳到年份",
+      jumpLabel: "年份",
+      allYears: "全部",
       entriesSingular: "条",
       entriesPlural: "条",
       filteredBy: "当前筛选",
@@ -355,8 +376,8 @@ const zh: PageCopy = {
       parametersLabel: "参数",
       officialLabel: "官方公告",
       typeLabels: {
-        llm: "语言模型",
-        reasoning: "推理模型",
+        llm: "语言",
+        reasoning: "推理",
         multimodal: "多模态",
         image: "图像",
         video: "视频",
@@ -373,13 +394,13 @@ const zh: PageCopy = {
     eyebrow: "The Wire",
     title: "Signals",
     intro:
-      "每小时从三个公开平台抓取的完整信号列表：代码、论文与模型。Markets 标签页给出 AI 产业链的公开行情表，只保留事实字段。",
+      "每小时从三个公开平台抓取的完整信号列表：代码、论文与模型。Markets 标签页汇总全球科技指数、AI 核心科技股与 A 股 AI 产业链热度榜（盘中每 3 分钟刷新，仅保留事实字段）。",
     updated: (wire, markets) => `Wire ${wire} · Markets ${markets}`,
     stale: "上游刚刚失联，本轮显示最近一次成功的 Wire。",
     healthHeading: "Source Health",
     feedHeading: "Market Feed",
-    feedHealthy: "行情接口本轮正常",
-    feedUnhealthy: "行情接口本轮不可用",
+    feedHealthy: "行情接口正常（盘中 3 分钟刷新）",
+    feedUnhealthy: "行情接口暂不可用",
     statusLabels: {
       ok: "正常",
       error: "失败",
@@ -402,10 +423,19 @@ const zh: PageCopy = {
     allHeading: "全部信号",
     signalCountLabel: "条信号",
     marketCountLabel: "只个股",
+    techStockCountLabel: "只科技股",
     emptyAll: "这一轮三个来源都没有返回信号。The Wire is quiet.",
     emptySource: "这一轮没有返回可用信号。",
-    marketsUnavailable:
-      "行情数据本轮不可用，因此不显示任何行情行——不会用假数据填空。",
+    marketsUnavailable: "行情数据暂不可用，稍后自动重试。",
+    techStocksHeading: "全球 AI 核心科技股",
+    techColumns: {
+      name: "名称",
+      region: "市场",
+      price: "最新价",
+      change: "涨跌额",
+      changePercent: "涨跌幅",
+      quote: "行情",
+    },
     marketColumns: {
       rank: "序号",
       name: "名称",
@@ -415,7 +445,7 @@ const zh: PageCopy = {
       quote: "行情",
     },
     quoteLabel: "行情 →",
-    marketsHeading: "AI 产业链行情",
+    marketsHeading: "全球 AI 与科技市场",
     backHome: "← 回到头版",
   },
   news: {
@@ -601,8 +631,7 @@ const en: PageCopy = {
   frontPage: {
     emptyEyebrow: "The Presses Are Cold",
     emptyTitle: "No issue has been published yet.",
-    emptyBody:
-      "The front page opens with the first published Digest Issue. Until then it stays blank — no placeholder stories, no invented layout.",
+    emptyBody: "The front page opens once the first Digest Issue is published.",
     emptyCta: "Visit the archive",
     notPublishedBadge: "Not yet published",
     fallbackNotice: (date) =>
@@ -632,12 +661,17 @@ const en: PageCopy = {
   },
   markets: {
     heading: "Markets",
-    indicesHeading: "Indices",
-    hotHeading: "AI-chain heat",
+    indicesHeading: "Global Benchmarks",
+    techStocksHeading: "Global AI Tech",
+    hotHeading: "A-Share AI-Chain Heat",
     viewAll: "Full markets table →",
     empty: "Market data is unavailable right now.",
     tickerLabel: "Markets",
     conceptsLabel: "Concepts",
+    updatedPrefix: "Updated",
+    sessionOpen: "Open",
+    sessionClosed: "Closed",
+    regions: { cn: "CN", hk: "HK", us: "US" },
   },
   releases: {
     metaTitle: "Model Releases — The Tech Ledger",
@@ -646,10 +680,10 @@ const en: PageCopy = {
     eyebrow: "The Archive",
     title: "Releases",
     intro:
-      "Every major model release since late 2022, in the order it shipped. Global and Chinese labs, curated by hand, each entry pointing at the official announcement rather than a retelling.",
+      "Every major model release since late 2022, in the order it shipped. Global and Chinese labs, curated by hand, each linked to its official announcement.",
     stats: (releases, labs, from, to) =>
       `${releases} releases · ${labs} labs · ${from} → ${to}`,
-    openWeightsStat: (open, total) => `${open} of ${total} carry downloadable weights`,
+    openWeightsStat: (open) => `${open} open-weight releases`,
     emptyArchive: "No releases have been recorded yet.",
     backHome: "← Back to the front page",
     timeline: {
@@ -657,7 +691,8 @@ const en: PageCopy = {
       filterAria: "Filter the release timeline by lab",
       allLabs: "All labs",
       clearFilter: "Clear filter",
-      jumpLabel: "Jump to year",
+      jumpLabel: "Year",
+      allYears: "All",
       entriesSingular: "release",
       entriesPlural: "releases",
       filteredBy: "Filtered by",
@@ -685,13 +720,13 @@ const en: PageCopy = {
     eyebrow: "The Wire",
     title: "Signals",
     intro:
-      "Every signal fetched from three public platforms each hour — code, papers and models. The Markets tab carries the AI-chain quote table, factual fields only.",
+      "Every signal fetched from three public platforms each hour — code, papers and models. The Markets tab tracks global tech indices, AI core tech stocks and A-share AI-chain heat (refreshed every 3 minutes during trading hours, factual fields only).",
     updated: (wire, markets) => `Wire ${wire} · Markets ${markets}`,
     stale: "An upstream just dropped out — showing the last good Wire.",
     healthHeading: "Source Health",
     feedHeading: "Market Feed",
-    feedHealthy: "Market feed healthy this hour",
-    feedUnhealthy: "Market feed unavailable this hour",
+    feedHealthy: "Market feed healthy (3m refresh when open)",
+    feedUnhealthy: "Market feed unavailable",
     statusLabels: {
       ok: "OK",
       error: "Error",
@@ -714,10 +749,20 @@ const en: PageCopy = {
     allHeading: "All signals",
     signalCountLabel: "signals",
     marketCountLabel: "names",
+    techStockCountLabel: "equities",
     emptyAll: "All three Sources returned nothing this hour. The Wire is quiet.",
     emptySource: "returned no usable signals this hour.",
     marketsUnavailable:
-      "The market feed is unavailable this hour, so no market rows are shown — no fabricated numbers.",
+      "Market data is temporarily unavailable and will refresh automatically.",
+    techStocksHeading: "Global AI Tech",
+    techColumns: {
+      name: "Name",
+      region: "Market",
+      price: "Price",
+      change: "Chg",
+      changePercent: "Chg %",
+      quote: "Quote",
+    },
     marketColumns: {
       rank: "Rank",
       name: "Name",
@@ -727,7 +772,7 @@ const en: PageCopy = {
       quote: "Quote",
     },
     quoteLabel: "Quote →",
-    marketsHeading: "AI-chain markets",
+    marketsHeading: "Global AI & Tech Markets",
     backHome: "← Back to the front page",
   },
   news: {

@@ -2,9 +2,16 @@
 
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
-import { MarketCaptureTime } from "@/components/market-ticker";
+import { MarketCaptureTime, MarketSessionBadges } from "@/components/market-ticker";
 import { MarketIndexQuotes } from "@/components/markets-strip";
-import { formatHeat, formatSignedPercent, moveColor } from "@/lib/format";
+import { useLiveMarkets } from "@/components/use-live-markets";
+import {
+  formatCurrencyPrice,
+  formatHeat,
+  formatPrice,
+  formatSignedPercent,
+  moveColor,
+} from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { getPageCopy, type SignalsTabsCopy } from "@/lib/page-copy";
 import { SOURCE_ORDER } from "@/lib/sources/definitions";
@@ -27,7 +34,7 @@ function tabFromHash(hash: string): SignalsTab | null {
 export function SignalsTabs({
   signals,
   ages,
-  markets,
+  markets: initialMarkets,
   copy,
   locale,
 }: {
@@ -37,6 +44,7 @@ export function SignalsTabs({
   copy: SignalsTabsCopy;
   locale: Locale;
 }) {
+  const { markets, sessions } = useLiveMarkets(initialMarkets);
   const [tab, setTab] = useState<SignalsTab>("all");
   const [marketsScrollTick, setMarketsScrollTick] = useState(0);
 
@@ -138,106 +146,201 @@ export function SignalsTabs({
     );
   };
 
-  const renderMarkets = () => (
-    <section id="markets" aria-labelledby="markets-table-heading" className="mt-10 first:mt-0">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#111111] pb-2">
-        <h3
-          id="markets-table-heading"
-          className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#111111]"
-        >
-          {copy.marketsHeading}
-        </h3>
-        {markets.stale && <MarketCaptureTime updatedAt={markets.updatedAt} locale={locale} />}
-        <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {markets.hot.length > 0 ? `${markets.hot.length} ${copy.marketCountLabel}` : "—"}
-        </span>
-      </div>
+  const renderMarkets = () => {
+    const marketsCopy = getPageCopy(locale).markets;
+    const techStocks = markets.techStocks ?? [];
+    const hasAny =
+      markets.indices.length > 0 || techStocks.length > 0 || markets.hot.length > 0;
 
-      {markets.indices.length > 0 && (
-        <div className="mb-3 border border-[#111111] p-4">
-          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#737373]">
-            {getPageCopy(locale).markets.indicesHeading}
+    return (
+      <section id="markets" aria-labelledby="markets-table-heading" className="mt-10 first:mt-0">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#111111] pb-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3
+              id="markets-table-heading"
+              className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#111111]"
+            >
+              {copy.marketsHeading}
+            </h3>
+            <MarketSessionBadges sessions={sessions} locale={locale} />
+            <MarketCaptureTime updatedAt={markets.updatedAt} locale={locale} stale={markets.stale} />
+          </div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
+            {techStocks.length > 0 && `${techStocks.length} ${copy.techStockCountLabel}`}
+            {techStocks.length > 0 && markets.hot.length > 0 && " · "}
+            {markets.hot.length > 0 && `${markets.hot.length} ${copy.marketCountLabel}`}
+            {techStocks.length === 0 && markets.hot.length === 0 && "—"}
+          </span>
+        </div>
+
+        {!hasAny && (
+          <p className="border border-[#111111] px-4 py-8 font-body text-sm italic text-[#737373]">
+            {copy.marketsUnavailable}
           </p>
-          <MarketIndexQuotes indices={markets.indices} />
-        </div>
-      )}
+        )}
 
-      {markets.indices.length === 0 && markets.hot.length === 0 && (
-        <p className="border border-[#111111] px-4 py-8 font-body text-sm italic text-[#737373]">
-          {copy.marketsUnavailable}
-        </p>
-      )}
+        {markets.indices.length > 0 && (
+          <div className="mb-6 border border-[#111111] p-4">
+            <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#737373]">
+              {marketsCopy.indicesHeading}
+            </p>
+            <MarketIndexQuotes indices={markets.indices} locale={locale} />
+          </div>
+        )}
 
-      {markets.hot.length > 0 && (
-        <div className="overflow-x-auto border border-[#111111]">
-          <table className="w-full min-w-[640px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-[#111111] bg-[#F5F5F5] font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373]">
-                <th scope="col" className="px-3 py-2 font-bold">{copy.marketColumns.rank}</th>
-                <th scope="col" className="px-3 py-2 font-bold">{copy.marketColumns.name}</th>
-                <th scope="col" className="px-3 py-2 text-right font-bold">{copy.marketColumns.change}</th>
-                <th scope="col" className="px-3 py-2 text-right font-bold">{copy.marketColumns.heat}</th>
-                <th scope="col" className="px-3 py-2 font-bold">{copy.marketColumns.concepts}</th>
-                <th scope="col" className="px-3 py-2 text-right font-bold">{copy.marketColumns.quote}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {markets.hot.map((entry, index) => (
-                <tr key={entry.code} className="border-b border-[#E5E5E0] last:border-b-0">
-                  <td className="px-3 py-2 font-serif text-sm font-black text-[#737373]">
-                    {String(index + 1).padStart(2, "0")}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="font-serif text-sm font-bold text-[#111111]">{entry.name}</span>
-                    <span className="ml-2 font-mono text-[10px] text-[#737373]">{entry.code}</span>
-                  </td>
-                  <td
-                    className="px-3 py-2 text-right font-mono text-xs font-bold"
-                    style={{ color: moveColor(entry.changePercent) }}
-                  >
-                    {formatSignedPercent(entry.changePercent)}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono text-[11px] text-[#525252]">
-                    {formatHeat(entry.heat, locale)}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="flex flex-wrap gap-1">
-                      {entry.concepts.map((concept) => (
-                        <span
-                          key={concept}
-                          className="border border-[#E5E5E0] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#525252]"
+        {techStocks.length > 0 && (
+          <div className="mb-6">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <h4 className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#737373]">
+                {copy.techStocksHeading}
+              </h4>
+              <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373]">
+                {techStocks.length} {copy.techStockCountLabel}
+              </span>
+            </div>
+            <div className="overflow-x-auto border border-[#111111]">
+              <table className="w-full min-w-[600px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#111111] bg-[#F5F5F5] font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373]">
+                    <th scope="col" className="px-3 py-2 font-bold">{copy.techColumns.name}</th>
+                    <th scope="col" className="px-3 py-2 font-bold">{copy.techColumns.region}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.techColumns.price}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.techColumns.change}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.techColumns.changePercent}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.techColumns.quote}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {techStocks.map((stock) => {
+                    const displayName =
+                      locale === "en" && stock.nameEn ? stock.nameEn : stock.name;
+                    const signedChange = `${stock.change > 0 ? "+" : ""}${formatPrice(stock.change)}`;
+                    return (
+                      <tr key={stock.code} className="border-b border-[#E5E5E0] last:border-b-0">
+                        <td className="px-3 py-2">
+                          <span className="font-serif text-sm font-bold text-[#111111]">{displayName}</span>
+                          <span className="ml-2 font-mono text-[10px] text-[#737373]">{stock.code}</span>
+                        </td>
+                        <td className="px-3 py-2">
+                          <span className="border border-[#E5E5E0] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#525252]">
+                            {marketsCopy.regions[stock.region]}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono text-xs font-bold text-[#111111]">
+                          {formatCurrencyPrice(stock.price, stock.currency)}
+                        </td>
+                        <td
+                          className="px-3 py-2 text-right font-mono text-xs"
+                          style={{ color: moveColor(stock.change) }}
                         >
-                          {concept}
-                        </span>
-                      ))}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 text-right">
-                    <a
-                      href={entry.quoteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#CC0000] underline-offset-4 transition-colors duration-200 hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
-                    >
-                      {copy.quoteLabel}
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                          {signedChange}
+                        </td>
+                        <td
+                          className="px-3 py-2 text-right font-mono text-xs font-bold"
+                          style={{ color: moveColor(stock.changePercent) }}
+                        >
+                          {formatSignedPercent(stock.changePercent)}
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          <a
+                            href={stock.quoteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[44px] items-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#CC0000] underline-offset-4 transition-colors duration-200 hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+                          >
+                            {copy.quoteLabel}
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-      <p className="mt-3 border border-[#E5E5E0] px-3 py-2 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">
-        {markets.attribution[locale]}
-        <span className="mx-2" aria-hidden="true">
-          &middot;
-        </span>
-        <span className="font-bold uppercase text-[#525252]">{markets.disclaimer[locale]}</span>
-      </p>
-    </section>
-  );
+        {markets.hot.length > 0 && (
+          <div>
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <h4 className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#737373]">
+                {marketsCopy.hotHeading}
+              </h4>
+              <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373]">
+                {markets.hot.length} {copy.marketCountLabel}
+              </span>
+            </div>
+            <div className="overflow-x-auto border border-[#111111]">
+              <table className="w-full min-w-[640px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#111111] bg-[#F5F5F5] font-mono text-[9px] uppercase tracking-[0.15em] text-[#737373]">
+                    <th scope="col" className="px-3 py-2 font-bold">{copy.marketColumns.rank}</th>
+                    <th scope="col" className="px-3 py-2 font-bold">{copy.marketColumns.name}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.marketColumns.change}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.marketColumns.heat}</th>
+                    <th scope="col" className="px-3 py-2 font-bold">{copy.marketColumns.concepts}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-bold">{copy.marketColumns.quote}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {markets.hot.map((entry, index) => (
+                    <tr key={entry.code} className="border-b border-[#E5E5E0] last:border-b-0">
+                      <td className="px-3 py-2 font-serif text-sm font-black text-[#737373]">
+                        {String(index + 1).padStart(2, "0")}
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="font-serif text-sm font-bold text-[#111111]">{entry.name}</span>
+                        <span className="ml-2 font-mono text-[10px] text-[#737373]">{entry.code}</span>
+                      </td>
+                      <td
+                        className="px-3 py-2 text-right font-mono text-xs font-bold"
+                        style={{ color: moveColor(entry.changePercent) }}
+                      >
+                        {formatSignedPercent(entry.changePercent)}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-[11px] text-[#525252]">
+                        {formatHeat(entry.heat, locale)}
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="flex flex-wrap gap-1">
+                          {entry.concepts.map((concept) => (
+                            <span
+                              key={concept}
+                              className="border border-[#E5E5E0] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#525252]"
+                            >
+                              {concept}
+                            </span>
+                          ))}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        <a
+                          href={entry.quoteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#CC0000] underline-offset-4 transition-colors duration-200 hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+                        >
+                          {copy.quoteLabel}
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        <p className="mt-3 border border-[#E5E5E0] px-3 py-2 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">
+          {markets.attribution[locale]}
+          <span className="mx-2" aria-hidden="true">
+            &middot;
+          </span>
+          <span className="font-bold uppercase text-[#525252]">{markets.disclaimer[locale]}</span>
+        </p>
+      </section>
+    );
+  };
 
   return (
     <div>

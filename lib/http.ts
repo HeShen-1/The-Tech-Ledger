@@ -50,3 +50,12 @@ export function fetchJson(url: string, referer: string): Promise<unknown> {
     (res) => res.json() as Promise<unknown>,
   );
 }
+
+/** Fetch a GBK-encoded text body (e.g. Tencent Finance public quote feed). */
+export function fetchGbkText(url: string, referer: string): Promise<string> {
+  return request(
+    url,
+    { Accept: "text/plain, */*", Referer: referer },
+    async (res) => new TextDecoder("gbk").decode(await res.arrayBuffer()),
+  );
+}

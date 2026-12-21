@@ -146,7 +146,7 @@ test("no official link is a search page or an aggregator", () => {
   }
 });
 
-test("the backfill covers 2024-01 → 2026-11 and the whole archive holds 150–250 entries", () => {
+test("the backfill covers 2024-01 → 2026-12 and the whole archive holds 150–250 entries", () => {
   const entries = loadReleases();
   assert.ok(
     entries.length >= 150 && entries.length <= 250,
@@ -163,9 +163,9 @@ test("the backfill covers 2024-01 → 2026-11 and the whole archive holds 150–
     backfill.length >= 120,
     `the 2024–2026 backfill carries the bulk of the archive (got ${backfill.length})`,
   );
-  assert.ok(backfill[0].date >= "2026-10-01", "the backfill reaches the latest recorded month");
+  assert.ok(backfill[0].date >= "2026-12-01", "the backfill reaches December 2026");
   assert.ok(
-    entries.every((entry) => entry.date <= "2026-11-30"),
+    entries.every((entry) => entry.date <= "2026-12-31"),
     "no entry is dated past the declared end of the archive",
   );
 

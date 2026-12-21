@@ -44,10 +44,13 @@ export default async function SignalsPage({ locale }: { locale: Locale }) {
     allHeading: copy.allHeading,
     signalCountLabel: copy.signalCountLabel,
     marketCountLabel: copy.marketCountLabel,
+    techStockCountLabel: copy.techStockCountLabel,
     emptyAll: copy.emptyAll,
     emptySource: copy.emptySource,
     marketsUnavailable: copy.marketsUnavailable,
     marketsHeading: copy.marketsHeading,
+    techStocksHeading: copy.techStocksHeading,
+    techColumns: copy.techColumns,
     marketColumns: copy.marketColumns,
     quoteLabel: copy.quoteLabel,
   };
@@ -85,7 +88,10 @@ export default async function SignalsPage({ locale }: { locale: Locale }) {
         </h2>
         <SignalSourceHealth
           sources={health}
-          feed={{ healthy: markets.healthy, count: markets.hot.length }}
+          feed={{
+            healthy: markets.healthy,
+            count: markets.indices.length + (markets.techStocks?.length ?? 0) + markets.hot.length,
+          }}
           copy={{
             heading: copy.feedHeading,
             healthy: copy.feedHealthy,
