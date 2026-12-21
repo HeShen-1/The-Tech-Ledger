@@ -65,5 +65,6 @@
       "sourceName": "The Financial Express",
       "sourceUrl": "https://www.financialexpress.com/business/industry/ai-companies-need-3-trillion-in-annual-customer-spending-jpmorgan-explains-why/4393867"
     }
-  ]
+  ],
+  "editorial": "美国联邦通信委员会批准 SpaceX 部署最多 100 万颗轨道算力卫星，这是对星座规模的许可上限。公司文件给出的最早部署时间是 2028 年，轨道数据中心从获批到提供服务仍有建设过程。\n\nOpenAI 正向少数企业测试 Private Inference，目标是让客户在服务方无法读取原始内容的条件下调用模型。标记内容存放在客户自己的云存储中；可用模型、价格和公开上线日期都尚未公布。"
 }

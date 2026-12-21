@@ -89,5 +89,6 @@
       "sourceName": "Politico",
       "sourceUrl": "https://www.politico.com/news/2026/10/27/anthropic-ai-letter-newsom-01135648"
     }
-  ]
+  ],
+  "editorial": "Genie 4 的研究预览把声音加入可交互世界。测试者能在模拟运行中改变天气或镜头，听到同步生成的环境音和对话。谷歌同时给出限制：运行越久细节越容易漂移，目前世界一致性约能维持两分钟。\n\nMeta 本轮股票发行把供应商也纳入了出资方。英伟达和 AMD 分别宣布投资 30 亿和 10 亿美元，Meta 将扩大英伟达平台部署，也使用 AMD Helios 机架运行模型；两笔投资伴随具体的设备合作。"
 }

@@ -113,5 +113,6 @@
       "sourceName": "CISA",
       "sourceUrl": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-251a"
     }
-  ]
+  ],
+  "editorial": "DeepSeek 已将 V4-Pro 的 API 请求转到支持多模态的 V4.1-Flash，并按新价格计费。对反复读取上下文的智能体来说，变化还在缓存开销：新版压缩了 KV 缓存，非高峰时段调用价格为高峰的一半。\n\n在金融机构一端，OpenAI 把财报、电话会记录和已获审批的办公模板放进同一产品。分析师可以直接用接入的数据建模、准备客户材料；这项服务已向符合条件的机构开放，价格尚未披露。"
 }

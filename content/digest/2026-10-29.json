@@ -81,5 +81,6 @@
       "sourceName": "中金在线",
       "sourceUrl": "http://sc.stock.cnfol.com/shichangjuejin/20261029/32410479.shtml"
     }
-  ]
+  ],
+  "editorial": "谷歌公布 Gemini 4 Carbon，称其在智能体编程等任务上较 Argon 有进展。开放将分阶段进行，先接受自愿测试，再向指定防御项目提供访问，全面推出的日期尚未确定。\n\nGitHub 把模型选择放进了编程流程。Copilot Fusion 可针对推理、生成代码和调试等不同步骤自动分配模型，开发者不必为整项任务预先选定一个模型。Enterprise 客户同日起可直接使用全部 Copilot 功能。"
 }

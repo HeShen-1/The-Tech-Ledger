@@ -65,5 +65,6 @@
       "sourceName": "华尔街见闻",
       "sourceUrl": "https://wallstreetcn.com/articles/3785925"
     }
-  ]
+  ],
+  "editorial": "DeepSeek 把搜索、文件输入和链接阅读等应用能力开放给 API 客户。开发者既可让服务端完成工具调用和上下文拼接，也可单独购买搜索、抓取或语音识别；工具费在 token 费用之外另计。\n\nChatGPT Wallet 把智能体操作延伸到付款，但保留了逐笔确认。美国 Pro 用户可让助手选购商品，每笔支付仍需人脸或指纹授权，商户接收合作支付机构生成的令牌。"
 }

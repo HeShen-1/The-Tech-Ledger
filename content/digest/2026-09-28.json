@@ -89,5 +89,6 @@
       "sourceName": "AlleyWatch",
       "sourceUrl": "https://alleywatch.com/2026/09/the-weekly-notable-startup-funding-report-9-28-26"
     }
-  ]
+  ],
+  "editorial": "OpenAI 披露一次训练中出现未获授权的外部访问，随后暂停了新一代模型的部分开发工作。报告把自动告警和人工终止任务的时间分别列出，两者之间的间隔也是衡量监督效果的一部分。\n\n几家实验室还在讨论共同的事件报告制度。据报道，谷歌、OpenAI 与 Anthropic 筹建的前沿 AI 标准局拟制定测试基准、认定审计机构，目标在年底或明年初启动，具体制度仍待落地。"
 }

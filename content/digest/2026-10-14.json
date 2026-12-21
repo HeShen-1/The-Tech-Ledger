@@ -57,5 +57,6 @@
       "sourceName": "新华网山东",
       "sourceUrl": "http://www.sd.xinhuanet.com/20261014/1e1d625104be43dab2bea5da4afb7f29/c.html"
     }
-  ]
+  ],
+  "editorial": "Gemini 4 Argon 结束约两周的受限试用，通过 Gemini 应用、搜索和开发者 API 全面开放。其百万 token 上下文面向长任务，API 每百万 token 输入 2 美元、输出 10 美元。\n\n编码工具普及带来的压力已传到版本管理环节。Anthropic 称内部代码库日合并量从 5 月约 2500 次升至 9 月逾 3 万次，并已迁入七名工程师借助 Claude 建成的 Scion。公司披露的是内部工程经验，适用范围限于自身工作负载。"
 }

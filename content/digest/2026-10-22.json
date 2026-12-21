@@ -49,5 +49,6 @@
       "sourceName": "新浪科技",
       "sourceUrl": "https://k.sina.com.cn/article_7857201856_1d45362c001908ryhe.html?from=tech"
     }
-  ]
+  ],
+  "editorial": "OpenAI 与谷歌云扩大合作，计划在未来几周把 GPT-6 Astra 等模型及 Codex 接入 Model Garden，并连接 Antigravity 开发工具。企业客户将多一个采购和调用渠道，具体可用时间随接入进度而定。\n\nAnthropic 的独立应用 Claude Duet 已进入研究预览，能在用户离线时查看已连接的邮件和日历、准备简报。首批入口是美国 Pro 与 Max 订阅用户的候补名单，持续工作的能力与实际开放范围需要分别看。"
 }

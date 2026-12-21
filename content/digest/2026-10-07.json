@@ -81,5 +81,6 @@
       "sourceName": "TechCrunch",
       "sourceUrl": "https://techcrunch.com/2026/10/06/flais-ai-dealership-software-is-booking-50000-appointments-per-month/"
     }
-  ]
+  ],
+  "editorial": "Mistral Large 4 进入预览，团队称用 4000 块 GPU 在欧洲自有数据中心从零训练了两个月。开发者已有按输入和输出 token 计费的 API，模型权重计划到 10 月底开放。\n\n算力扩建需要提前数年订电。谷歌与 Constellation 签署 3590 兆瓦购电协议，覆盖美国三州核反应堆升级，其中约四分之一来自新增装机。首批电力计划在 2028 年交付数据中心。"
 }

@@ -283,5 +283,6 @@
         "business"
       ]
     }
-  ]
+  ],
+  "editorial": "谷歌更新实时语音模型，Gemini Live 1 接替此前的 Gemini 4 Live。Duplex 1 进一步支持同时看、听、说和双向打断，用户说到一半停顿时，助手可以简短回应，交互不再要求双方严格轮流发言。\n\nMeta 通过 API 开放 Muse Video 2 和 Muse Image 2。视频版本可生成最长 30 秒的同步音画，还可按指令生成多个场景并拼接；开发者拿到的生成内容带有隐形 AI 水印。"
 }

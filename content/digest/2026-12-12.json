@@ -266,5 +266,6 @@
         "chips"
       ]
     }
-  ]
+  ],
+  "editorial": "GPT-6.3 Astra 已进入 ChatGPT、Codex 和 API，可直接理解音视频中的动作、声音与语调。Codex 和 Responses API 的持久模式还允许模型围绕单个任务持续工作超过一天，API 每百万 token 输入、输出分别为 8 和 40 美元。\n\n升级也带来迁移工作。OpenAI 同日起在 API 停用 GPT-5 等六款旧模型，并在 ChatGPT 下线自定义 GPT，创作者需将可复用指令与参考文件迁至新的插件形态。"
 }

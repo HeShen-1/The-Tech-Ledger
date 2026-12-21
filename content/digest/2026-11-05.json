@@ -65,5 +65,6 @@
       "sourceName": "Pangram 官方博客",
       "sourceUrl": "https://www.pangram.com/zh/blog/introducing-pangram-image-1-0"
     }
-  ]
+  ],
+  "editorial": "ChatGPT Images 2.6 允许用户从提示词或现有图片生成 GIF，再调整播放速度、逐帧修改。人物和宠物参考图可保存复用，开发者 API 也增加图像标注和 SVG 导出，更新正分端逐步推出。\n\n乌镇峰会发布的开放 AI 倡议则把重点放在创作工具背后的资源上，建议共享算力池、数据集，鼓励开放权重和自由微调，并按能力分级管理风险。种子基金和培训网络是倡议中的建设方向。"
 }

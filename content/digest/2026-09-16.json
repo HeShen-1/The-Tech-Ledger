@@ -73,5 +73,6 @@
       "sourceName": "新浪财经（IT之家）",
       "sourceUrl": "https://finance.sina.com.cn/stock/t/2026-09-15/doc-inirxtrn6793795.shtml"
     }
-  ]
+  ],
+  "editorial": "Gemini 3.8 Live 让语音助手能边交谈边在后台调用工具。开发者通过 Live API 接入，音频输入每分钟 0.005 美元、输出 0.018 美元，一段对话的费用取决于双方各说了多久。\n\n努比亚 NaviX Ultra 开售后，豆包助手有了系统级入口：用户可用带指纹鉴权的实体键唤醒助手，授权其检索手机内容。跨应用操作仍处于 Beta，字节公布的协议也给第三方应用保留了声明是否允许自动操作的入口。"
 }
