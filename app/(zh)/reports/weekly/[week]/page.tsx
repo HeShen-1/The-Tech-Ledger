@@ -8,7 +8,15 @@ import { getReportDates, getWeeklyReport, isValidWeek, weekStartUtc } from "@/li
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
-export const metadata: Metadata = { title: "Weekly Report — The Tech Ledger" };
+export function generateMetadata({ params }: { params: { week: string } }): Metadata {
+  if (!isValidWeek(params.week)) {
+    return { title: "周报未找到 — The Tech Ledger" };
+  }
+  return {
+    title: `${params.week} 周报 — The Tech Ledger`,
+    description: `${params.week}（${weekDisplayName(params.week)}）的每周科技信号综述与趋势回顾。`,
+  };
+}
 
 const MS_DAY = 86_400_000;
 

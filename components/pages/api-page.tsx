@@ -62,9 +62,8 @@ function sourceEntries(locale: Locale) {
     {
       name: zh ? "东方财富 Eastmoney" : "Eastmoney",
       role: "Markets · index quotes",
-      description: zh
-        ? "Public index quotes for 上证指数, 深证成指 and 创业板指. Values are shown as received, attributed, with a not-investment-advice disclaimer."
-        : "Public index quotes for the Shanghai Composite, Shenzhen Component and ChiNext. Values are shown as received, attributed, with a not-investment-advice disclaimer.",
+      description:
+        "Public index quotes for the Shanghai Composite, Shenzhen Component and ChiNext. Values are shown as received, attributed, with a not-investment-advice disclaimer.",
       url: "https://quote.eastmoney.com/",
       endpoint: "push2.eastmoney.com (unofficial)",
       icon: LineChart,

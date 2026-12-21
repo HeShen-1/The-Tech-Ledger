@@ -27,7 +27,7 @@ export function SourceBreakdown({ sources }: { sources: SourceStatus[] }) {
         <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#737373]">Source Desk</h3>
       </div>
 
-      <div className="grid gap-0 sm:grid-cols-3">
+      <div className="grid gap-0 border-l border-t border-[#111111] sm:grid-cols-3">
         {sources.map((source, i) => {
           const count = counts[i];
           return (
@@ -36,11 +36,7 @@ export function SourceBreakdown({ sources }: { sources: SourceStatus[] }) {
               initial={{ opacity: 0, y: 12 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.3, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className={`border-[#111111] bg-[#F9F9F7] p-4 transition-all duration-200 hover:bg-[#F5F5F5]
-                ${i !== sources.length - 1 ? "sm:border-r" : ""}
-                border-b border-t border-l
-                ${i === 0 ? "sm:border-l" : ""}
-              `}
+              className="border-b border-r border-[#111111] bg-[#F9F9F7] p-4 transition-colors duration-200 hover:bg-[#F5F5F5]"
             >
               <span className="font-serif text-sm font-bold text-[#111111]">{source.name}</span>
               <div className="mt-2 h-6 w-full origin-bottom bg-[#E5E5E0]">

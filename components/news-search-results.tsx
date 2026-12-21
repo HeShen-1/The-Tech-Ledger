@@ -89,7 +89,7 @@ export function NewsSearchResults({
           {date && (
             <Link
               href={newsHref({ source, q }, locale)}
-              className="border border-[#E5E5E0] px-2 py-1 text-[#525252] underline-offset-2 transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] hover:underline"
+              className="inline-flex min-h-[44px] items-center border border-[#E5E5E0] px-3 py-1 text-[#525252] underline-offset-2 transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             >
               {copy.within(date)}
             </Link>
@@ -97,7 +97,7 @@ export function NewsSearchResults({
           {source && (
             <Link
               href={newsHref({ date, q }, locale)}
-              className="border border-[#E5E5E0] px-2 py-1 text-[#525252] underline-offset-2 transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] hover:underline"
+              className="inline-flex min-h-[44px] items-center border border-[#E5E5E0] px-3 py-1 text-[#525252] underline-offset-2 transition-colors duration-200 hover:border-[#111111] hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             >
               {copy.source(source)}
             </Link>

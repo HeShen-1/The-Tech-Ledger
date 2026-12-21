@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 
 const MS_DAY = 86_400_000;
@@ -41,7 +39,11 @@ export function WeekCalendar({ week, dates }: { week: string; dates: string[] })
         );
         const className = `border-r border-[#E5E5E0] p-3 ${index === 6 ? "border-r-0" : ""}`;
         return hasReport ? (
-          <Link key={date} href={`/reports/${date}`} className={`${className} transition-colors hover:bg-[#F5F5F5]`}>
+          <Link
+            key={date}
+            href={`/reports/${date}`}
+            className={`${className} block min-h-[44px] transition-colors hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]`}
+          >
             {cell}
           </Link>
         ) : (

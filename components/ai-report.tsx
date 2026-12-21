@@ -1,5 +1,3 @@
-"use client";
-
 import type { TrendingResponse, SourcesResponse } from "@/lib/types";
 
 function topBySource(signals: TrendingResponse["signals"], source: string, n: number) {
@@ -52,8 +50,27 @@ export function AiReport({
   const arxivTop = topBySource(signals, "arxiv", 2);
   const hfTop = topBySource(signals, "huggingface", 2);
   const cats = topCategories(signals, 4);
+
   const ghSource = sources.sources.find((s) => s.name === "GitHub Trending");
-  const totalSources = new Set(signals.map((s) => s.source)).size;
+  const arxivSource = sources.sources.find((s) => s.name === "arXiv");
+  const hfSource = sources.sources.find((s) => s.name === "Hugging Face");
+
+  const ghCount =
+    ghSource && ghSource.count > 0
+      ? ghSource.count
+      : signals.filter((s) => s.source === "github").length;
+  const arxivCount =
+    arxivSource && arxivSource.count > 0
+      ? arxivSource.count
+      : signals.filter((s) => s.source === "arxiv").length;
+  const hfCount =
+    hfSource && hfSource.count > 0
+      ? hfSource.count
+      : signals.filter((s) => s.source === "huggingface").length;
+
+  const totalSources =
+    sources.sources.filter((s) => s.count > 0).length ||
+    new Set(signals.map((s) => s.source)).size;
 
   return (
     <div className="space-y-6 font-body text-base leading-relaxed text-[#525252]">
@@ -84,15 +101,17 @@ export function AiReport({
       {ghSource && ghTop.length > 0 && (
         <p>
           <strong className="font-bold text-[#111111]">GitHub Trending</strong>{" "}
-          contributed {plural(ghTop.length, "repository")}, spanning languages
+          contributed {plural(ghCount, "repository")}, spanning languages
           including{" "}
-          {Array.from(new Set(
+          {Array.from(
+            new Set(
               signals
                 .filter((s) => s.source === "github")
                 .slice(0, 5)
                 .map((s) => s.category)
                 .filter((c) => c !== "Unknown"),
-            ))
+            ),
+          )
             .slice(0, 5)
             .join(", ")}
           .{" "}
@@ -105,7 +124,7 @@ export function AiReport({
       {arxivTop.length > 0 && (
         <p>
           <strong className="font-bold text-[#111111]">Research &amp; Papers</strong>{" "}
-          from arXiv brought {plural(arxivTop.length, "paper")} to our attention
+          from arXiv brought {plural(arxivCount, "paper")} to our attention
           {arxivTop[0] && (
             <>
               , including{" "}
@@ -130,7 +149,7 @@ export function AiReport({
       {hfTop.length > 0 && (
         <p>
           <strong className="font-bold text-[#111111]">Hugging Face Trending</strong>{" "}
-          put {plural(hfTop.length, "model")} on the board
+          put {plural(hfCount, "model")} on the board
           {hfTop[0] && (
             <>
               , led by{" "}
@@ -151,10 +170,7 @@ export function AiReport({
       {cats.length > 0 && (
         <p>
           <strong className="font-bold text-[#111111]">Dominant Categories</strong>{" "}
-          today: {cats.join(", ")}.{" "}
-          {cats.includes("AI/ML") || cats.includes("AI Research")
-            ? "AI and machine learning continue to drive the majority of developer attention across all sources."
-            : "Today's signal mix reflects a balanced technology landscape."}
+          today: {cats.join(", ")}.
         </p>
       )}
 
