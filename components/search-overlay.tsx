@@ -156,9 +156,18 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
     (href: string) => {
       closeSearch();
       // 同一页内的锚点（模型发布结果）只改 hash，让浏览器自己滚到卡片；
+      // 若当前有 ?lab= 筛选可能把目标藏掉，先清除 lab 参数并触发 popstate 再滚动。
       // 跨页跳转交给 router，Next 会在导航后解析 hash。
       const [path, hash] = href.split("#");
       if (hash && path === window.location.pathname) {
+        if (new URLSearchParams(window.location.search).has("lab")) {
+          window.history.pushState(null, "", `${path}#${hash}`);
+          window.dispatchEvent(new PopStateEvent("popstate"));
+          window.requestAnimationFrame(() => {
+            document.getElementById(hash)?.scrollIntoView();
+          });
+          return;
+        }
         window.location.hash = hash;
         return;
       }
@@ -339,19 +348,22 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                 )}
 
                 {status === "ready" && flatResults.length > 0 && (
-                  <div id="search-results" ref={listRef}>
+                  <div
+                    id="search-results"
+                    ref={listRef}
+                    role="listbox"
+                    aria-label={copy.panelLabel}
+                  >
                     {groups.map((group) => (
-                      <section
-                        key={group.kind}
-                        aria-labelledby={`search-group-${group.kind}`}
-                      >
+                      <div key={group.kind} role="presentation">
                         <p
                           id={`search-group-${group.kind}`}
+                          role="presentation"
                           className="border-b border-[#E5E5E0] bg-[#F5F5F5] px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.25em] text-[#737373]"
                         >
                           {copy.groups[group.kind]} &middot; {group.results.length}
                         </p>
-                        <ul role="listbox" aria-label={copy.groups[group.kind]}>
+                        <ul role="group" aria-labelledby={`search-group-${group.kind}`}>
                           {group.kind === "digest"
                             ? group.results.map((result) => {
                                 const index = flatResults.indexOf(result);
@@ -458,7 +470,7 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                                 );
                               })}
                         </ul>
-                      </section>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -492,7 +504,11 @@ export function SearchOverlay({ locale }: { locale: Locale }) {
                   </span>
                 </div>
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] tabular-nums text-[#737373]">
-                  {index ? copy.itemCount(index.items.length) : ""}
+                  {status === "ready" && query.trim().length > 0
+                    ? copy.itemCount(flatResults.length)
+                    : index
+                      ? copy.indexed(counts.digests, counts.releases)
+                      : ""}
                 </span>
               </div>
             </div>

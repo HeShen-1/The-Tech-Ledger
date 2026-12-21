@@ -3,9 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    text-rendering: optimizeLegibility;
+  }
+
   ::selection {
     background-color: #CC0000;
     color: #F9F9F7;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -13,18 +21,18 @@
   .sharp-corners {
     border-radius: 0px !important;
   }
-  .newsprint-texture {
-    position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
   }
-  .newsprint-texture::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(0deg, transparent 98%, rgba(0,0,0,0.02) 100%),
-      linear-gradient(90deg, transparent 98%, rgba(0,0,0,0.02) 100%);
-    background-size: 3px 3px;
-    pointer-events: none;
-    opacity: 0.5;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
