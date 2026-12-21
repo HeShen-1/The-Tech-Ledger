@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatHeat, formatSignedPercent, moveColor } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import type { SignalsTabsCopy } from "@/lib/page-copy";
@@ -11,6 +11,11 @@ import type { MarketsResponse, Signal, SourceKey } from "@/lib/types";
 type SignalsTab = "all" | SourceKey | "markets";
 
 const TAB_ORDER: SignalsTab[] = ["all", ...SOURCE_ORDER, "markets"];
+
+function tabFromHash(hash: string): SignalsTab | null {
+  const key = hash.replace(/^#/, "");
+  return TAB_ORDER.includes(key as SignalsTab) ? (key as SignalsTab) : null;
+}
 
 /**
  * The complete Wire with Source tabs, plus the Markets table. All data (including
@@ -31,6 +36,39 @@ export function SignalsTabs({
   locale: Locale;
 }) {
   const [tab, setTab] = useState<SignalsTab>("all");
+  const [marketsScrollTick, setMarketsScrollTick] = useState(0);
+
+  useEffect(() => {
+    const syncFromHash = (resetOnEmpty: boolean) => {
+      const next = tabFromHash(window.location.hash);
+      if (next) {
+        setTab(next);
+        if (next === "markets") setMarketsScrollTick((n) => n + 1);
+      } else if (resetOnEmpty && window.location.hash === "") {
+        setTab("all");
+      }
+    };
+
+    syncFromHash(false);
+    const onHashChange = () => syncFromHash(true);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (tab !== "markets" || marketsScrollTick === 0) return;
+    const target = document.getElementById("markets");
+    if (!target) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [tab, marketsScrollTick]);
+
+  const selectTab = (next: SignalsTab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    url.hash = next === "all" ? "" : `#${next}`;
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  };
 
   const bySource = new Map<SourceKey, Signal[]>(SOURCE_ORDER.map((source) => [source, []]));
   for (const signal of signals) bySource.get(signal.source)?.push(signal);
@@ -165,7 +203,7 @@ export function SignalsTabs({
                       href={entry.quoteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[32px] items-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#CC0000] underline-offset-4 transition-colors duration-200 hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+                      className="inline-flex min-h-[44px] items-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#CC0000] underline-offset-4 transition-colors duration-200 hover:text-[#111111] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
                     >
                       {copy.quoteLabel}
                     </a>
@@ -189,16 +227,16 @@ export function SignalsTabs({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-1 border-b-2 border-[#111111] pb-4" role="group" aria-label="Signals view">
+      <div className="flex flex-wrap gap-1 border-b-2 border-[#111111] pb-4" role="group" aria-label={copy.allHeading}>
         {TAB_ORDER.map((key) => {
           const active = tab === key;
           return (
             <button
               key={key}
               type="button"
-              onClick={() => setTab(key)}
+              onClick={() => selectTab(key)}
               aria-pressed={active}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 border px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 border px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
                 active
                   ? "border-[#111111] bg-[#111111] text-[#F9F9F7]"
                   : "border-[#E5E5E0] bg-transparent text-[#737373] hover:border-[#111111] hover:text-[#111111]"

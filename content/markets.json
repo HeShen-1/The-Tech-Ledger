@@ -30,11 +30,11 @@
     "ChatGPT"
   ],
   "attribution": {
-    "zh": "Hot list: 同花顺公开热度榜 · Index quotes: 东方财富公开行情数据。",
+    "zh": "热门股榜单：同花顺公开热度榜 · 指数行情：东方财富公开行情数据。",
     "en": "Hot list: THS public heat ranking · Index quotes: Eastmoney public market data."
   },
   "disclaimer": {
-    "zh": "Not investment advice. 行情数据仅供技术观察，不构成任何投资建议。",
+    "zh": "非投资建议。行情数据仅供技术观察，不构成任何投资参考。",
     "en": "Not investment advice. Market data is shown for technical observation only."
   }
 }
