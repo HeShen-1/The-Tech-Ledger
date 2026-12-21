@@ -39,10 +39,12 @@ async function mockPublish(t, {
   existingEditorial = true,
   staleKeys = [],
   trending = report,
+  mockLegacyDigest = true,
 } = {}) {
   const env = process.env;
   t.after(() => { process.env = env; });
   process.env = { ...env, DEEPSEEK_API_KEY: "fixture" };
+  if (mockLegacyDigest) mockDigestIssue(t, date);
   const reports = await import("../lib/reports.ts");
   const stored = new Map([
     ["report:dates", [previousDate]],
@@ -211,7 +213,7 @@ test("month-end Monday rollups use fresh publish data when KV reads remain stale
 });
 
 test("the report index is sorted newest first and filters invalid dates", async (t) => {
-  const { getReportDates, getDailyReport, stored } = await mockPublish(t);
+  const { getReportDates, getDailyReport, stored } = await mockPublish(t, { mockLegacyDigest: false });
   const snapshotOnlyDate = "2099-06-01";
   stored.set("report:dates", [previousDate, snapshotOnlyDate, date, previousDate, "2026-11-31"]);
   stored.set("report:daily:" + snapshotOnlyDate, report);
@@ -221,7 +223,7 @@ test("the report index is sorted newest first and filters invalid dates", async 
 });
 
 test("published digest dates without snapshots or editorials are listed and readable", async (t) => {
-  const { getReportDates, getDailyReport, stored } = await mockPublish(t);
+  const { getReportDates, getDailyReport, stored } = await mockPublish(t, { mockLegacyDigest: false });
   const historicalDate = "2026-09-15";
   const missingDate = "1900-01-01";
   mockDigestIssue(t, historicalDate);
@@ -247,7 +249,7 @@ test("published digest dates without snapshots or editorials are listed and read
 });
 
 test("digest editorials are listed and readable without a stored snapshot or KV binding", async (t) => {
-  const { getReportDates, getDailyReport, stored } = await mockPublish(t);
+  const { getReportDates, getDailyReport, stored } = await mockPublish(t, { mockLegacyDigest: false });
   mockDigestIssue(t, editorialDate, editorialText);
   stored.clear();
   assert.deepEqual(await getReportDates(), [editorialDate]);
@@ -269,7 +271,7 @@ test("digest editorials are listed and readable without a stored snapshot or KV 
 });
 
 test("the digest editorial takes precedence over stored and newly generated DeepSeek text", async (t) => {
-  const { snapshotDaily, getDailyReport, stored, requests } = await mockPublish(t);
+  const { snapshotDaily, getDailyReport, stored, requests } = await mockPublish(t, { mockLegacyDigest: false });
   mockDigestIssue(t, editorialDate, editorialText);
   stored.set(editorialKey, report);
   stored.set(editorialKey + ":ai", "old DeepSeek editorial");
