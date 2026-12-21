@@ -4,6 +4,20 @@ All notable changes to The Tech Ledger.
 
 ---
 
+## 2026-12-21 — Cloudflare Workers Migration (`news.riverkits.com`), Next.js 16 & Workers KV
+
+### Added
+- **Cloudflare Workers deployment (`@opennextjs/cloudflare`)** — added `open-next.config.ts` and `wrangler.jsonc` targeting `news.riverkits.com` (`custom_domain: true`) with `nodejs_compat`, static `ASSETS`, and automatic `LEDGER_KV` provisioning for Cloudflare Workers Builds.
+- **Native Cloudflare Workers KV store (`lib/kv.ts`)** — replaced `@vercel/kv` with `LEDGER_KV` binding resolution via `getCloudflareContext({ async: true })`, enforcing Cloudflare KV's 60-second minimum `expirationTtl` while preserving UTC hourly keys and local-dev in-memory fallback.
+- **Worker content bundles (`scripts/generate-content-bundles.mjs`)** — builds gitignored `lib/generated/` bundles for `content/digest/` and `content/releases/` on `postinstall` / `prebuild` / `cf:build` so dynamic routes (`/news`, `/digest/[date]/[n]`, `/`, `/reports`) read archive content reliably without a runtime filesystem.
+
+### Changed
+- **Next.js 16.5 + React 19 + ESLint 10** — upgraded core runtime (`next@16.5.3`, `react@19.3.1`, `eslint@10.17.0`, `eslint.config.mjs`, `proxy.ts`, async `params`/`searchParams`), bringing `npm audit` to 0 vulnerabilities.
+- **Custom domain cutover (`https://news.riverkits.com`)** — updated site metadata, RSS feed, sitemap, robots, upstream User-Agent, About/Footer credits, `.env.example`, `AGENTS.md`, and publish workflows (`report-on-publish.yml`, `digest-auto-merge.yml`).
+- **Workers KV consistency & clock safety (`lib/reports.ts`)** — replaced `Date.now()` timer polling with a single abort-aware wait (safe under Workers Spectre frozen clocks) and passed in-memory daily/weekly overrides into rollup generation to avoid KV 60s negative-cache loss.
+
+---
+
 ## 2026-12-21 — Typography Scheme A, UX Polish, Bilingual Reports & Site-Wide P0/P1 Hardening
 
 ### Added
