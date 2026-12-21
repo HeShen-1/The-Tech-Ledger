@@ -1,4 +1,9 @@
-import { getCachedMarkets, setCachedMarkets } from "./cache.ts";
+import {
+  getCachedMarkets,
+  getLastGoodMarkets,
+  setCachedMarkets,
+  setLastGoodMarkets,
+} from "./cache.ts";
 import { fetchJson } from "./http.ts";
 import { parseEastmoneyIndices, parseThsHotList } from "./markets/parsers.ts";
 import { createSingleFlight } from "./single-flight.ts";
@@ -8,7 +13,7 @@ import type {
   MarketIndexQuote,
   MarketsResponse,
 } from "./types.ts";
-import marketsConfig from "@/content/markets.json";
+import marketsConfig from "../content/markets.json" with { type: "json" };
 
 /**
  * The Markets feed: three index quotes from Eastmoney and the AI-chain hot
@@ -16,8 +21,8 @@ import marketsConfig from "@/content/markets.json";
  * (`content/markets.json`) so the strip can be retargeted without a code change.
  *
  * Both endpoints are unofficial. Mitigations: hourly UTC cache, factual fields
- * only, visible attribution + disclaimer, and graceful degradation — a failed
- * fetch returns no rows and marks the feed unhealthy, never a fabricated row.
+ * only, visible attribution + disclaimer, and graceful degradation. Keep live
+ * rows from either feed, falling back to the last complete snapshot only if both fail.
  */
 
 interface MarketsConfig {
@@ -42,8 +47,8 @@ const THS_HOT_URL =
 async function fetchIndexQuotes(): Promise<MarketIndexQuote[]> {
   const payload = await fetchJson(EASTMONEY_INDEX_URL, "https://quote.eastmoney.com/");
   const quotes = parseEastmoneyIndices(payload);
-  if (quotes.length !== config.indexCodes.length) {
-    throw new Error(`Eastmoney 只返回 ${quotes.length} 条指数报价`);
+  if (quotes.length === 0) {
+    throw new Error("Eastmoney 没有返回有效指数报价");
   }
   return quotes;
 }
@@ -72,10 +77,11 @@ async function buildMarkets(): Promise<MarketsResponse> {
 
   const indices = indexResult.status === "fulfilled" ? indexResult.value : [];
   const hot = hotResult.status === "fulfilled" ? hotResult.value : [];
-  const healthy =
-    indexResult.status === "fulfilled" &&
-    hotResult.status === "fulfilled" &&
-    indices.length === config.indexCodes.length;
+  const healthy = indices.length > 0 || hot.length > 0;
+  if (!healthy) {
+    const lastGood = await getLastGoodMarkets();
+    if (lastGood) return lastGood;
+  }
 
   const response: MarketsResponse = {
     indices,
@@ -86,8 +92,10 @@ async function buildMarkets(): Promise<MarketsResponse> {
     disclaimer: config.disclaimer,
   };
 
-  // Only a healthy payload is cached: a bad hour must retry on the next request.
-  if (healthy) await setCachedMarkets(response);
+  // A partial response can render but must retry the missing feed next time.
+  if (indices.length === config.indexCodes.length && hot.length > 0) {
+    await Promise.all([setCachedMarkets(response), setLastGoodMarkets(response)]);
+  }
   return response;
 }
 

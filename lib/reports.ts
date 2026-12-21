@@ -13,6 +13,8 @@ const DATES_KEY = "report:dates";
 const MS_DAY = 86_400_000;
 const TTL_DAILY = 90 * 86_400;
 const TTL_ROLLUP = 365 * 86_400;
+// The snapshot route allows 60s. Reserve the last 5s for the daily response.
+const SNAPSHOT_WORK_MS = 55_000;
 
 export interface StoredDailyReport {
   signals: Signal[];
@@ -114,6 +116,7 @@ export async function snapshotDaily(
   if (!kvAvailable()) return { ok: false, key: date, digestFound: false, editorial: "unset" };
   if (!isValidDate(date)) return { ok: false, key: date, digestFound: false, editorial: "unset" };
 
+  const deadline = Date.now() + SNAPSHOT_WORK_MS;
   const trending = await getTrending();
   const digest = getDigest(date);
   const digestFound = Boolean(digest);
@@ -176,16 +179,24 @@ export async function snapshotDaily(
 
   // 周一补上周周报；月末补当月月报（由每日刊发自然触发，无 cron）
   const day = parseUtcDate(date);
-  try {
-    if (day.getUTCDay() === 1) {
-      await generateWeeklyReport(isoWeekKey(new Date(day.getTime() - 7 * MS_DAY)));
+  const monthEnd = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 0));
+  const monthly = utcDateString(monthEnd) === date;
+  if (day.getUTCDay() === 1) {
+    try {
+      // The monthly synthesis reads weekly summaries. Run in order and share the remaining time.
+      const week = isoWeekKey(new Date(day.getTime() - 7 * MS_DAY));
+      const remaining = deadline - Date.now();
+      await runRollup((signal) => generateWeeklyReport(week, signal), monthly ? remaining / 2 : remaining);
+    } catch (error) {
+      console.error("[reports] 周报生成失败:", error);
     }
-    const monthEnd = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 0));
-    if (utcDateString(monthEnd) === date) {
-      await generateMonthlyReport(monthOf(date));
+  }
+  if (monthly) {
+    try {
+      await runRollup((signal) => generateMonthlyReport(monthOf(date), signal), deadline - Date.now());
+    } catch (error) {
+      console.error("[reports] 月报生成失败:", error);
     }
-  } catch (error) {
-    console.error("[reports] 周报/月报生成失败:", error);
   }
 
   return { ok: true, key: date, digestFound, editorial };
@@ -257,7 +268,30 @@ export async function getMonthlyReport(month: string): Promise<(StoredRollup & {
 
 /* -------------------------------- rollups --------------------------------- */
 
-export async function generateWeeklyReport(week = isoWeekKey()): Promise<{ ok: boolean }> {
+async function runRollup(
+  generate: (signal: AbortSignal) => Promise<{ ok: boolean }>,
+  remainingMs: number,
+): Promise<void> {
+  if (remainingMs <= 0) throw new Error("Snapshot time budget exhausted");
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Rollup timed out"));
+    }, remainingMs);
+  });
+  try {
+    await Promise.race([generate(controller.signal), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function generateWeeklyReport(
+  week = isoWeekKey(),
+  signal?: AbortSignal,
+): Promise<{ ok: boolean }> {
   if (!kvAvailable() || !isValidWeek(week)) return { ok: false };
   try {
     const dates = (await getReportDates()).filter((date) => isoWeekKey(parseUtcDate(date)) === week);
@@ -275,9 +309,10 @@ export async function generateWeeklyReport(week = isoWeekKey()): Promise<{ ok: b
 
     const aiSummary =
       dailySummaries.length > 0
-        ? await generateAiSummaryFromSummaries(dailySummaries, "weekly")
+        ? await generateAiSummaryFromSummaries(dailySummaries, "weekly", signal)
         : null;
 
+    if (signal?.aborted) return { ok: false };
     const stored: StoredRollup = {
       signals,
       days: dates.length,
@@ -295,7 +330,10 @@ export async function generateWeeklyReport(week = isoWeekKey()): Promise<{ ok: b
   }
 }
 
-export async function generateMonthlyReport(month = monthOf(utcDateString())): Promise<{ ok: boolean }> {
+export async function generateMonthlyReport(
+  month = monthOf(utcDateString()),
+  signal?: AbortSignal,
+): Promise<{ ok: boolean }> {
   if (!kvAvailable() || !isValidMonth(month)) return { ok: false };
   try {
     const dates = (await getReportDates()).filter((date) => monthOf(date) === month);
@@ -315,9 +353,10 @@ export async function generateMonthlyReport(month = monthOf(utcDateString())): P
 
     const aiSummary =
       weeklySummaries.length > 0
-        ? await generateAiSummaryFromSummaries(weeklySummaries, "monthly")
+        ? await generateAiSummaryFromSummaries(weeklySummaries, "monthly", signal)
         : null;
 
+    if (signal?.aborted) return { ok: false };
     const stored: StoredRollup = {
       signals,
       days: dates.length,

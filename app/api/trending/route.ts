@@ -28,7 +28,11 @@ export async function GET(request: Request) {
 
     const data = await getTrending();
     return NextResponse.json(data, {
-      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+      headers: {
+        "Cache-Control": data.signals.length === 0 || data.stale
+          ? "no-store"
+          : "public, s-maxage=60, stale-while-revalidate=300",
+      },
     });
   } catch (error) {
     console.error("[api/trending] Failed:", error);

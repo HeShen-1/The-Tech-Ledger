@@ -7,11 +7,19 @@ export async function GET(
 ) {
   try {
     const report = await getDailyReport(params.date);
-    if (!report)
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json(report);
+    if (!report) {
+      return NextResponse.json({ error: "Not found" }, {
+        status: 404, headers: { "Cache-Control": "no-store" },
+      });
+    }
+    return NextResponse.json(report, {
+      headers: { "Cache-Control": "public, s-maxage=60" },
+    });
   } catch (error) {
-    return NextResponse.json({ error: "Failed" }, { status: 500 });
+    console.error("[api/reports/date] Failed:", error);
+    return NextResponse.json({ error: "Failed" }, {
+      status: 500, headers: { "Cache-Control": "no-store" },
+    });
   }
 }
 

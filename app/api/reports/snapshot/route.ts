@@ -24,7 +24,7 @@ function authorized(request: Request): boolean {
   return timingSafeEqual(a, b);
 }
 
-async function handle(request: Request) {
+export async function POST(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -41,12 +41,4 @@ async function handle(request: Request) {
     console.error("[api/reports/snapshot] Failed:", error);
     return NextResponse.json({ error: "Snapshot failed" }, { status: 500 });
   }
-}
-
-export async function POST(request: Request) {
-  return handle(request);
-}
-
-export async function GET(request: Request) {
-  return handle(request);
 }

@@ -80,6 +80,13 @@ test("the index carries both kinds and stays well under the byte budget", () => 
   );
 });
 
+test("96-character excerpts leave room for more issues in the v2 index", () => {
+  const [item] = toSearchItems([{ date: "2026-12-01", items: [digestItem({ summary: "文".repeat(200) })] }]);
+  assert.equal(item.summary, "文".repeat(96));
+  const remaining = MAX_INDEX_BYTES - Buffer.byteLength(JSON.stringify(index), "utf8");
+  assert.ok(remaining >= 100_000, "less than 100 KB left for new issues");
+});
+
 test("every Model Release in the index deep-links to a real Releases anchor", () => {
   const releases = index.items.filter((item) => item.kind === "release");
   assert.equal(releases.length, getReleases().length);

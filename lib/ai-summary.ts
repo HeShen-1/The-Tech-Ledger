@@ -59,51 +59,10 @@ export async function generateAiSummary(
   period: string = "daily",
   news?: NewsRef[],
 ): Promise<string | null> {
-  if (!DEEPSEEK_KEY) {
-    console.warn("[ai-summary] DEEPSEEK_API_KEY not set");
-    return null;
-  }
-
-  try {
-    const res = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${DEEPSEEK_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: DEEPSEEK_MODEL,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a newspaper editor writing concise, insightful technology reports.",
-          },
-          { role: "user", content: buildPrompt(signals, period, news) },
-        ],
-        max_tokens: MAX_TOKENS,
-        temperature: 0.7,
-      }),
-    });
-    if (!res.ok) {
-      console.error("[ai-summary] DeepSeek API failed:", res.status);
-      return null;
-    }
-    const data = await res.json();
-    const choice = data?.choices?.[0];
-    const content: string | undefined = choice?.message?.content;
-    if (!content || !content.trim()) {
-      // 推理型模型会先烧 reasoning_content；预算不足时 content 是空串
-      console.warn(
-        `[ai-summary] empty content (finish_reason=${choice?.finish_reason ?? "unknown"})`,
-      );
-      return null;
-    }
-    return content;
-  } catch (error) {
-    console.error("[ai-summary] Failed:", error);
-    return null;
-  }
+  return requestSummary(
+    "You are a newspaper editor writing concise, insightful technology reports.",
+    () => buildPrompt(signals, period, news),
+  );
 }
 
 function buildSummaryPrompt(existingSummaries: string[], period: string): string {
@@ -120,15 +79,32 @@ ${items}`;
 export async function generateAiSummaryFromSummaries(
   existingSummaries: string[],
   period: string = "weekly",
+  signal?: AbortSignal,
 ): Promise<string | null> {
+  return requestSummary(
+    "You are a newspaper editor writing concise, insightful technology reports that synthesize multiple summaries.",
+    () => buildSummaryPrompt(existingSummaries, period),
+    signal,
+  );
+}
+
+async function requestSummary(
+  system: string,
+  prompt: () => string,
+  signal?: AbortSignal,
+): Promise<string | null> {
+  if (signal?.aborted) return null;
   if (!DEEPSEEK_KEY) {
-    console.warn("[ai-summary] DEEPSEEK_API_KEY not set");
+    console.error("[ai-summary] DEEPSEEK_API_KEY not set");
     return null;
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25_000);
   try {
     const res = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
+      signal: signal ? AbortSignal.any([signal, controller.signal]) : controller.signal,
       headers: {
         Authorization: `Bearer ${DEEPSEEK_KEY}`,
         "Content-Type": "application/json",
@@ -136,11 +112,8 @@ export async function generateAiSummaryFromSummaries(
       body: JSON.stringify({
         model: DEEPSEEK_MODEL,
         messages: [
-          {
-            role: "system",
-            content: "You are a newspaper editor writing concise, insightful technology reports that synthesize multiple summaries.",
-          },
-          { role: "user", content: buildSummaryPrompt(existingSummaries, period) },
+          { role: "system", content: system },
+          { role: "user", content: prompt() },
         ],
         max_tokens: MAX_TOKENS,
         temperature: 0.7,
@@ -155,7 +128,7 @@ export async function generateAiSummaryFromSummaries(
     const content: string | undefined = choice?.message?.content;
     if (!content || !content.trim()) {
       // 推理型模型会先烧 reasoning_content；预算不足时 content 是空串
-      console.warn(
+      console.error(
         `[ai-summary] empty content (finish_reason=${choice?.finish_reason ?? "unknown"})`,
       );
       return null;
@@ -164,5 +137,7 @@ export async function generateAiSummaryFromSummaries(
   } catch (error) {
     console.error("[ai-summary] Failed:", error);
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }

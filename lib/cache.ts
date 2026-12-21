@@ -4,6 +4,7 @@ import type { MarketsResponse, TrendingResponse, SourcesResponse } from "./types
 const SOURCES_KEY = "sources:latest";
 /** 最近一次成功抓取，无过期时间：上游全挂时用它兜底 */
 const LAST_GOOD_KEY = "trending:last:v3";
+const LAST_GOOD_MARKETS_KEY = "markets:last:v1";
 /** 结构变更时递增，避免旧缓存被当成新结构读出来 */
 const KEY_VERSION = "v3";
 const MARKETS_VERSION = "v1";
@@ -61,7 +62,9 @@ export function kvAvailable(): boolean {
   const legacyUrl = process.env.KV_URL;
   const configured = Boolean(restUrl && restToken) || Boolean(legacyUrl);
   const placeholder = [restUrl, restToken, legacyUrl].some(
-    (value) => Boolean(value) && value!.includes("xxx"),
+    (value) =>
+      value === "xxx" || value === "sk-xxx" || value === "fc-xxx" ||
+      value?.endsWith("/xxx") || value?.includes("://xxx"),
   );
   return configured && !placeholder;
 }
@@ -179,5 +182,27 @@ export async function setCachedMarkets(data: MarketsResponse): Promise<void> {
     await kv.set(key, data, { ex: ttl });
   } catch (error) {
     console.error("[cache] KV markets write failed:", error);
+  }
+}
+
+export async function getLastGoodMarkets(): Promise<MarketsResponse | null> {
+  if (!kvAvailable()) return readMemory<MarketsResponse>(LAST_GOOD_MARKETS_KEY);
+  try {
+    return await kv.get<MarketsResponse>(LAST_GOOD_MARKETS_KEY);
+  } catch (error) {
+    console.error("[cache] KV last-good markets read failed:", error);
+    return null;
+  }
+}
+
+export async function setLastGoodMarkets(data: MarketsResponse): Promise<void> {
+  if (!kvAvailable()) {
+    writeMemory(LAST_GOOD_MARKETS_KEY, data);
+    return;
+  }
+  try {
+    await kv.set(LAST_GOOD_MARKETS_KEY, data);
+  } catch (error) {
+    console.error("[cache] KV last-good markets write failed:", error);
   }
 }

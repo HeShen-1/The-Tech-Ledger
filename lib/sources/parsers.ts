@@ -10,18 +10,18 @@ import type { RawSignal } from "../types.ts";
  * inventing rows.
  */
 
-/** Cap per Source. Three Sources × 15 = enough for a 30-row Wire after dedup. */
+/** Cap each Source before cross-Source ranking. */
 export const MAX_ITEMS_PER_SOURCE = 15;
 
 /** HTML/XML entity decoding for titles and descriptions (no DOM in Node/serverless). */
 export function decodeEntities(value: string): string {
   return value
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-      String.fromCodePoint(parseInt(hex, 16)),
-    )
-    .replace(/&#(\d+);/g, (_, decimal: string) =>
-      String.fromCodePoint(parseInt(decimal, 10)),
-    )
+    .replace(/&#(x[0-9a-f]+|\d+);/gi, (match, digits: string) => {
+      const n = Number(/^x/i.test(digits) ? `0${digits}` : digits);
+      return Number.isInteger(n) && n >= 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff)
+        ? String.fromCodePoint(n)
+        : match;
+    })
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -50,7 +50,7 @@ function isoOr(timestamp: string | undefined, fallback: string): string {
 
 /* -------------------------------- GitHub --------------------------------- */
 
-const GITHUB_ARTICLE_RE = /<article class="Box-row">[\s\S]*?<\/article>/g;
+const GITHUB_ARTICLE_RE = /<article\b[^>]*\bclass="[^"]*\bBox-row\b[^"]*"[^>]*>[\s\S]*?<\/article>/g;
 const GITHUB_REPO_RE = /<h2[^>]*>[\s\S]*?<a[^>]*href="\/([^"/]+)\/([^"/?#]+)"/;
 const GITHUB_SUMMARY_RE = /<p class="col-9[^"]*">([\s\S]*?)<\/p>/;
 const GITHUB_LANGUAGE_RE = /itemprop="programmingLanguage"[^>]*>([^<]+)</;
@@ -89,8 +89,8 @@ export function parseGitHubTrending(
       score: starsToday,
       metricLabel:
         starsToday > 0
-          ? `⭐ ${starsToday.toLocaleString("en-US")} today`
-          : "⭐ trending today",
+          ? `${starsToday.toLocaleString("en-US")} ${starsToday === 1 ? "star" : "stars"} today`
+          : "trending today",
       summary: summary ? clean(summary[1]) : undefined,
       timestamp: fetchedAt,
       category: language ? clean(language[1]) : "Unknown",
@@ -235,7 +235,7 @@ export function parseHuggingFaceModels(
       url: `https://huggingface.co/${id}`,
       source: "huggingface",
       score,
-      metricLabel: `🔥 ${formatNumber(score)} trending`,
+      metricLabel: `${formatNumber(score)} trending`,
       summary: facts.length > 0 ? facts.join(" · ") : undefined,
       timestamp: fetchedAt,
       category: pipeline ?? library ?? "Model",

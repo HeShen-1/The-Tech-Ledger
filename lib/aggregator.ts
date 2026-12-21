@@ -11,8 +11,8 @@ import {
   setLastGoodTrending,
 } from "./cache.ts";
 
-/** Enough for the 10-row Wire plus the complete `/signals` lists. */
-const MAX_SIGNALS = 30;
+/** Keep all three 15-row feeds even when older papers rank below fresh signals. */
+const MAX_SIGNALS = 45;
 
 const SOURCE_LABELS: Record<SourceKey, string> = Object.fromEntries(
   SOURCE_DEFINITIONS.map((definition) => [definition.key, definition.host]),

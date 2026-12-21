@@ -19,6 +19,20 @@ test("decodeEntities handles named and numeric entities", () => {
     "A & B <C> 'd' /");
 });
 
+test("decodeEntities preserves out-of-range code points and isolated surrogates", () => {
+  const invalid = "&#1114112; &#x110000; &#55296; &#xDFFF; &#99999999999999999;";
+  assert.equal(decodeEntities(invalid), invalid);
+  assert.equal(decodeEntities("&#0;&#x10FFFF;&#128512;"), "\0\u{10ffff}\u{1f600}");
+});
+
+test("GitHub Trending tolerates article attributes and extra classes", () => {
+  const html = '<article id="row" class="repo Box-row featured" data-id="1">' +
+    '<h2><a href="/org/project">Project</a></h2></article>';
+  const [repo] = parseGitHubTrending(html, FETCHED_AT);
+  assert.equal(repo.title, "org/project");
+  assert.equal(repo.metricLabel, "trending today");
+});
+
 test("GitHub Trending HTML yields real repositories with a metric", () => {
   const signals = parseGitHubTrending(fixture("github-trending.html"), FETCHED_AT);
 
@@ -31,7 +45,7 @@ test("GitHub Trending HTML yields real repositories with a metric", () => {
   assert.equal(signals[0].source, "github");
   assert.equal(signals[0].score, 1219);
   assert.equal(signals[0].category, "Python");
-  assert.match(signals[0].metricLabel ?? "", /1,219/);
+  assert.equal(signals[0].metricLabel, "1,219 stars today");
   assert.match(signals[0].summary ?? "", /red-team work/);
   assert.equal(signals[0].timestamp, FETCHED_AT);
 
@@ -77,7 +91,7 @@ test("Hugging Face models yield trending models and skip private ones", () => {
   assert.equal(signals[0].score, 772.5);
   assert.equal(signals[0].category, "image-text-to-text");
   assert.equal(signals[0].timestamp, FETCHED_AT);
-  assert.match(signals[0].metricLabel ?? "", /772\.5 trending/);
+  assert.equal(signals[0].metricLabel, "772.5 trending");
   assert.match(signals[0].summary ?? "", /211,843 downloads/);
   assert.match(signals[0].summary ?? "", /6,668 likes/);
 
