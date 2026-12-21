@@ -11,6 +11,7 @@ interface CalendarProps {
   month: number; // 0-indexed
   dates: string[];
   today: string; // UTC YYYY-MM-DD
+  selectedDate?: string;
   locale?: Locale;
 }
 
@@ -40,6 +41,7 @@ function CalendarView({
   month,
   dates,
   today,
+  selectedDate,
   locale = "zh",
 }: CalendarProps) {
   const copy = getPageCopy(locale).reports;
@@ -93,14 +95,14 @@ function CalendarView({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="font-serif text-2xl font-black text-[#111111]">{heading}</h2>
+        <h2 aria-live="polite" className="font-serif text-2xl font-black text-[#111111]">{heading}</h2>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={goPrev}
             disabled={!canPrev}
             aria-label={copy.calendarPrevAria}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:text-[#A3A3A3] disabled:hover:bg-[#F9F9F7] disabled:hover:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] enabled:active:bg-[#111111] enabled:active:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:text-[#A3A3A3] disabled:hover:bg-[#F9F9F7] disabled:hover:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -109,7 +111,7 @@ function CalendarView({
             onClick={goNext}
             disabled={!canNext}
             aria-label={copy.calendarNextAria}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:text-[#A3A3A3] disabled:hover:bg-[#F9F9F7] disabled:hover:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111111] bg-[#F9F9F7] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#F9F9F7] enabled:active:bg-[#111111] enabled:active:text-[#F9F9F7] disabled:cursor-not-allowed disabled:border-[#E5E5E0] disabled:text-[#A3A3A3] disabled:hover:bg-[#F9F9F7] disabled:hover:text-[#A3A3A3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -136,22 +138,24 @@ function CalendarView({
             );
           }
           const dateStr = `${view.year}-${String(view.month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-          const hasReport = dateSet.has(dateStr);
+          const isSelected = dateStr === selectedDate;
+          const hasReport = isSelected || dateSet.has(dateStr);
           const isToday = dateStr === today;
           return (
             <div
               key={dateStr}
-              className={`border-b border-r border-[#E5E5E0] p-1 ${rightEdge} ${isToday ? "outline outline-2 outline-offset-[-2px] outline-[#CC0000]" : ""}`}
+              className={`border-b border-r border-[#E5E5E0] ${rightEdge} ${isToday ? "outline outline-2 outline-offset-[-2px] outline-[#CC0000]" : ""}`}
             >
               {hasReport ? (
                 <Link
                   href={`/reports/${dateStr}`}
-                  className="flex min-h-[44px] w-full flex-col items-center justify-center p-1 transition-colors hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+                  aria-current={isSelected ? "date" : undefined}
+                  className={`flex min-h-[44px] w-full flex-col items-center justify-center p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] ${
+                    isSelected ? "bg-[#111111] text-[#F9F9F7]" : "text-[#111111] hover:bg-[#F5F5F5]"
+                  }`}
                 >
-                  <span className={`font-mono text-sm font-bold ${isToday ? "text-[#CC0000]" : "text-[#111111]"}`}>
-                    {d}
-                  </span>
-                  <span className="mt-0.5 h-1.5 w-1.5 bg-[#CC0000]" />
+                  <span className={`font-mono text-sm font-bold ${isToday && !isSelected ? "text-[#CC0000]" : ""}`}>{d}</span>
+                  <span className={`mt-0.5 h-1.5 w-1.5 ${isSelected ? "bg-[#F9F9F7]" : "bg-[#CC0000]"}`} />
                 </Link>
               ) : (
                 <div className="flex min-h-[44px] w-full flex-col items-center justify-center p-1" aria-disabled="true">

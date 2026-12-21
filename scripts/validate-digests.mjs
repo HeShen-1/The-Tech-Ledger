@@ -129,8 +129,11 @@ for (const file of files) {
     } catch {
       baseIssue = null;
     }
-    if (baseIssue && strip(baseIssue) !== strip(issue)) {
-      add(file, `已刊发的期数只允许新增 topics，其余字段必须与 ${baseRef} 一致（见 ADR-0004）`);
+    if (baseIssue) {
+      const comparableIssue = baseIssue.editorial === undefined ? { ...issue, editorial: undefined } : issue;
+      if (strip(baseIssue) !== strip(comparableIssue)) {
+        add(file, `已刊发的期数只允许补录 topics 或首次补录 editorial，其余字段必须与 ${baseRef} 一致`);
+      }
     }
   } else if (!items.every((item) => Array.isArray(item.topics) && item.topics.length > 0)) {
     add(file, "新刊发的期数必须为每条资讯标注 topics");

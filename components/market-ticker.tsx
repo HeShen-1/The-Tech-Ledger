@@ -12,8 +12,8 @@ export function MarketCaptureTime({ updatedAt, locale }: { updatedAt: string; lo
 }
 
 /**
- * Market marquee. It shows index moves, or hot-name moves when index quotes
- * are missing. Hovering pauses it and `prefers-reduced-motion` turns it off.
+ * Market marquee. Index moves precede hot-name moves. Hover pauses it.
+ * Keyboard focus and reduced motion make the strip scroll by hand.
  *
  * The ticker is hidden when there are no rows. Attribution and the
  * investment advice disclaimer appear alongside the quotes.
@@ -27,12 +27,16 @@ export default function MarketTicker({
   label: string;
   locale: Locale;
 }) {
-  const quotes = markets.indices.length > 0 ? markets.indices : markets.hot.slice(0, 3);
+  const quotes = [...markets.indices, ...markets.hot];
   if (quotes.length === 0) return null;
 
-  const renderQuote = (quote: (typeof quotes)[number]) => (
-    <span key={quote.code} className="flex items-baseline gap-2 whitespace-nowrap">
-      <span className="font-serif text-xs font-bold text-[#111111]">{quote.name}</span>
+  const stripQuotes = Array.from({ length: Math.ceil(6 / quotes.length) }, () => quotes).flat();
+  const quoteClass = "flex min-h-[44px] shrink-0 items-baseline gap-2 whitespace-nowrap py-3";
+
+  const renderQuote = (quote: (typeof quotes)[number], index: number, duplicate: boolean) => {
+    const key = `${quote.code}-${index}`;
+    const content = <>
+      <span className="font-serif text-xs font-bold">{quote.name}</span>
       {"price" in quote && (
         <span className="font-mono text-[11px] text-[#111111]">{formatPrice(quote.price)}</span>
       )}
@@ -42,15 +46,32 @@ export default function MarketTicker({
       >
         {formatSignedPercent(quote.changePercent)}
       </span>
-    </span>
-  );
+    </>;
+    return quote.quoteUrl ? (
+      <a
+        key={key}
+        href={quote.quoteUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        tabIndex={duplicate ? -1 : undefined}
+        aria-hidden={duplicate || undefined}
+        className={`${quoteClass} text-[#111111] hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#CC0000]`}
+      >
+        {content}
+      </a>
+    ) : (
+      <span key={key} aria-hidden={duplicate || undefined} className={`${quoteClass} text-[#111111]`}>
+        {content}
+      </span>
+    );
+  };
 
   const strip = (duplicate: boolean) => (
     <div
-      className="flex shrink-0 items-center gap-8 pr-8"
+      className={`flex min-w-[min(100vw,80rem)] shrink-0 items-center justify-around gap-8 px-4 ${duplicate ? "motion-reduce:hidden" : ""}`}
       aria-hidden={duplicate ? "true" : undefined}
     >
-      {quotes.map(renderQuote)}
+      {stripQuotes.map((quote, index) => renderQuote(quote, index, duplicate || index >= quotes.length))}
     </div>
   );
 
@@ -63,14 +84,11 @@ export default function MarketTicker({
         <span className="shrink-0 border border-[#111111] bg-[#111111] px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#F9F9F7]">
           {label}
         </span>
-        <div className="min-w-0 flex-1 overflow-hidden md:hidden">
-          <div className="flex w-max animate-ticker-scroll group-hover/ticker:[animation-play-state:paused] motion-reduce:animate-none">
+        <div className="min-w-0 flex-1 overflow-clip has-[:focus-visible]:overflow-x-auto motion-reduce:overflow-x-auto">
+          <div className="flex w-max animate-ticker-scroll group-hover/ticker:[animation-play-state:paused] has-[:focus-visible]:animate-none motion-reduce:animate-none">
             {strip(false)}
             {strip(true)}
           </div>
-        </div>
-        <div className="hidden min-w-0 flex-1 items-center justify-between gap-6 md:flex">
-          {quotes.map(renderQuote)}
         </div>
       </div>
       <p className="mx-auto max-w-screen-xl px-4 pb-1.5 font-mono text-[9px] leading-relaxed tracking-[0.05em] text-[#737373]">

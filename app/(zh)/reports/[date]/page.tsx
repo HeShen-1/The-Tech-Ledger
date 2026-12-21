@@ -3,15 +3,13 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ProseLinks } from "@/components/prose-links";
 import { ReportCalendar } from "@/components/report-calendar";
-import { SignalList } from "@/components/signal-list";
-import { getTrending } from "@/lib/aggregator";
 import { getDigest } from "@/lib/digest";
 import { getDailyReport, getReportDates, isValidDate, utcDateString } from "@/lib/reports";
-import type { SourceStatus, TrendingResponse } from "@/lib/types";
-import { getSourceStatuses } from "@/lib/sources";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
+
+const reportLinkClass = "inline-flex min-h-[44px] items-center gap-2 border border-[#111111] px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]";
 
 export async function generateMetadata({ params }: { params: Promise<{ date: string }> }): Promise<Metadata> {
   const { date } = await params;
@@ -76,36 +74,28 @@ export default async function DailyReportPage({ params }: { params: Promise<{ da
   });
 
   const today = utcDateString();
-  const isToday = date === today;
   const [report, dates] = await Promise.all([getDailyReport(date), getReportDates()]);
-  // 历史日期必须有已刊发的社论或快照。
-  if (!report && !isToday) notFound();
+  if (!report) notFound();
 
-  let live: TrendingResponse | null = null;
-  let sources: SourceStatus[] = [];
-  if (!report && isToday) {
-    // 用本轮真实 runs 映射 Source Desk，避开冷启动时读未写入缓存的竞态。
-    live = await getTrending();
-    sources = await getSourceStatuses(live.sources);
-  }
+  const olderDate = dates.find((reportDate) => reportDate < date);
+  const newerDate = dates.findLast((reportDate) => reportDate > date);
+  const hasSignals = report.signals.length > 0;
 
   return (
     <main className="mx-auto max-w-screen-xl px-4 py-28">
         <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">Daily Edition</p>
         <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{formatted}</h1>
         <p className="mb-10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {report && report.signals.length === 0 && report.aiSummary
-            ? `每日总结报告 · 刊发日期 ${date}`
-            : report
-              ? `${report.total} signals · Snapshot at ${new Date(report.snapshotAt).toLocaleTimeString("en-US", {
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "UTC",
-              })} UTC`
-              : `${live?.total ?? 0} signals · 今日尚未刊发快照`}
+          {hasSignals
+            ? `${report.total} signals · Snapshot at ${new Date(report.snapshotAt).toLocaleTimeString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "UTC",
+            })} UTC`
+            : report.aiSummary ? `每日总结报告 · 刊发日期 ${date}` : `日报归档 · ${date}`}
         </p>
 
-        {report?.aiSummary ? (
+        {report.aiSummary ? (
           <div className="space-y-6 font-body text-base leading-relaxed text-[#525252]">
             {report.aiSummary.trim().split(/\r?\n(?:[ \t]*\r?\n)+/).map((paragraph, index) => {
               const lines = paragraph.split(/\r?\n/);
@@ -121,13 +111,15 @@ export default async function DailyReportPage({ params }: { params: Promise<{ da
               return <p key={index} className="whitespace-pre-line"><ProseLinks text={paragraph} /></p>;
             })}
           </div>
-        ) : report ? (
-          <div className="border border-[#111111] py-16 text-center">
-            <p className="font-serif text-lg italic text-[#737373]">Snapshot captured, editorial not generated yet.</p>
+        ) : (
+          <div className="border border-[#111111] px-4 py-8 text-center">
+            <p className="font-serif text-lg text-[#737373]">
+              {hasSignals ? "Snapshot captured, editorial not generated yet." : "该期每日总结正在补录中，下方可浏览当天全部精选日报。"}
+            </p>
           </div>
-        ) : null}
+        )}
 
-        {report && report.signals.length > 0 ? (
+        {hasSignals && (
           <section className="mt-14 border-t-2 border-[#111111] pt-6">
             <h2 className="mb-4 font-serif text-2xl font-black text-[#111111]">Signals</h2>
             <ol>
@@ -153,23 +145,30 @@ export default async function DailyReportPage({ params }: { params: Promise<{ da
               ))}
             </ol>
           </section>
-        ) : live ? (
-          <SignalList signals={live.signals} sources={sources} />
-        ) : null}
+        )}
 
         <NewsSection date={date} />
 
         <section className="mt-14 border-t-2 border-[#111111] pt-6">
           <h2 className="mb-4 font-serif text-2xl font-black text-[#111111]">This Month</h2>
-          <ReportCalendar year={year} month={month - 1} dates={dates} today={today} locale="zh" />
+          <ReportCalendar year={year} month={month - 1} dates={dates} today={today} selectedDate={date} locale="zh" />
         </section>
 
-        <Link
-          href="/reports"
-          className="mt-10 inline-flex min-h-[44px] items-center gap-2 border border-[#111111] bg-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#F9F9F7] transition-all duration-200 hover:bg-[#F9F9F7] hover:text-[#111111]"
-        >
-          &larr; All Reports
-        </Link>
+        <nav aria-label="日报导航" className="mt-10 flex flex-wrap gap-2">
+          <Link href="/reports" className={`${reportLinkClass} bg-[#111111] text-[#F9F9F7] hover:bg-[#F9F9F7] hover:text-[#111111]`}>
+            &larr; All Reports
+          </Link>
+          {olderDate && (
+            <Link href={`/reports/${olderDate}`} className={`${reportLinkClass} text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7]`}>
+              &larr; 上一期 {olderDate}
+            </Link>
+          )}
+          {newerDate && (
+            <Link href={`/reports/${newerDate}`} className={`${reportLinkClass} text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7]`}>
+              下一期 {newerDate} &rarr;
+            </Link>
+          )}
+        </nav>
     </main>
   );
 }

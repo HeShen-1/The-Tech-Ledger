@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { getDigestDates } from "../lib/digest.ts";
 import { setKvNamespaceForTests } from "../lib/kv.ts";
 
 const date = "2026-11-30"; // Month-end Monday
@@ -15,18 +16,18 @@ const editorialDate = "2099-06-02"; // Tuesday, no rollup scheduled
 const editorialKey = "report:daily:" + editorialDate;
 const editorialText = "当天的新闻总结。\n\n第二段。";
 
-function mockEditorialIssue(t) {
+function mockDigestIssue(t, issueDate, editorial) {
   const archive = path.resolve("content", "digest");
-  const filename = `${editorialDate}.json`;
+  const filename = `${issueDate}.json`;
   const { statSync, readdirSync, readFileSync } = fs;
   t.mock.method(fs, "statSync", (target, ...args) => target === archive
-    ? { mtimeMs: -1 }
+    ? { mtimeMs: -Date.parse(issueDate) }
     : statSync(target, ...args));
   t.mock.method(fs, "readdirSync", (target, ...args) => target === archive
     ? [filename]
     : readdirSync(target, ...args));
   t.mock.method(fs, "readFileSync", (target, ...args) => target === path.join(archive, filename)
-    ? JSON.stringify({ date: editorialDate, items: [{ n: 1 }], editorial: editorialText })
+    ? JSON.stringify({ date: issueDate, items: [{ n: 1 }], editorial })
     : readFileSync(target, ...args));
 }
 
@@ -210,14 +211,44 @@ test("month-end Monday rollups use fresh publish data when KV reads remain stale
 });
 
 test("the report index is sorted newest first and filters invalid dates", async (t) => {
-  const { getReportDates, stored } = await mockPublish(t);
-  stored.set("report:dates", [previousDate, date, previousDate, "2026-11-31"]);
-  assert.deepEqual(await getReportDates(), [date, previousDate]);
+  const { getReportDates, getDailyReport, stored } = await mockPublish(t);
+  const snapshotOnlyDate = "2099-06-01";
+  stored.set("report:dates", [previousDate, snapshotOnlyDate, date, previousDate, "2026-11-31"]);
+  stored.set("report:daily:" + snapshotOnlyDate, report);
+  stored.set("report:daily:" + snapshotOnlyDate + ":ai", "stored editorial");
+  assert.deepEqual(await getReportDates(), [snapshotOnlyDate, ...getDigestDates()]);
+  assert.deepEqual(await getDailyReport(snapshotOnlyDate), { ...report, aiSummary: "stored editorial" });
+});
+
+test("published digest dates without snapshots or editorials are listed and readable", async (t) => {
+  const { getReportDates, getDailyReport, stored } = await mockPublish(t);
+  const historicalDate = "2026-09-15";
+  const missingDate = "1900-01-01";
+  mockDigestIssue(t, historicalDate);
+  stored.clear();
+  stored.set("report:dates", [missingDate]);
+
+  const historical = {
+    date: historicalDate,
+    snapshotAt: `${historicalDate}T02:00:00.000Z`,
+    signals: [],
+    total: 0,
+    sources: [],
+    aiSummary: undefined,
+  };
+  assert.ok((await getReportDates()).includes(historicalDate));
+  assert.deepEqual(await getDailyReport(historicalDate), historical);
+  assert.equal(await getDailyReport(missingDate), null);
+  assert.equal(await getDailyReport("2026-09-31"), null);
+
+  setKvNamespaceForTests(null);
+  assert.deepEqual(await getReportDates(), getDigestDates());
+  assert.deepEqual(await getDailyReport(historicalDate), historical);
 });
 
 test("digest editorials are listed and readable without a stored snapshot or KV binding", async (t) => {
   const { getReportDates, getDailyReport, stored } = await mockPublish(t);
-  mockEditorialIssue(t);
+  mockDigestIssue(t, editorialDate, editorialText);
   stored.clear();
   assert.deepEqual(await getReportDates(), [editorialDate]);
   const fallback = {
@@ -239,7 +270,7 @@ test("digest editorials are listed and readable without a stored snapshot or KV 
 
 test("the digest editorial takes precedence over stored and newly generated DeepSeek text", async (t) => {
   const { snapshotDaily, getDailyReport, stored, requests } = await mockPublish(t);
-  mockEditorialIssue(t);
+  mockDigestIssue(t, editorialDate, editorialText);
   stored.set(editorialKey, report);
   stored.set(editorialKey + ":ai", "old DeepSeek editorial");
   assert.deepEqual(await getDailyReport(editorialDate), { ...report, aiSummary: editorialText });

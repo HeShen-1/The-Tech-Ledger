@@ -2,7 +2,7 @@ import { kvAvailable, kvGet, kvSet, kvSetAdd, kvSetMembers } from "./kv.ts";
 import type { Signal } from "./types.ts";
 import { getTrending } from "./aggregator.ts";
 import { generateAiSummary, generateAiSummaryFromSummaries, type NewsRef } from "./ai-summary.ts";
-import { getDigest, getDigestEditorialDates } from "./digest.ts";
+import { getDigest, getDigestDates } from "./digest.ts";
 
 const REPORT_PREFIX = "report:daily:";
 const WEEKLY_PREFIX = "report:weekly:";
@@ -29,7 +29,7 @@ type DailyReport = (StoredDailyReport & { aiSummary?: string }) | {
   signals: [];
   total: 0;
   sources: [];
-  aiSummary: string;
+  aiSummary?: string;
 };
 
 export interface StoredRollup {
@@ -237,20 +237,20 @@ export async function snapshotDaily(
 
 export async function getDailyReport(date: string): Promise<DailyReport | null> {
   if (!isValidDate(date)) return null;
-  const editorial = getDigest(date)?.editorial;
+  const digest = getDigest(date);
   try {
     if (await kvAvailable()) {
       const [report, aiSummary] = await Promise.all([
         kvGet<StoredDailyReport>(REPORT_PREFIX + date),
-        editorial ?? kvGet<string>(REPORT_PREFIX + date + ":ai"),
+        digest?.editorial ?? kvGet<string>(REPORT_PREFIX + date + ":ai"),
       ]);
       if (report) return { ...report, aiSummary: aiSummary ?? undefined };
     }
   } catch (error) {
     console.error("[reports] KV getDailyReport failed:", error);
   }
-  if (!editorial) return null;
-  return { date, snapshotAt: `${date}T02:00:00.000Z`, signals: [], total: 0, sources: [], aiSummary: editorial };
+  if (!digest) return null;
+  return { date, snapshotAt: `${date}T02:00:00.000Z`, signals: [], total: 0, sources: [], aiSummary: digest.editorial };
 }
 
 async function readReportDates(dates?: string[]): Promise<string[]> {
@@ -258,15 +258,15 @@ async function readReportDates(dates?: string[]): Promise<string[]> {
 }
 
 export async function getReportDates(): Promise<string[]> {
-  const editorialDates = getDigestEditorialDates();
+  const digestDates = getDigestDates();
   try {
     if (await kvAvailable()) {
-      return [...new Set([...await readReportDates(), ...editorialDates])].sort().reverse();
+      return [...new Set([...await readReportDates(), ...digestDates])].sort().reverse();
     }
   } catch (error) {
     console.error("[reports] KV getReportDates failed:", error);
   }
-  return editorialDates;
+  return digestDates;
 }
 
 async function readRollup(key: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {

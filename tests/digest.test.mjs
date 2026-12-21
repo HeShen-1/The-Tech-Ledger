@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -55,6 +55,64 @@ test("a malformed on-disk issue is not replaced with a stale bundle", async (t) 
   t.mock.method(fs, "readFileSync", () => "{");
   assert.equal(cold.getDigest("2026-12-20"), null);
   assert.throws(() => loadReleases(), /invalid JSON/);
+});
+
+test("the digest validator allows the first editorial on a published issue and preserves published content", (t) => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), "ledger-digest-validation-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const digestDir = path.join(root, "content", "digest");
+  fs.mkdirSync(digestDir, { recursive: true });
+  fs.copyFileSync("content/topics.json", path.join(root, "content", "topics.json"));
+
+  const date = "2026-09-15";
+  const issue = {
+    date,
+    items: [{
+      n: 1,
+      title: "已刊发标题",
+      date,
+      summary: "已刊发摘要",
+      sourceName: "来源",
+      sourceUrl: "https://example.com/news/1",
+    }],
+  };
+  const editorial = "补录的每日总结。";
+  const write = (value) => fs.writeFileSync(path.join(digestDir, `${date}.json`), `${JSON.stringify(value, null, 2)}\n`);
+  const git = (...args) => execFileSync("git", args, { cwd: root });
+  const commit = () => {
+    git("add", "content");
+    git("-c", "user.name=Digest Test", "-c", "user.email=digest-test@example.com", "commit", "--quiet", "-m", "Publish issue");
+  };
+  const validate = (value) => {
+    write(value);
+    return spawnSync(process.execPath, [path.resolve("scripts/validate-digests.mjs")], {
+      cwd: root,
+      env: { ...process.env, DIGEST_BASE_REF: "HEAD" },
+      encoding: "utf8",
+    });
+  };
+  const assertRejected = (value, message) => {
+    const result = validate(value);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, message);
+  };
+
+  git("init", "--quiet");
+  write(issue);
+  commit();
+
+  assertRejected({ ...issue, editorial: " \n " }, /editorial 必须是非空字符串/);
+  assertRejected({ ...issue, editorial, items: [{ ...issue.items[0], title: "改动标题" }] }, /已刊发的期数/);
+  assertRejected({ ...issue, editorial, date: "2026-09-16" }, /已刊发的期数/);
+
+  const backfilledIssue = { ...issue, editorial };
+  const result = validate(backfilledIssue);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /digest 校验通过：1 期/);
+  commit();
+
+  assertRejected({ ...backfilledIssue, editorial: "改写后的总结" }, /已刊发的期数/);
+  assertRejected(issue, /已刊发的期数/);
 });
 
 test("the Markdown converter adds optional editorial paragraphs without changing Digest Items", (t) => {
