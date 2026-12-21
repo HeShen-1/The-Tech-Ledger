@@ -43,8 +43,8 @@ export function LanguageToggle() {
     if (switching) return;
     setSwitching(true);
     rememberLocale(targetLocale);
-    // Keep news filters: date/source/keyword mean the same thing in both editions.
-    window.location.assign(`${target}${window.location.search}`);
+    // Keep news filters and anchor fragments across editions.
+    window.location.assign(`${target}${window.location.search}${window.location.hash}`);
   }
 
   return (

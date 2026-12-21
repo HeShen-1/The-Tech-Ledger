@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
 import { Github, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,16 +23,35 @@ function isCurrent(pathname: string, href: string): boolean {
  */
 export function Nav({ locale }: { locale: Locale }) {
   const copy = getChrome(locale);
-  const { scrollY } = useScroll();
-  const borderOpacity = useTransform(scrollY, [0, 50], [0, 1]);
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState("New York");
+  const [dateLabel, setDateLabel] = useState("");
   const pathname = usePathname();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   useEffect(() => {
     setPendingHref(null);
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setDateLabel(
+      new Date().toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      }),
+    );
+  }, []);
 
   const links = [
     { href: localizedHref(locale, "/news"), label: copy.nav.news },
@@ -54,19 +72,22 @@ export function Nav({ locale }: { locale: Locale }) {
     } catch {
       // sessionStorage may be unavailable
     }
-    fetch("https://ipapi.co/json/")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.city) {
-          setCity(d.city);
+    const controller = new AbortController();
+    fetch("https://ipapi.co/json/", { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { city?: unknown } | null) => {
+        if (d && typeof d.city === "string" && d.city.trim()) {
+          const nextCity = d.city.trim();
+          setCity(nextCity);
           try {
-            window.sessionStorage.setItem("ledger-city", String(d.city));
+            window.sessionStorage.setItem("ledger-city", nextCity);
           } catch {
             // ignore storage errors
           }
         }
       })
       .catch(() => {}); // keep default
+    return () => controller.abort();
   }, []);
 
   return (
@@ -78,9 +99,11 @@ export function Nav({ locale }: { locale: Locale }) {
         backgroundRepeat: "repeat",
       }}
     >
-      <motion.div
-        className="absolute bottom-0 left-0 right-0 h-px bg-[#111111]"
-        style={{ opacity: borderOpacity }}
+      <div
+        aria-hidden="true"
+        className={`absolute bottom-0 left-0 right-0 h-px bg-[#111111] transition-opacity duration-150 ${
+          scrolled ? "opacity-100" : "opacity-0"
+        }`}
       />
 
       <nav
@@ -90,7 +113,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <div className="flex min-w-0 items-center gap-3 lg:gap-8">
           <Link
             href={homeHref}
-            className="font-serif text-base font-black tracking-tight text-[#111111] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] sm:text-lg"
+            className="inline-flex min-h-[44px] items-center font-serif text-base font-black tracking-tight text-[#111111] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] sm:text-lg"
             aria-label={copy.nav.homeAria}
           >
             THE TECH LEDGER
@@ -98,7 +121,7 @@ export function Nav({ locale }: { locale: Locale }) {
           <div className="hidden items-center gap-3 lg:flex border border-[#111111] px-3 py-1">
             <div className="h-4 w-px bg-[#E5E5E0]" />
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#737373]">
-              Vol. 1 &nbsp;|&nbsp; {new Date().toLocaleDateString("en-US", { year: "numeric", month: "numeric", day: "numeric" })} &nbsp;|&nbsp; {city} Edition
+              Vol. I{dateLabel ? <> &nbsp;|&nbsp; {dateLabel}</> : null} &nbsp;|&nbsp; {city} Edition
             </span>
           </div>
           <div className="hidden gap-6 md:flex">
@@ -114,7 +137,7 @@ export function Nav({ locale }: { locale: Locale }) {
                   }}
                   aria-current={current ? "page" : undefined}
                   aria-busy={pending || undefined}
-                  className={`font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-150 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] ${
+                  className={`inline-flex min-h-[44px] items-center font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors duration-150 hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] ${
                     current
                       ? "text-[#111111] underline decoration-[#111111] decoration-2 underline-offset-[6px]"
                       : pending
@@ -145,6 +168,7 @@ export function Nav({ locale }: { locale: Locale }) {
             <LiveIndicator />
           </span>
           <button
+            type="button"
             onClick={() => setOpen(!open)}
             className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#111111] bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
             aria-label={open ? copy.nav.menuClose : copy.nav.menuOpen}
@@ -157,9 +181,7 @@ export function Nav({ locale }: { locale: Locale }) {
 
       {/* Mobile menu */}
       {open && (
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="border-b border-[#111111] md:hidden"
           style={{
             backgroundColor: "#F9F9F7",
@@ -173,14 +195,14 @@ export function Nav({ locale }: { locale: Locale }) {
               href={l.href}
               onClick={() => setOpen(false)}
               aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
-              className={`block border-t border-[#E5E5E0] px-4 py-4 font-mono text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-[#F5F5F5] hover:text-[#CC0000] ${
+              className={`flex min-h-[44px] items-center border-t border-[#E5E5E0] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-[#F5F5F5] hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111] ${
                 isCurrent(pathname, l.href) ? "text-[#111111]" : "text-[#737373]"
               }`}
             >
               {l.label}
             </Link>
           ))}
-        </motion.div>
+        </div>
       )}
     </header>
   );
