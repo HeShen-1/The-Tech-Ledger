@@ -57,5 +57,6 @@
       "sourceName": "Superpower Daily（卫报）",
       "sourceUrl": "https://superpowerdaily.com/posts/coreweave-owes-47-billion-as-analysts-scrutinize-its-ai-cloud-financing"
     }
-  ]
+  ],
+  "editorial": "一份由数学家与 Claude 协作完成的黎曼猜想证明稿以 Lean 代码形式发布。部分独立研究者已复核代码编译及若干核心定理，完整论证仍待数学界审查；同期公布的另一份独立证明也处在审核阶段。\n\n开源模型的采用规模则有两种可观察记录。11 月 9 至 15 日，中国模型在 OpenRouter 上处理 119.1 万亿词元；另据工信部，国内开源大模型全球累计下载量已突破 100 亿次。前者只涵盖该平台一周的调用，后者累计的是下载行为。"
 }

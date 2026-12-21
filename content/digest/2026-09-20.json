@@ -73,5 +73,6 @@
       "sourceName": "新浪科技",
       "sourceUrl": "https://k.sina.com.cn/article_7857201856_1d45362c001908nzwc.html?from=tech"
     }
-  ]
+  ],
+  "editorial": "千问把音频、视频和图文纳入 Qwen3.8-Omni-Flash 的同一输入窗口，可容纳 100 万 token。其 API 将这些模态的输入统一定价为每百万 token 0.8 元，开发者处理混合素材时有了明确的计费单位。\n\n租用底层算力却出现另一种价格走势。Nebius 宣布 10 月起 GPU 云服务平均涨价约两成，称部分订单已排至 2028 年。模型厂商的按量报价和云厂商的设备租价，反映的是供应链上不同环节的成本。"
 }

@@ -176,5 +176,6 @@
         "business"
       ]
     }
-  ]
+  ],
+  "editorial": "Qwen4 首个开放权重版本已按 Apache 2.0 许可发布，支持文本、图像、视频和百万 token 上下文。公开评测呈现了任务差异：它的 DeepSWE 得分高于 Qwen3.8-Flash-Next，但在 Terminal Bench 4.1 上低于后者。\n\nMiniMax M4 同样面向多模态编程与多步任务，先通过 API 和付费套餐提供。每百万输入、输出 token 分别为 0.80 和 3.10 美元；自行部署所需的模型权重在本期仍待发布。"
 }

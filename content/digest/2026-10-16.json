@@ -121,5 +121,6 @@
       "sourceName": "Startup Fortune",
       "sourceUrl": "https://startupfortune.com/ai-startups-are-now-swallowing-roughly-four-out-of-five-venture-dollars-in-the-us/"
     }
-  ]
+  ],
+  "editorial": "Meta 的 Muse Spark Open 把 8160 亿参数的多模态模型带到可本地运行的配置上。它接收多种模态、输出文本；公布的桌面运行实例采用搭载 M5 Ultra 的 Mac Studio，对应的是特定高端硬件。\n\n阶跃星辰则同时放出 Step 5 Preview 的 BF16 和 FP8 权重。除了能下载模型，开发者已有适配的推理路径：昇腾基于 vLLM 完成优化，沐曦、壁仞等也同步完成适配。"
 }

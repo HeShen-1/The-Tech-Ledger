@@ -286,5 +286,6 @@
         "chips"
       ]
     }
-  ]
+  ],
+  "editorial": "谷歌向全球各类组织推出 Gemini 智能体，团队可用自然语言创建 minis，让它在 Workspace、微软 365 和 Slack 中工作。管理员已可选择两款 Claude 5.5 模型，OpenAI 模型计划下周进入预览。\n\n个人智能体则沿着用户已有的通信渠道扩展。Meta 把 Muse 带入 Messenger，称其超过千万用户中最常见的用途是购物；OpenAI 为 Dots 推出专属邮箱，让转发附件或交办任务可以直接从邮件开始。"
 }

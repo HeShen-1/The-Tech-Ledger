@@ -65,5 +65,6 @@
       "sourceName": "Ars Technica",
       "sourceUrl": "https://arstechnica.com/ai/2026/11/google-will-let-you-opt-out-of-ai-training-in-gemini-without-losing-your-history/"
     }
-  ]
+  ],
+  "editorial": "OpenAI 发布 GPT-6.2 Astra 和 Sol，分别服务复杂专业工作与日常任务。Astra 每百万 token 输入、输出价格调至 8 和 40 美元，缓存输入为 0.40 美元。官方评测还报告了输出 token 的减少，完成一次任务的开销因此不能只看单价。\n\n英伟达公布季度营收 1158.4 亿美元，其中数据中心贡献 1076 亿美元，同比增长 110%。下一季度营收指引中值约为 1300 亿美元，包含额外一周；临时 CEO 表示产品路线图维持原定安排。"
 }

@@ -65,5 +65,6 @@
       "sourceName": "MacDailyNews",
       "sourceUrl": "https://macdailynews.com/2026/11/05/apple-releases-first-public-betas-of-ios-27-3-macos-golden-gate-27-3-and-companion-os-updates"
     }
-  ]
+  ],
+  "editorial": "蚂蚁发布 Ling-3.2-flash，把图像、文本和视频纳入百万 token 窗口。模型总参数为 560B，每次激活 25B，已在平台上线并兼容两种主流 API 协议。前两周限时免费，公布的常规定价为每百万 token 输入 0.30 美元、输出 0.90 美元。\n\n付费需求的构成也在变化。OpenAI 总裁称三季度企业业务翻倍，企业收入从此前约占三成升为营收主体。他预计公司 2027 年具备上市条件，此次披露尚无确定挂牌日期。"
 }

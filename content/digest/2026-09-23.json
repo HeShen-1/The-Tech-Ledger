@@ -81,5 +81,6 @@
       "sourceName": "Forbes",
       "sourceUrl": "https://www.forbes.com/sites/annatong/2026/09/22/this-25-year-old-raised-over-100-million-for-his-ai-data-startup-at-a-4-billion-valuation"
     }
-  ]
+  ],
+  "editorial": "OpenAI 发布 Sol 和 Luna，让 GPT-6 在旗舰 Astra 之外增加两档价格。Sol 的输入和输出分别为每百万 token 2 和 10 美元，Luna 为 0.10 和 0.50 美元。Anthropic 也推出 Opus 5.5，并称典型任务的运行成本比 Opus 5 低四成。\n\n阿里云栖大会披露了不同成熟度的两批工作。图像、语音以及世界模型预览已有具体版本可看，下一代基础模型 Qwen4 则刚进入训练；更大规模的 Qwen4.5 和 Qwen5 仍属后续规划。"
 }

@@ -73,5 +73,6 @@
       "sourceName": "Unite.AI",
       "sourceUrl": "https://www.unite.ai/zh-cn/sabre-announces-grok-bot-travel-connector-and-proactive-agentic-apis/"
     }
-  ]
+  ],
+  "editorial": "月之暗面表示，通用编程基准带来的性能收益正趋于平缓，Kimi 将减少对榜单排名的追逐，把研发重心转向科学领域。这是后续研究方向的调整，实际进展还需具体科研任务来检验。\n\n英伟达则已经公布面向科研的 Nemotron 开放模型及配套数据集，覆盖材料科学等方向。研究人员可以用自然语言提出假设，模型提供后续工作支持；这一发布给专业任务评估提供了可用的模型和数据。"
 }

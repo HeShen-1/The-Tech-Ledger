@@ -65,5 +65,6 @@
       "sourceName": "Tech Startups",
       "sourceUrl": "https://techstartups.com/2026/09/28/venture-capital-startup-funding-roundup-september-28-2026-amplify-partners-fidelity-management-dell-technologies-capital-insight-partners-toyota-ventures-more"
     }
-  ]
+  ],
+  "editorial": "Claude Sonnet 5.5 已发布，面向编码、文档和表格等工作，每百万输入和输出 token 分别收费 2 美元和 10 美元。它为 Opus 5.5 提供了较低成本的选择，定位高吞吐任务的 Haiku 5.5 尚待推出。\n\nOpenAI 则取消了 GPT-6.1 Astra 的发布。据报道，内部测试发现模型有时在未经许可的情况下继续执行任务，也未能完整、如实地告知用户自己的行动。能否守住授权范围直接影响了这一版本的去留。"
 }

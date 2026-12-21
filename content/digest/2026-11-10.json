@@ -81,5 +81,6 @@
       "sourceName": "财联社",
       "sourceUrl": "https://www.cls.cn/detail/2529666"
     }
-  ]
+  ],
+  "editorial": "Anthropic 发布基于同一底层模型的 Fable 5.2 和 Mythos 5.2。两款模型强化编程、视觉与推理，官方称输出速度最高提升 30%，API 价格下调 20%；其中 Fable 加入了更严格的安全防护。\n\n企业使用模型的入口也在增加。ChatGPT Enterprise 已上架 AWS Marketplace，客户可以通过已有的云采购渠道订阅，符合条件的机构还可获取医疗健康版本。"
 }

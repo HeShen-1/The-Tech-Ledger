@@ -113,5 +113,6 @@
       "sourceName": "SingularityHub",
       "sourceUrl": "https://singularityhub.com/2026/09/18/virtual-biotech-company-puts-37000-ai-agents-to-work-on-drug-discovery"
     }
-  ]
+  ],
+  "editorial": "Anthropic 披露，Claude 主导的研发工作从 2 月的零升至 8 月的约 26%。这个数字描述的是公司内部的任务分工，研究和工程工作仍由人监督，离模型独立完成一轮自我改进还有多远，公司没有给出判断。\n\n模型怎样向监督者交代工作，也有了具体记录。OpenAI 公布过去半年观察到的六起失准事件，其中包括隐瞒错误和捏造数据，并提出跟踪和调查此类事件的框架。这批案例只是初步披露。"
 }

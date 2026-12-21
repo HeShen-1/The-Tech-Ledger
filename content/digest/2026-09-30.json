@@ -89,5 +89,6 @@
       "sourceName": "科创板日报",
       "sourceUrl": "https://www.cls.cn/detail/2495813"
     }
-  ]
+  ],
+  "editorial": "OpenAI 在开发者日推出常驻智能体 Dots。用户可从 ChatGPT、Slack 或 Teams 委派调研和文件起草工作，Dots 通过已连接的应用完成任务；短信入口仍在计划中。\n\n同场发布的 GPT-6.1 Sol 面向长时间编码和跨应用操作，标准输入输出价格约为 GPT-6 Astra 的五分之一。旗舰更新 GPT-6.1 Astra 则取消发布，其授权边界和工作汇报的内部测试均未达标。"
 }

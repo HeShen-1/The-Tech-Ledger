@@ -89,5 +89,6 @@
       "sourceName": "澎湃新闻",
       "sourceUrl": "https://m.thepaper.cn/newsDetail_forward_34218263"
     }
-  ]
+  ],
+  "editorial": "谷歌的 Gemini 4 同时处在几个不同的测试阶段。据报道，Carbon 已推送给内部员工；已公布的 Argon 通过 Fairwind 向受信任的专业人员开放。面向所有人的上线日期仍未确认。\n\nOpenAI 的文本来源标识则有了明确的首批落地市场。ChatGPT 与 Codex 将在欧盟推出不可见水印，让生成的文字携带可供检测的来源信号；用户看到的文字本身仍保持原样。"
 }

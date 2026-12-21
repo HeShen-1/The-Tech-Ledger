@@ -81,5 +81,6 @@
       "sourceName": "TechCrunch",
       "sourceUrl": "https://techcrunch.com/2026/10/24/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/"
     }
-  ]
+  ],
+  "editorial": "智能体在什么环境里练习，成了 OpenAI 新训练安排的重点。公司公布了受控的模拟网络，让智能体在无实时互联网访问的条件下执行任务，并承认目前的隔离仍有局限。\n\n机器人评测走向另一类环境。上海公布具身智能技能大赛十个实景赛道，将巡检、质检、零售和康养等工作搬入赛场。赛道已发布，机器人能否在这些条件下完成任务要看实际比赛。"
 }

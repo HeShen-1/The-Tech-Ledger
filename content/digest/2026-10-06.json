@@ -73,5 +73,6 @@
       "sourceName": "TechCrunch",
       "sourceUrl": "https://techcrunch.com/2026/10/05/at-19-ghost-founder-raises-11-million-to-build-a-3499-computer-for-your-personal-ai"
     }
-  ]
+  ],
+  "editorial": "OpenAI 公布文本水印 textGrain，复制粘贴后仍可保留用于识别生成内容的统计信号。欧盟 ChatGPT 和 Codex 用户将在数周内陆续启用，全球 API 客户则可主动为部分模型开启；检测器最初仅向获批研究机构开放。\n\nReflection AI 披露了首款模型 Beam 的规格。稀疏架构总参数 5010 亿，每次激活 230 亿，可处理百万 token 上下文。开发者仍需等到本月计划中的权重发布，才能按 Apache 2.0 许可自行部署。"
 }

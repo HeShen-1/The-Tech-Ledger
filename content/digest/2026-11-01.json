@@ -65,5 +65,6 @@
       "sourceName": "Axios",
       "sourceUrl": "https://www.axios.com/2026/10/31/unions-ai-big-labor-data-centers"
     }
-  ]
+  ],
+  "editorial": "OpenAI 把本轮融资目标从最高 300 亿美元下调至最高 200 亿美元。据报道，部分投资者缩减了认购额度，公司已落实约 110 亿美元，融资尚未关闭。目标、认购承诺和最终到账金额仍是三个阶段。\n\n算力租赁商承担着另一层资金压力。CoreWeave、Nebius 等公司需先购买 GPU，再向模型开发商出租算力，往往靠债务覆盖前期支出。客户未来会租多久，因而直接关系到设备投资能否收回。"
 }
