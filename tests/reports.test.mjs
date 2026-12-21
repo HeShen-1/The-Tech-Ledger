@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { setKvNamespaceForTests } from "../lib/kv.ts";
 
 const date = "2026-11-30"; // Month-end Monday
@@ -9,6 +11,24 @@ const previousDailyKey = "report:daily:" + previousDate;
 const weeklyKey = "report:weekly:2026-W48";
 const monthlyKey = "report:monthly:2026-11";
 const report = { signals: [{ title: "Test", url: "https://example.org", source: "github" }] };
+const editorialDate = "2099-06-02"; // Tuesday, no rollup scheduled
+const editorialKey = "report:daily:" + editorialDate;
+const editorialText = "当天的新闻总结。\n\n第二段。";
+
+function mockEditorialIssue(t) {
+  const archive = path.resolve("content", "digest");
+  const filename = `${editorialDate}.json`;
+  const { statSync, readdirSync, readFileSync } = fs;
+  t.mock.method(fs, "statSync", (target, ...args) => target === archive
+    ? { mtimeMs: -1 }
+    : statSync(target, ...args));
+  t.mock.method(fs, "readdirSync", (target, ...args) => target === archive
+    ? [filename]
+    : readdirSync(target, ...args));
+  t.mock.method(fs, "readFileSync", (target, ...args) => target === path.join(archive, filename)
+    ? JSON.stringify({ date: editorialDate, items: [{ n: 1 }], editorial: editorialText })
+    : readFileSync(target, ...args));
+}
 
 async function mockPublish(t, {
   stallEditorial = false,
@@ -193,6 +213,61 @@ test("the report index is sorted newest first and filters invalid dates", async 
   const { getReportDates, stored } = await mockPublish(t);
   stored.set("report:dates", [previousDate, date, previousDate, "2026-11-31"]);
   assert.deepEqual(await getReportDates(), [date, previousDate]);
+});
+
+test("digest editorials are listed and readable without a stored snapshot or KV binding", async (t) => {
+  const { getReportDates, getDailyReport, stored } = await mockPublish(t);
+  mockEditorialIssue(t);
+  stored.clear();
+  assert.deepEqual(await getReportDates(), [editorialDate]);
+  const fallback = {
+    date: editorialDate,
+    snapshotAt: `${editorialDate}T02:00:00.000Z`,
+    signals: [],
+    total: 0,
+    sources: [],
+    aiSummary: editorialText,
+  };
+  assert.deepEqual(await getDailyReport(editorialDate), fallback);
+  assert.equal(await getDailyReport(date), null);
+  stored.set("report:dates", [date, editorialDate]);
+  assert.deepEqual(await getReportDates(), [editorialDate, date]);
+  setKvNamespaceForTests(null);
+  assert.deepEqual(await getReportDates(), [editorialDate]);
+  assert.deepEqual(await getDailyReport(editorialDate), fallback);
+});
+
+test("the digest editorial takes precedence over stored and newly generated DeepSeek text", async (t) => {
+  const { snapshotDaily, getDailyReport, stored, requests } = await mockPublish(t);
+  mockEditorialIssue(t);
+  stored.set(editorialKey, report);
+  stored.set(editorialKey + ":ai", "old DeepSeek editorial");
+  assert.deepEqual(await getDailyReport(editorialDate), { ...report, aiSummary: editorialText });
+
+  stored.delete(editorialKey + ":ai");
+  assert.deepEqual(await snapshotDaily(editorialDate), {
+    ok: true,
+    key: editorialDate,
+    digestFound: true,
+    editorial: "stored",
+  });
+  assert.equal(stored.get(editorialKey + ":ai"), editorialText);
+  assert.deepEqual(stored.get(editorialKey).signals, report.signals);
+  assert.equal(requests.length, 0);
+});
+
+test("without a DeepSeek key, a legacy issue still stores facts and leaves its editorial unset", async (t) => {
+  const { snapshotDaily, stored, requests, errors } = await mockPublish(t, { existingEditorial: false });
+  delete process.env.DEEPSEEK_API_KEY;
+  const result = await snapshotDaily(date);
+  assert.equal(result.ok, true);
+  assert.equal(result.editorial, "unset");
+  assert.ok(stored.has(dailyKey));
+  assert.ok(stored.has(weeklyKey));
+  assert.ok(stored.has(monthlyKey));
+  assert.equal(stored.has(dailyKey + ":ai"), false);
+  assert.equal(requests.length, 0);
+  assert.equal(errors.mock.callCount(), 0);
 });
 
 test("daily and date-index write failures are retryable before synthesis", async (t) => {

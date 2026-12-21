@@ -76,6 +76,9 @@ for (const file of files) {
 
   if (!RE_DATE.test(stem)) add(file, "文件名必须是 YYYY-MM-DD.json");
   if (issue.date !== stem) add(file, `date (${issue.date}) 与文件名不一致`);
+  if (issue.editorial !== undefined && (typeof issue.editorial !== "string" || !issue.editorial.trim())) {
+    add(file, "editorial 必须是非空字符串");
+  }
 
   const items = issue.items;
   if (!Array.isArray(items) || items.length === 0) {

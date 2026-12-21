@@ -25,6 +25,8 @@ import sys
 from pathlib import Path
 
 RE_DAY = re.compile(r"^#\s*AI行业资讯摘要[（(](\d{4}-\d{2}-\d{2})[)）]")
+RE_ITEM_HEADING = re.compile(r"^##\s+资讯\d+\b")
+EDITORIAL_HEADINGS = {"## 今日总结", "## 每日总结", "## 总结报告", "## 编辑社论"}
 RE_TITLE = re.compile(r"^\*\*标题\*\*[：:]\s*(.+)$")
 RE_DATE = re.compile(r"^\*\*发布时间\*\*[：:]\s*(.+)$")
 RE_SUMMARY = re.compile(r"^\*\*摘要\*\*[：:]\s*(.+)$")
@@ -36,6 +38,9 @@ def convert(md_text: str) -> dict:
     day = None
     items = []
     cur = None
+    editorial_lines = []
+    reading_editorial = False
+    seen_item_heading = False
 
     def flush():
         nonlocal cur
@@ -45,6 +50,16 @@ def convert(md_text: str) -> dict:
 
     for line in md_text.splitlines():
         s = line.strip()
+        if s.startswith("## "):
+            reading_editorial = not seen_item_heading and s in EDITORIAL_HEADINGS
+            if reading_editorial:
+                flush()
+                continue
+            if RE_ITEM_HEADING.match(s):
+                seen_item_heading = True
+        if reading_editorial:
+            editorial_lines.append(s)
+            continue
         if not s:
             continue
         m = RE_DAY.match(s)
@@ -86,7 +101,11 @@ def convert(md_text: str) -> dict:
     if day is None:
         day = max((it["date"] for it in items), default=None)
 
-    return {"date": day, "items": items}
+    issue = {"date": day, "items": items}
+    editorial = re.sub(r"\n{3,}", "\n\n", "\n".join(editorial_lines).strip())
+    if editorial:
+        issue["editorial"] = editorial
+    return issue
 
 
 def main() -> int:

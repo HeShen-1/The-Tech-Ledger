@@ -2,7 +2,7 @@ import { kvAvailable, kvGet, kvSet, kvSetAdd, kvSetMembers } from "./kv.ts";
 import type { Signal } from "./types.ts";
 import { getTrending } from "./aggregator.ts";
 import { generateAiSummary, generateAiSummaryFromSummaries, type NewsRef } from "./ai-summary.ts";
-import { getDigest } from "./digest.ts";
+import { getDigest, getDigestEditorialDates } from "./digest.ts";
 
 const REPORT_PREFIX = "report:daily:";
 const WEEKLY_PREFIX = "report:weekly:";
@@ -22,6 +22,15 @@ export interface StoredDailyReport {
   sources: number;
   newsCount?: number;
 }
+
+type DailyReport = (StoredDailyReport & { aiSummary?: string }) | {
+  date: string;
+  snapshotAt: string;
+  signals: [];
+  total: 0;
+  sources: [];
+  aiSummary: string;
+};
 
 export interface StoredRollup {
   signals: Signal[];
@@ -139,14 +148,10 @@ export async function snapshotDaily(
     summary: item.summary,
   }));
 
-  const previous = await kvGet<StoredDailyReport>(REPORT_PREFIX + date);
-  const existingAi = await kvGet<string>(REPORT_PREFIX + date + ":ai");
-  const lastAiAt = await kvGet<string>(REPORT_PREFIX + date + ":ai:time");
-
   // 社论结果如实回报：ok:true 不代表社论生成成功
-  let editorial: "stored" | "skipped" | "failed" | "unset" = !process.env.DEEPSEEK_API_KEY
-    ? "unset"
-    : "skipped";
+  let aiSummary = digest?.editorial ?? null;
+  const canGenerate = Boolean(process.env.DEEPSEEK_API_KEY);
+  let editorial: "stored" | "skipped" | "failed" | "unset" = canGenerate ? "skipped" : "unset";
 
   let overrides: RollupOverrides;
   try {
@@ -157,27 +162,35 @@ export async function snapshotDaily(
       sources: trending.sources?.length ?? 0,
       newsCount: newsRefs?.length ?? 0,
     };
-    await kvSet(REPORT_PREFIX + date, stored, TTL_DAILY);
-
-    let shouldGenerate = !existingAi;
-    if (existingAi && lastAiAt) {
-      const hoursSince = (Date.now() - new Date(lastAiAt).getTime()) / 3_600_000;
-      if (hoursSince > 6) {
-        const previousTop = (previous?.signals ?? []).slice(0, 3).map((s) => s.url).join(",");
-        const currentTop = stored.signals.slice(0, 3).map((s) => s.url).join(",");
-        shouldGenerate = previousTop !== currentTop;
+    let shouldGenerate = false;
+    if (!aiSummary && canGenerate) {
+      const [previous, existingAi, lastAiAt] = await Promise.all([
+        kvGet<StoredDailyReport>(REPORT_PREFIX + date),
+        kvGet<string>(REPORT_PREFIX + date + ":ai"),
+        kvGet<string>(REPORT_PREFIX + date + ":ai:time"),
+      ]);
+      shouldGenerate = !existingAi;
+      if (existingAi && lastAiAt) {
+        const hoursSince = (Date.now() - new Date(lastAiAt).getTime()) / 3_600_000;
+        if (hoursSince > 6) {
+          const previousTop = (previous?.signals ?? []).slice(0, 3).map((s) => s.url).join(",");
+          const currentTop = stored.signals.slice(0, 3).map((s) => s.url).join(",");
+          shouldGenerate = previousTop !== currentTop;
+        }
       }
     }
 
-    let aiSummary: string | null = null;
+    await kvSet(REPORT_PREFIX + date, stored, TTL_DAILY);
     if (shouldGenerate) {
       editorial = "failed";
       aiSummary = await generateAiSummary(stored.signals, "daily", newsRefs);
-      if (aiSummary) {
-        await kvSet(REPORT_PREFIX + date + ":ai", aiSummary, TTL_DAILY);
+    }
+    if (aiSummary) {
+      await kvSet(REPORT_PREFIX + date + ":ai", aiSummary, TTL_DAILY);
+      if (shouldGenerate) {
         await kvSet(REPORT_PREFIX + date + ":ai:time", new Date().toISOString(), 86_400);
-        editorial = "stored";
       }
+      editorial = "stored";
     }
 
     // KV reads can still return pre-publish values, including cached misses.
@@ -222,19 +235,22 @@ export async function snapshotDaily(
 
 /* --------------------------------- readers -------------------------------- */
 
-export async function getDailyReport(date: string): Promise<(StoredDailyReport & { aiSummary?: string }) | null> {
-  if (!(await kvAvailable()) || !isValidDate(date)) return null;
+export async function getDailyReport(date: string): Promise<DailyReport | null> {
+  if (!isValidDate(date)) return null;
+  const editorial = getDigest(date)?.editorial;
   try {
-    const [report, aiSummary] = await Promise.all([
-      kvGet<StoredDailyReport>(REPORT_PREFIX + date),
-      kvGet<string>(REPORT_PREFIX + date + ":ai"),
-    ]);
-    if (!report) return null;
-    return { ...report, aiSummary: aiSummary ?? undefined };
+    if (await kvAvailable()) {
+      const [report, aiSummary] = await Promise.all([
+        kvGet<StoredDailyReport>(REPORT_PREFIX + date),
+        editorial ?? kvGet<string>(REPORT_PREFIX + date + ":ai"),
+      ]);
+      if (report) return { ...report, aiSummary: aiSummary ?? undefined };
+    }
   } catch (error) {
     console.error("[reports] KV getDailyReport failed:", error);
-    return null;
   }
+  if (!editorial) return null;
+  return { date, snapshotAt: `${date}T02:00:00.000Z`, signals: [], total: 0, sources: [], aiSummary: editorial };
 }
 
 async function readReportDates(dates?: string[]): Promise<string[]> {
@@ -242,13 +258,15 @@ async function readReportDates(dates?: string[]): Promise<string[]> {
 }
 
 export async function getReportDates(): Promise<string[]> {
-  if (!(await kvAvailable())) return [];
+  const editorialDates = getDigestEditorialDates();
   try {
-    return await readReportDates();
+    if (await kvAvailable()) {
+      return [...new Set([...await readReportDates(), ...editorialDates])].sort().reverse();
+    }
   } catch (error) {
     console.error("[reports] KV getReportDates failed:", error);
-    return [];
   }
+  return editorialDates;
 }
 
 async function readRollup(key: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
@@ -364,6 +382,7 @@ async function generateRollup(
     return { dates, stored, writtenAt: Date.now() };
   }, deadline - Date.now());
   if (!factual) return { ok: false };
+  if (!process.env.DEEPSEEK_API_KEY) return { ok: true };
 
   try {
     const aiEditorial = await runRollup(async (signal) => {

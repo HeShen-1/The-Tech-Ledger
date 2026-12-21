@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { getAllDigests, getDigest, getDigestDates, getDigestItem } from "../lib/digest.ts";
 import { loadReleases } from "../lib/releases.ts";
 
@@ -52,4 +55,48 @@ test("a malformed on-disk issue is not replaced with a stale bundle", async (t) 
   t.mock.method(fs, "readFileSync", () => "{");
   assert.equal(cold.getDigest("2026-12-20"), null);
   assert.throws(() => loadReleases(), /invalid JSON/);
+});
+
+test("the Markdown converter adds optional editorial paragraphs without changing Digest Items", (t) => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), "ledger-digest-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const input = path.join(root, "digest.md");
+  const date = "2026-12-21";
+  const heading = `# AI行业资讯摘要（${date}）\n\n`;
+  const items = [1, 2].map((n) => `## 资讯${n}
+**标题**：新闻 ${n}
+**发布时间**：${date}
+**摘要**：摘要 ${n}
+**来源**：[来源](https://example.com/news/${n})
+**主题**：llm, agents`).join("\n\n");
+  const convert = (section = "") => {
+    fs.writeFileSync(input, heading + section + items);
+    assert.equal(execFileSync("python3", ["scripts/md2digest.py", input, root, "--print-date"], {
+      encoding: "utf8",
+    }), `${date}\n`);
+    return JSON.parse(fs.readFileSync(path.join(root, "content", "digest", `${date}.json`), "utf8"));
+  };
+
+  const issue = convert();
+  assert.deepEqual(Object.keys(issue), ["date", "items"]);
+  assert.deepEqual(issue.items.map(({ n, title }) => [n, title]), [[1, "新闻 1"], [2, "新闻 2"]]);
+  assert.deepEqual(convert("## 今日总结\n  \n\n"), issue);
+  const editorial = "第一段。\n\n第二段。\n\n- 一条观察\n- 另一条观察";
+  for (const name of ["今日总结", "每日总结", "总结报告", "编辑社论"]) {
+    assert.deepEqual(convert(`## ${name}\n\n  第一段。  \n \n\n 第二段。\n\n- 一条观察\n- 另一条观察\n\n`), {
+      ...issue,
+      editorial,
+    });
+  }
+
+  fs.mkdirSync(path.join(root, "content", "releases"));
+  execFileSync(process.execPath, [path.resolve("scripts/generate-content-bundles.mjs")], { cwd: root });
+  fs.copyFileSync("lib/digest.ts", path.join(root, "lib", "digest.ts"));
+  fs.rmSync(path.join(root, "content", "digest"), { recursive: true });
+  const output = execFileSync(process.execPath, ["--input-type=module", "-e", `
+    import { getDigest, getDigestEditorialDates } from "./lib/digest.ts";
+    const date = process.argv[1];
+    process.stdout.write(JSON.stringify([getDigest(date), getDigestEditorialDates()]));
+  `, date], { cwd: root, encoding: "utf8" });
+  assert.deepEqual(JSON.parse(output), [{ ...issue, editorial }, [date]]);
 });

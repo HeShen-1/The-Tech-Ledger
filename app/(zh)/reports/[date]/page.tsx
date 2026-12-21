@@ -33,7 +33,7 @@ function NewsSection({ date }: { date: string }) {
         <h2 className="font-serif text-2xl font-black text-[#111111]">News Digest</h2>
         <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
           {digest.items.length} 条 ·{" "}
-          <Link href="/news" className="font-bold text-[#111111] hover:text-[#CC0000]">
+          <Link href={`/news?date=${date}`} className="font-bold text-[#111111] hover:text-[#CC0000]">
             全部日报
           </Link>
         </span>
@@ -78,7 +78,7 @@ export default async function DailyReportPage({ params }: { params: Promise<{ da
   const today = utcDateString();
   const isToday = date === today;
   const [report, dates] = await Promise.all([getDailyReport(date), getReportDates()]);
-  // 没有快照的历史日期是软 404：直接 404，而不是拿今天的数据冒充那一天
+  // 历史日期必须有已刊发的社论或快照。
   if (!report && !isToday) notFound();
 
   let live: TrendingResponse | null = null;
@@ -94,22 +94,32 @@ export default async function DailyReportPage({ params }: { params: Promise<{ da
         <p className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">Daily Edition</p>
         <h1 className="mb-2 font-serif text-4xl font-black text-[#111111] sm:text-5xl">{formatted}</h1>
         <p className="mb-10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {report
-            ? `${report.total} signals · Snapshot at ${new Date(report.snapshotAt).toLocaleTimeString("en-US", {
+          {report && report.signals.length === 0 && report.aiSummary
+            ? `每日总结报告 · 刊发日期 ${date}`
+            : report
+              ? `${report.total} signals · Snapshot at ${new Date(report.snapshotAt).toLocaleTimeString("en-US", {
                 hour: "2-digit",
                 minute: "2-digit",
                 timeZone: "UTC",
               })} UTC`
-            : `${live?.total ?? 0} signals · 今日尚未刊发快照`}
+              : `${live?.total ?? 0} signals · 今日尚未刊发快照`}
         </p>
 
         {report?.aiSummary ? (
           <div className="space-y-6 font-body text-base leading-relaxed text-[#525252]">
-            {report.aiSummary.split("\n\n").map((paragraph, index) => (
-              <p key={index}>
-                <ProseLinks text={paragraph} />
-              </p>
-            ))}
+            {report.aiSummary.trim().split(/\r?\n(?:[ \t]*\r?\n)+/).map((paragraph, index) => {
+              const lines = paragraph.split(/\r?\n/);
+              if (lines.every((line) => line.startsWith("- "))) {
+                return (
+                  <ul key={index} className="list-disc space-y-2 pl-6">
+                    {lines.map((line, lineIndex) => (
+                      <li key={lineIndex}><ProseLinks text={line.slice(2)} /></li>
+                    ))}
+                  </ul>
+                );
+              }
+              return <p key={index} className="whitespace-pre-line"><ProseLinks text={paragraph} /></p>;
+            })}
           </div>
         ) : report ? (
           <div className="border border-[#111111] py-16 text-center">

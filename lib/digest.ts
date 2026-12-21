@@ -19,6 +19,7 @@ export interface Digest {
   /** 期数（刊发）日期 YYYY-MM-DD */
   date: string;
   items: DigestItem[];
+  editorial?: string;
 }
 
 const DIGEST_DIR = path.join(process.cwd(), "content", "digest");
@@ -32,9 +33,9 @@ interface DigestArchive {
 let archiveCache: (DigestArchive & { mtimeMs: number }) | null = null;
 
 // Workers have no content directory. Keep the public mutable items array type.
-const bundledDigests: readonly Digest[] = DIGEST_BUNDLE.map(({ date, items }) => ({
-  date,
-  items: [...items],
+const bundledDigests: readonly Digest[] = DIGEST_BUNDLE.map((issue) => ({
+  ...issue,
+  items: [...issue.items],
 }));
 const bundledArchive: DigestArchive = {
   dates: bundledDigests.map((issue) => issue.date),
@@ -90,6 +91,10 @@ function readArchive(): DigestArchive {
 /** 全部期数日期，新→旧 */
 export function getDigestDates(): string[] {
   return [...readArchive().dates];
+}
+
+export function getDigestEditorialDates(): string[] {
+  return readArchive().digests.filter((issue) => issue.editorial?.trim()).map((issue) => issue.date);
 }
 
 export function getDigest(date: string): Digest | null {
