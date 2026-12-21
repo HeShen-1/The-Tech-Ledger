@@ -7,12 +7,21 @@ import { SignalList } from "@/components/signal-list";
 import { getTrending } from "@/lib/aggregator";
 import { getDigest } from "@/lib/digest";
 import { getDailyReport, getReportDates, isValidDate, utcDateString } from "@/lib/reports";
+import type { SourceStatus, TrendingResponse } from "@/lib/types";
 import { getSourceStatuses } from "@/lib/sources";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
-export const metadata: Metadata = { title: "Daily Report — The Tech Ledger" };
+export function generateMetadata({ params }: { params: { date: string } }): Metadata {
+  if (!isValidDate(params.date)) {
+    return { title: "报告未找到 — The Tech Ledger" };
+  }
+  return {
+    title: `${params.date} 报告 — The Tech Ledger`,
+    description: `${params.date} 的每日科技信号快照与 AI 社论报告。`,
+  };
+}
 
 function NewsSection({ date }: { date: string }) {
   const digest = getDigest(date);
@@ -64,15 +73,19 @@ export default async function DailyReportPage({ params }: { params: { date: stri
     timeZone: "UTC",
   });
 
-  const report = await getDailyReport(params.date);
-  const isToday = params.date === utcDateString();
+  const today = utcDateString();
+  const isToday = params.date === today;
+  const [report, dates] = await Promise.all([getDailyReport(params.date), getReportDates()]);
   // 没有快照的历史日期是软 404：直接 404，而不是拿今天的数据冒充那一天
   if (!report && !isToday) notFound();
 
-  const [trending, dates] = await Promise.all([getTrending(), getReportDates()]);
-  // 用本轮真实 runs 映射 Source Desk，避开冷启动时读未写入缓存的竞态。
-  const sources = await getSourceStatuses(trending.sources);
-  const live = report ? null : trending;
+  let live: TrendingResponse | null = null;
+  let sources: SourceStatus[] = [];
+  if (!report && isToday) {
+    // 用本轮真实 runs 映射 Source Desk，避开冷启动时读未写入缓存的竞态。
+    live = await getTrending();
+    sources = await getSourceStatuses(live.sources);
+  }
 
   return (
     <main className="mx-auto max-w-screen-xl px-4 py-28">
@@ -136,7 +149,7 @@ export default async function DailyReportPage({ params }: { params: { date: stri
 
         <section className="mt-14 border-t-2 border-[#111111] pt-6">
           <h2 className="mb-4 font-serif text-2xl font-black text-[#111111]">This Month</h2>
-          <ReportCalendar year={year} month={month - 1} dates={dates} />
+          <ReportCalendar year={year} month={month - 1} dates={dates} today={today} locale="zh" />
         </section>
 
         <Link

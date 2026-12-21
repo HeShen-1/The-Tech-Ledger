@@ -3,12 +3,20 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ProseLinks } from "@/components/prose-links";
 import { ReportCalendar } from "@/components/report-calendar";
-import { getMonthlyReport, getReportDates, isValidMonth } from "@/lib/reports";
+import { getMonthlyReport, getReportDates, isValidMonth, utcDateString } from "@/lib/reports";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
-export const metadata: Metadata = { title: "Monthly Report — The Tech Ledger" };
+export function generateMetadata({ params }: { params: { month: string } }): Metadata {
+  if (!isValidMonth(params.month)) {
+    return { title: "月报未找到 — The Tech Ledger" };
+  }
+  return {
+    title: `${params.month} 月报 — The Tech Ledger`,
+    description: `${params.month}（${monthDisplayName(params.month)}）的每月科技信号综述与趋势回顾。`,
+  };
+}
 
 function monthDisplayName(month: string): string {
   const [year, value] = month.split("-").map(Number);
@@ -77,7 +85,13 @@ export default async function MonthlyReportPage({ params }: { params: { month: s
           </section>
         )}
 
-        <ReportCalendar year={year} month={month - 1} dates={dates} />
+        <ReportCalendar
+          year={year}
+          month={month - 1}
+          dates={dates}
+          today={utcDateString()}
+          locale="zh"
+        />
 
         <Link
           href="/reports"

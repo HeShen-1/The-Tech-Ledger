@@ -21,8 +21,8 @@ import {
   withSelectedSource,
 } from "@/lib/news";
 import { getPageCopy } from "@/lib/page-copy";
-import { buildDigestSearchItems } from "@/lib/search";
 import { rankSearchItems } from "@/lib/search-query";
+import type { DigestSearchItem } from "@/lib/search-types";
 
 export interface NewsPageProps {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -43,6 +43,7 @@ export function newsMetadata(
     title: `${copy.title} — The Tech Ledger`,
     description: copy.metaDescription,
     alternates: bilingualAlternates(locale, "/news", { query: query.toString() }),
+    ...(filters.q.length > 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -185,10 +186,19 @@ export default function NewsArchivePage({
 
   const searchMode = filters.q.length > 0 && missingDate === null;
 
-  // 检索视图：共享索引的 Digest 切片先按日期收窄，再打分；来源选项来自来源筛选之前的命中
+  // 检索视图：服务端保留完整摘要用于全文打分，先按日期收窄再排序；来源选项来自来源筛选之前的命中
   const search = searchMode
     ? (() => {
-        const indexItems = buildDigestSearchItems(digests);
+        const indexItems: DigestSearchItem[] = digests.flatMap((digest) =>
+          digest.items.map((item) => ({
+            kind: "digest" as const,
+            date: digest.date,
+            n: item.n,
+            title: item.title,
+            summary: item.summary,
+            sourceName: item.sourceName,
+          })),
+        );
         const scoped = explicitDate
           ? indexItems.filter((item) => item.date === explicitDate)
           : indexItems;
@@ -275,7 +285,7 @@ export default function NewsArchivePage({
               {fallbackToLatest && (
                 <div className="mb-8 border-y border-[#111111] bg-[#F5F5F5] px-4 py-2">
                   <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#525252]">
-                    <span className="font-bold text-[#CC0000]">Not yet published</span>
+                    <span className="font-bold text-[#CC0000]">{copy.notPublishedBadge}</span>
                     <span className="mx-2" aria-hidden="true">
                       &middot;
                     </span>

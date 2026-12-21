@@ -181,20 +181,14 @@ export default function AboutPage({ locale }: { locale: Locale }) {
         <p className="mb-6 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#CC0000]">
           The Stack
         </p>
-        <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
-          {stackItems.map((item, i) => (
+        <div className="grid gap-0 border-l border-t border-[#111111] sm:grid-cols-2 lg:grid-cols-4">
+          {stackItems.map((item) => (
             <a
               key={item.name}
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group border-[#111111] p-5 transition-[transform,box-shadow] duration-200 hover:bg-[#F5F5F5]
-                ${i % 2 === 0 ? "sm:border-r" : ""}
-                ${i % 4 !== 3 ? "lg:border-r" : ""}
-                border-b border-t border-l
-                ${i % 4 === 0 ? "lg:border-l" : ""}
-                ${i === 0 ? "sm:border-l" : ""}
-              `}
+              className="group border-b border-r border-[#111111] p-5 transition-[transform,box-shadow,background-color] duration-200 hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#111111]"
             >
               <div className="flex items-start justify-between">
                 <h3 className="font-serif text-sm font-black text-[#111111]">{item.name}</h3>

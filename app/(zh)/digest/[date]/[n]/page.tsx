@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { getDigestDates, getDigest, type Digest, type DigestItem } from "@/lib/digest";
+import { getPageCopy } from "@/lib/page-copy";
 
 interface PageProps {
   params: { date: string; n: string };
@@ -30,9 +31,19 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const found = findItem(params.date, Number(params.n));
   if (!found) return { title: "Not Found — The Tech Ledger" };
+  const title = `${found.item.title} — The Tech Ledger News`;
+  const description = found.item.summary.slice(0, 160);
+  const canonical = `/digest/${found.digest.date}/${found.item.n}`;
   return {
-    title: `${found.item.title} — The Tech Ledger News`,
-    description: found.item.summary.slice(0, 160),
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      url: canonical,
+    },
   };
 }
 
@@ -42,6 +53,7 @@ export default async function DigestItemPage({ params }: PageProps) {
   const found = findItem(params.date, n);
   if (!found) notFound();
   const { digest, item } = found;
+  const topicLabels = getPageCopy("zh").system.topicLabels;
 
   const idx = digest.items.findIndex((it) => it.n === n);
   const prev = idx > 0 ? digest.items[idx - 1] : null;
@@ -73,6 +85,19 @@ export default async function DigestItemPage({ params }: PageProps) {
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>
+
+        {item.topics && item.topics.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="话题标签">
+            {item.topics.map((topic) => (
+              <li
+                key={topic}
+                className="border border-[#111111] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#111111]"
+              >
+                {topicLabels[topic] ?? topic}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="mt-8 font-body text-lg leading-loose text-[#333333]">
           {item.summary}
@@ -125,7 +150,7 @@ export default async function DigestItemPage({ params }: PageProps) {
         </nav>
 
         <Link
-          href="/news"
+          href={`/news?date=${digest.date}`}
           className="mt-8 inline-flex min-h-[44px] items-center border border-[#111111] px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] transition-all duration-200 hover:bg-[#111111] hover:text-[#F9F9F7]"
         >
           ← 返回 {digest.date} 期目录

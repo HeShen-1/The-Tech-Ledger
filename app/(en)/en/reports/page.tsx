@@ -11,5 +11,5 @@ export function generateMetadata(): Metadata {
 }
 
 export default function EnglishReportsPage() {
-  return <ReportsPage />;
+  return <ReportsPage locale="en" />;
 }
