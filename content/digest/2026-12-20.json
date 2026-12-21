@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-20",
+  "items": [
+    {
+      "n": 1,
+      "title": "美国参议院通过先进 AI 芯片出口管制法案",
+      "date": "2026-12-20",
+      "summary": "美国参议院当地时间周日凌晨以一致同意程序通过一揽子出口管制法案。参议院银行委员会公布的内容包括限制向受关注国家出口先进人工智能芯片、要求针对芯片转运设置防护措施，以及与盟友协调半导体制造设备出口管制。法案是在相关措施未随国防授权法案获通过后单独推进的，接下来还需美国众议院审议。",
+      "sourceName": "美国参议院银行委员会公告",
+      "sourceUrl": "https://www.banking.senate.gov/newsroom/minority/warren-statement-on-passage-of-export-control-bills/",
+      "topics": [
+        "chips",
+        "policy"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "国家数据局就国家数据基础设施建设行动计划征求意见",
+      "date": "2026-12-20",
+      "summary": "国家数据局综合司发布国家数据基础设施建设行动计划征求意见稿，公开征求意见至十二月二十六日。草案提出，到二〇二八年推进试点并优先覆盖重点行业，到二〇三〇年扩大覆盖范围并推动按需互联。人工智能相关安排包括建设高质量数据集，探索支持动态授权和过程核验的智能体运行框架，以及衔接数据资源与模型训练、推理环境的数据管线。",
+      "sourceName": "国家数据局公告及附件",
+      "sourceUrl": "https://www.nda.gov.cn/sjj/hdjl/yjzq/yjzqform/list/index_pc.html?code=ff808081-a22a1167-01a2-91ce04d0-5e1f",
+      "topics": [
+        "policy",
+        "infra",
+        "agents"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "智谱 SCAIL-2 团队开放角色动画训练数据子集",
+      "date": "2026-12-20",
+      "summary": "智谱参与研发的 SCAIL-2 项目在官方仓库公布 MotionPair-60K 训练数据子集的下载入口。数据卡列出九个压缩包，总体积为 188.04 GiB。样本包括成对动作视频和参考索引标注，用于角色动画、动作迁移等研究。团队将数据限定为学术与非商业研究用途，使用时还须遵守底层视频来源及生成模型的许可条款。",
+      "sourceName": "SCAIL-2 官方仓库发布记录",
+      "sourceUrl": "https://github.com/zai-org/SCAIL-2/commit/35e21b9e7a1aad096b12feb838f374048969e4ee",
+      "topics": [
+        "research"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Xinference 5.1.0 更新多卡缓存与推理调度",
+      "date": "2026-12-20",
+      "summary": "开源模型推理框架 Xinference 发布 5.1.0 版。其 Xavier 组件将多卡缓存共享与预填充、解码之间的交接扩展到受支持的张量并行与流水线并行配置，覆盖部分 vLLM、SGLang 和 TensorRT-LLM 部署。新版调度器可在并发请求之间复用相同前缀和正在执行的预填充工作，并按未缓存输入量和副本负载安排请求，减少重复计算。",
+      "sourceName": "Xinference 5.1.0 官方发行说明",
+      "sourceUrl": "https://github.com/xorbitsai/inference/releases/tag/v5.1.0",
+      "topics": [
+        "infra",
+        "open-source"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Perion 的竞争性报价撤回，Affle 收购案等待表决",
+      "date": "2026-12-20",
+      "summary": "提供人工智能广告投放工具的 Perion 公告，先前提交非约束性竞争报价的第三方已撤回提案，目前没有其他获准继续竞价的交易方。董事会继续建议股东批准与 Affle 子公司于十一月一日签订的合并协议，交易对价为每股 11.70 美元现金。股东大会仍定于十二月三十一日举行，交易还须取得股东和有关监管机构批准，并满足其他交割条件。",
+      "sourceName": "Perion 投资者关系公告",
+      "sourceUrl": "https://perion.com/investors/press/perion-announces-next-steps-in-merger-with-affle/",
+      "topics": [
+        "funding",
+        "apps"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "开源智能体平台 XXL-AI 2.1.0 支持会话图片输入",
+      "date": "2026-12-20",
+      "summary": "开源智能体开发平台 XXL-AI 发布 2.1.0 版，桌面端与云端均可把图片传给支持多模态输入的模型。桌面端将会话步骤改为按需加载，并对较大的本地数据库执行增量空间回收，同时新增可配置模型、术语表和翻译偏好的翻译工具。云端为长任务增加持续活动检测，支持流式对话重连后继续同步，并开放知识库文档的批量选择与上传。",
+      "sourceName": "XXL-AI 2.1.0 官方发行说明",
+      "sourceUrl": "https://github.com/xuxueli/xxl-ai/releases/tag/2.1.0",
+      "topics": [
+        "agents",
+        "open-source"
+      ]
+    }
+  ]
+}
