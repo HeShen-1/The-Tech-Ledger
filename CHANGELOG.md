@@ -4,6 +4,17 @@ All notable changes to The Tech Ledger.
 
 ---
 
+## 2026-12-21 — Open-Source Skeleton Split & README Visual Previews
+
+### Added
+- **Private digest content repository support (`scripts/generate-content-bundles.mjs`, `lib/digest.ts`, `scripts/publish-digest.sh`)** — builds can pull `content/digest/*.json` from an external private GitHub repo via `DIGEST_CONTENT_REPO` + `DIGEST_CONTENT_TOKEN` (failing loudly on upstream error rather than silently downgrading), while falling back cleanly to local sample issues when unset.
+- **README visual previews (`public/screenshots/*.webp`, `README.md`, `README_ZH.md`)** — added four fresh WebP page screenshots (Front Page, Markets, Releases, Reports) and documented private content repo separation.
+
+### Changed
+- **Open-source digest skeleton (`content/digest/`)** — trimmed the public repository's `content/digest/` archive down to two consecutive sample issues (`2026-12-19.json`, `2026-12-20.json`) so the public repo stays lean while production (`news.riverkits.com`) builds the full archive from the private content repository.
+
+---
+
 ## 2026-12-21 — Crisp Market Ticker, Global Near-Real-Time Markets & Bilingual Live Reports
 
 ### Added

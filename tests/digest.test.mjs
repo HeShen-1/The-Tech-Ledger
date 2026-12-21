@@ -11,7 +11,7 @@ test("a cold Digest lookup reads one safe path and a warm lookup reuses the arch
   const read = t.mock.method(fs, "readFileSync");
   assert.equal(getDigest("../markets"), null);
   assert.equal(read.mock.callCount(), 0);
-  const date = "2026-12-17";
+  const date = "2026-12-19";
   assert.equal(getDigest(date)?.date, date);
   assert.equal(read.mock.callCount(), 1);
   const issue = getAllDigests().find((digest) => digest.date === date);

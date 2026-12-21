@@ -82,7 +82,7 @@ npm run dev
 
 1. 在私有仓库维护 `content/digest/YYYY-MM-DD.json` 和 `content/topics.json`；
 2. 在 Cloudflare Workers Builds 环境变量中配置 `DIGEST_CONTENT_REPO` 与 `DIGEST_CONTENT_TOKEN`；
-3. `prebuild` 阶段的 `scripts/generate-content-bundles.mjs` 会自动拉取私有仓库全量日报打包；未配置该变量时（如开源用户本地开发或 Fork），自动使用仓库内的本地 `content/digest/` 示例数据。
+3. `prebuild` 阶段的 `scripts/generate-content-bundles.mjs` 会自动拉取私有仓库全量日报打包；未配置该变量时（如开源用户本地开发或 Fork），自动使用公开仓库 `content/digest/` 内保留的 2 期示例日报。
 
 ## 常用命令
 

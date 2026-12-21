@@ -90,3 +90,6 @@ writeBundle(
   "releases-bundle.ts",
   `export const RELEASES_BUNDLE = ${JSON.stringify(releases, null, 2)} as const;\n`,
 );
+console.log(
+  `[bundles] digests=${digests.length} (source=${digestSource}), releases=${releases.length}`,
+);

@@ -215,10 +215,13 @@ test("month-end Monday rollups use fresh publish data when KV reads remain stale
 test("the report index is sorted newest first and filters invalid dates", async (t) => {
   const { getReportDates, getDailyReport, stored } = await mockPublish(t, { mockLegacyDigest: false });
   const snapshotOnlyDate = "2099-06-01";
-  stored.set("report:dates", [previousDate, snapshotOnlyDate, date, previousDate, "2026-11-31"]);
+  const digestDates = getDigestDates();
+  const sampleOlder = digestDates[1] ?? previousDate;
+  const sampleNewer = digestDates[0] ?? date;
+  stored.set("report:dates", [sampleOlder, snapshotOnlyDate, sampleNewer, sampleOlder, "2026-11-31"]);
   stored.set("report:daily:" + snapshotOnlyDate, report);
   stored.set("report:daily:" + snapshotOnlyDate + ":ai", "stored editorial");
-  assert.deepEqual(await getReportDates(), [snapshotOnlyDate, ...getDigestDates()]);
+  assert.deepEqual(await getReportDates(), [snapshotOnlyDate, ...digestDates]);
   assert.deepEqual(await getDailyReport(snapshotOnlyDate), { ...report, aiSummary: "stored editorial" });
 });
 
