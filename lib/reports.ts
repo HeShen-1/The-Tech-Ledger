@@ -30,6 +30,7 @@ export interface StoredRollup {
   snapshotAt: string;
   week?: string;
   month?: string;
+  aiEditorial?: string | null;
 }
 
 /* ---------------------------------- dates --------------------------------- */
@@ -181,25 +182,28 @@ export async function snapshotDaily(
   const day = parseUtcDate(date);
   const monthEnd = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 0));
   const monthly = utcDateString(monthEnd) === date;
+  let ok = true;
   if (day.getUTCDay() === 1) {
     try {
       // The monthly synthesis reads weekly summaries. Run in order and share the remaining time.
       const week = isoWeekKey(new Date(day.getTime() - 7 * MS_DAY));
-      const remaining = deadline - Date.now();
-      await runRollup((signal) => generateWeeklyReport(week, signal), monthly ? remaining / 2 : remaining);
+      const weeklyDeadline = monthly ? (deadline + Date.now()) / 2 : deadline;
+      await generateWeeklyReport(week, weeklyDeadline);
     } catch (error) {
       console.error("[reports] 周报生成失败:", error);
+      ok = false;
     }
   }
   if (monthly) {
     try {
-      await runRollup((signal) => generateMonthlyReport(monthOf(date), signal), deadline - Date.now());
+      await generateMonthlyReport(monthOf(date), deadline);
     } catch (error) {
       console.error("[reports] 月报生成失败:", error);
+      ok = false;
     }
   }
 
-  return { ok: true, key: date, digestFound, editorial };
+  return { ok, key: date, digestFound, editorial };
 }
 
 /* --------------------------------- readers -------------------------------- */
@@ -219,32 +223,41 @@ export async function getDailyReport(date: string): Promise<(StoredDailyReport &
   }
 }
 
+async function readReportDates(): Promise<string[]> {
+  const raw = (await kv.smembers(DATES_KEY)) as unknown;
+  // 兼容两种返回形态：数组，或某些版本返回的 Set
+  const list = Array.isArray(raw)
+    ? (raw as string[])
+    : raw && typeof raw === "object" && Symbol.iterator in raw
+      ? Array.from(raw as Iterable<string>)
+      : [];
+  return list.filter(isValidDate).sort().reverse();
+}
+
 export async function getReportDates(): Promise<string[]> {
   if (!kvAvailable()) return [];
   try {
-    const raw = (await kv.smembers(DATES_KEY)) as unknown;
-    // 兼容两种返回形态：数组，或某些版本返回的 Set
-    const list = Array.isArray(raw)
-      ? (raw as string[])
-      : raw && typeof raw === "object" && Symbol.iterator in raw
-        ? Array.from(raw as Iterable<string>)
-        : [];
-    return list.filter(isValidDate).sort().reverse();
+    return await readReportDates();
   } catch (error) {
     console.error("[reports] KV getReportDates failed:", error);
     return [];
   }
 }
 
+async function readRollup(key: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
+  const report = await kv.get<StoredRollup>(key);
+  if (!report) return null;
+  // Older snapshots stored their editorials under a separate key.
+  const aiSummary = report.aiEditorial === undefined
+    ? await kv.get<string>(key + ":ai")
+    : report.aiEditorial;
+  return { ...report, aiSummary: aiSummary ?? undefined };
+}
+
 export async function getWeeklyReport(week: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
   if (!kvAvailable() || !isValidWeek(week)) return null;
   try {
-    const [report, aiSummary] = await Promise.all([
-      kv.get<StoredRollup>(WEEKLY_PREFIX + week),
-      kv.get<string>(WEEKLY_PREFIX + week + ":ai"),
-    ]);
-    if (!report) return null;
-    return { ...report, aiSummary: aiSummary ?? undefined };
+    return await readRollup(WEEKLY_PREFIX + week);
   } catch (error) {
     console.error("[reports] KV getWeeklyReport failed:", error);
     return null;
@@ -254,12 +267,7 @@ export async function getWeeklyReport(week: string): Promise<(StoredRollup & { a
 export async function getMonthlyReport(month: string): Promise<(StoredRollup & { aiSummary?: string }) | null> {
   if (!kvAvailable() || !isValidMonth(month)) return null;
   try {
-    const [report, aiSummary] = await Promise.all([
-      kv.get<StoredRollup>(MONTHLY_PREFIX + month),
-      kv.get<string>(MONTHLY_PREFIX + month + ":ai"),
-    ]);
-    if (!report) return null;
-    return { ...report, aiSummary: aiSummary ?? undefined };
+    return await readRollup(MONTHLY_PREFIX + month);
   } catch (error) {
     console.error("[reports] KV getMonthlyReport failed:", error);
     return null;
@@ -268,10 +276,10 @@ export async function getMonthlyReport(month: string): Promise<(StoredRollup & {
 
 /* -------------------------------- rollups --------------------------------- */
 
-async function runRollup(
-  generate: (signal: AbortSignal) => Promise<{ ok: boolean }>,
+async function runRollup<T>(
+  work: (signal: AbortSignal) => Promise<T>,
   remainingMs: number,
-): Promise<void> {
+): Promise<T> {
   if (remainingMs <= 0) throw new Error("Snapshot time budget exhausted");
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -282,7 +290,7 @@ async function runRollup(
     }, remainingMs);
   });
   try {
-    await Promise.race([generate(controller.signal), timeout]);
+    return await Promise.race([work(controller.signal), timeout]);
   } finally {
     clearTimeout(timer);
   }
@@ -290,86 +298,68 @@ async function runRollup(
 
 export async function generateWeeklyReport(
   week = isoWeekKey(),
-  signal?: AbortSignal,
+  deadline = Date.now() + SNAPSHOT_WORK_MS,
 ): Promise<{ ok: boolean }> {
   if (!kvAvailable() || !isValidWeek(week)) return { ok: false };
-  try {
-    const dates = (await getReportDates()).filter((date) => isoWeekKey(parseUtcDate(date)) === week);
-    if (dates.length === 0) return { ok: false };
-
-    const [reports, summaries] = await Promise.all([
-      Promise.all(dates.map((date) => kv.get<StoredDailyReport>(REPORT_PREFIX + date))),
-      Promise.all(dates.map((date) => kv.get<string>(REPORT_PREFIX + date + ":ai"))),
-    ]);
-
-    const signals = uniqueSignals(reports.flatMap((report) => report?.signals ?? [])).slice(0, 20);
-    const dailySummaries = summaries
-      .map((text, index) => (text ? `[${dates[index]}] ${text.slice(0, 500)}` : null))
-      .filter((text): text is string => Boolean(text));
-
-    const aiSummary =
-      dailySummaries.length > 0
-        ? await generateAiSummaryFromSummaries(dailySummaries, "weekly", signal)
-        : null;
-
-    if (signal?.aborted) return { ok: false };
-    const stored: StoredRollup = {
-      signals,
-      days: dates.length,
-      snapshotAt: new Date().toISOString(),
-      week,
-    };
-    await kv.set(WEEKLY_PREFIX + week, stored, { ex: TTL_ROLLUP });
-    if (aiSummary) {
-      await kv.set(WEEKLY_PREFIX + week + ":ai", aiSummary, { ex: TTL_ROLLUP });
-    }
-    return { ok: true };
-  } catch (error) {
-    console.error("[reports] generateWeeklyReport failed:", error);
-    return { ok: false };
-  }
+  return generateRollup("weekly", week, deadline);
 }
 
 export async function generateMonthlyReport(
   month = monthOf(utcDateString()),
-  signal?: AbortSignal,
+  deadline = Date.now() + SNAPSHOT_WORK_MS,
 ): Promise<{ ok: boolean }> {
   if (!kvAvailable() || !isValidMonth(month)) return { ok: false };
-  try {
-    const dates = (await getReportDates()).filter((date) => monthOf(date) === month);
-    if (dates.length === 0) return { ok: false };
+  return generateRollup("monthly", month, deadline);
+}
 
+async function generateRollup(
+  period: "weekly" | "monthly",
+  id: string,
+  deadline: number,
+): Promise<{ ok: boolean }> {
+  const key = (period === "weekly" ? WEEKLY_PREFIX : MONTHLY_PREFIX) + id;
+  const factual = await runRollup(async (signal) => {
+    const dates = (await readReportDates()).filter((date) =>
+      period === "weekly" ? isoWeekKey(parseUtcDate(date)) === id : monthOf(date) === id,
+    );
+    if (dates.length === 0) return null;
+    signal.throwIfAborted();
     const reports = await Promise.all(
       dates.map((date) => kv.get<StoredDailyReport>(REPORT_PREFIX + date)),
     );
-    const signals = uniqueSignals(reports.flatMap((report) => report?.signals ?? [])).slice(0, 20);
-
-    const weeks = Array.from(new Set(dates.map((date) => isoWeekKey(parseUtcDate(date)))));
-    const weeklySummaries = (
-      await Promise.all(weeks.map((week) => kv.get<string>(WEEKLY_PREFIX + week + ":ai")))
-    )
-      .map((text, index) => (text ? `[Week ${weeks[index]}] ${text.slice(0, 500)}` : null))
-      .filter((text): text is string => Boolean(text));
-
-    const aiSummary =
-      weeklySummaries.length > 0
-        ? await generateAiSummaryFromSummaries(weeklySummaries, "monthly", signal)
-        : null;
-
-    if (signal?.aborted) return { ok: false };
     const stored: StoredRollup = {
-      signals,
+      signals: uniqueSignals(reports.flatMap((report) => report?.signals ?? [])).slice(0, 20),
       days: dates.length,
       snapshotAt: new Date().toISOString(),
-      month,
+      ...(period === "weekly" ? { week: id } : { month: id }),
+      aiEditorial: null,
     };
-    await kv.set(MONTHLY_PREFIX + month, stored, { ex: TTL_ROLLUP });
-    if (aiSummary) {
-      await kv.set(MONTHLY_PREFIX + month + ":ai", aiSummary, { ex: TTL_ROLLUP });
-    }
-    return { ok: true };
+    signal.throwIfAborted();
+    await kv.set(key, stored, { ex: TTL_ROLLUP });
+    return { dates, stored };
+  }, deadline - Date.now());
+  if (!factual) return { ok: false };
+
+  try {
+    await runRollup(async (signal) => {
+      const labels = period === "weekly"
+        ? factual.dates
+        : Array.from(new Set(factual.dates.map((date) => isoWeekKey(parseUtcDate(date)))));
+      const summaries = await Promise.all(labels.map(async (label) => {
+        const text = period === "weekly"
+          ? await kv.get<string>(REPORT_PREFIX + label + ":ai")
+          : (await readRollup(WEEKLY_PREFIX + label))?.aiSummary;
+        return text ? `[${period === "monthly" ? "Week " : ""}${label}] ${text.slice(0, 500)}` : null;
+      }));
+      const inputs = summaries.filter((text): text is string => text !== null);
+      if (inputs.length === 0) return;
+
+      const aiEditorial = await generateAiSummaryFromSummaries(inputs, period, signal);
+      signal.throwIfAborted();
+      if (aiEditorial) await kv.set(key, { ...factual.stored, aiEditorial }, { ex: TTL_ROLLUP });
+    }, deadline - Date.now());
   } catch (error) {
-    console.error("[reports] generateMonthlyReport failed:", error);
-    return { ok: false };
+    console.error(`[reports] ${period} editorial failed:`, error);
   }
+  return { ok: true };
 }

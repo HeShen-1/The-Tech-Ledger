@@ -105,6 +105,8 @@ export interface MarketsResponse {
   hot: MarketHotName[];
   updatedAt: string;
   healthy: boolean;
+  stale?: boolean;
+  partial?: boolean;
   attribution: LocalizedText;
   disclaimer: LocalizedText;
 }

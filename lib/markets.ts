@@ -35,6 +35,11 @@ interface MarketsConfig {
 }
 
 const config = marketsConfig as MarketsConfig;
+const indexCodes = config.indexCodes.map((id) => id.split(".")[1]);
+
+function hasCompleteQuotes(indices: MarketIndexQuote[]): boolean {
+  return indexCodes.every((code) => indices.some((quote) => quote.code === code));
+}
 
 const EASTMONEY_FIELDS = "f2,f3,f4,f12,f14";
 
@@ -77,10 +82,11 @@ async function buildMarkets(): Promise<MarketsResponse> {
 
   const indices = indexResult.status === "fulfilled" ? indexResult.value : [];
   const hot = hotResult.status === "fulfilled" ? hotResult.value : [];
-  const healthy = indices.length > 0 || hot.length > 0;
-  if (!healthy) {
+  const hasRows = indices.length > 0 || hot.length > 0;
+  const healthy = hasCompleteQuotes(indices) && hot.length > 0;
+  if (!hasRows) {
     const lastGood = await getLastGoodMarkets();
-    if (lastGood) return lastGood;
+    if (lastGood) return { ...lastGood, healthy: false, partial: false, stale: true };
   }
 
   const response: MarketsResponse = {
@@ -88,12 +94,14 @@ async function buildMarkets(): Promise<MarketsResponse> {
     hot,
     updatedAt: new Date().toISOString(),
     healthy,
+    partial: hasRows && !healthy,
+    stale: false,
     attribution: config.attribution,
     disclaimer: config.disclaimer,
   };
 
   // A partial response can render but must retry the missing feed next time.
-  if (indices.length === config.indexCodes.length && hot.length > 0) {
+  if (healthy) {
     await Promise.all([setCachedMarkets(response), setLastGoodMarkets(response)]);
   }
   return response;
@@ -103,6 +111,11 @@ const coldPath = createSingleFlight<MarketsResponse>();
 
 export async function getMarkets(): Promise<MarketsResponse> {
   const cached = await getCachedMarkets();
-  if (cached?.healthy) return cached;
+  if (
+    cached?.healthy && !cached.stale && !cached.partial &&
+    hasCompleteQuotes(cached.indices) && cached.hot.length > 0
+  ) {
+    return cached;
+  }
   return coldPath(buildMarkets);
 }

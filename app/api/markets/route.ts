@@ -11,14 +11,17 @@ export async function GET() {
     const data = await getMarkets();
     return NextResponse.json(data, {
       headers: {
-        "Cache-Control": data.healthy
-          ? "public, s-maxage=60, stale-while-revalidate=300"
-          : "no-store",
+        "Cache-Control": !data.healthy || data.stale || data.partial
+          ? "no-store"
+          : "public, s-maxage=60, stale-while-revalidate=300",
       },
     });
   } catch (error) {
     console.error("[api/markets] Failed:", error);
-    return NextResponse.json({ error: "Failed to fetch markets" }, { status: 503 });
+    return NextResponse.json(
+      { error: "Failed to fetch markets" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }
 

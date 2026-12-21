@@ -2,9 +2,11 @@
 
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
+import { MarketCaptureTime } from "@/components/market-ticker";
+import { MarketIndexQuotes } from "@/components/markets-strip";
 import { formatHeat, formatSignedPercent, moveColor } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import type { SignalsTabsCopy } from "@/lib/page-copy";
+import { getPageCopy, type SignalsTabsCopy } from "@/lib/page-copy";
 import { SOURCE_ORDER } from "@/lib/sources/definitions";
 import type { MarketsResponse, Signal, SourceKey } from "@/lib/types";
 
@@ -145,16 +147,28 @@ export function SignalsTabs({
         >
           {copy.marketsHeading}
         </h3>
+        {markets.stale && <MarketCaptureTime updatedAt={markets.updatedAt} locale={locale} />}
         <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#737373]">
-          {markets.healthy ? `${markets.hot.length} ${copy.marketCountLabel}` : "—"}
+          {markets.hot.length > 0 ? `${markets.hot.length} ${copy.marketCountLabel}` : "—"}
         </span>
       </div>
 
-      {!markets.healthy || markets.hot.length === 0 ? (
+      {markets.indices.length > 0 && (
+        <div className="mb-3 border border-[#111111] p-4">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#737373]">
+            {getPageCopy(locale).markets.indicesHeading}
+          </p>
+          <MarketIndexQuotes indices={markets.indices} />
+        </div>
+      )}
+
+      {markets.indices.length === 0 && markets.hot.length === 0 && (
         <p className="border border-[#111111] px-4 py-8 font-body text-sm italic text-[#737373]">
           {copy.marketsUnavailable}
         </p>
-      ) : (
+      )}
+
+      {markets.hot.length > 0 && (
         <div className="overflow-x-auto border border-[#111111]">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>

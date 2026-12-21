@@ -29,37 +29,61 @@ test("Markets retries partial feeds, falls back only on total failure and caches
     return Response.json(payload);
   });
 
-  assert.equal((await getMarkets()).healthy, false);
+  const flags = ({ healthy, partial, stale }) => ({ healthy, partial, stale });
+  const partial = { healthy: false, partial: true, stale: false };
+  const fresh = { healthy: true, partial: false, stale: false };
+
+  const unavailable = await getMarkets();
+  assert.deepEqual(flags(unavailable), { healthy: false, partial: false, stale: false });
+  assert.deepEqual(unavailable.indices, []);
+  assert.deepEqual(unavailable.hot, []);
+  assert.equal(await getCachedMarkets(), null);
+  assert.equal(await getLastGoodMarkets(), null);
+
   indices = json("eastmoney-indices.json");
   const quotes = await getMarkets();
-  assert.equal(quotes.healthy, true);
+  assert.deepEqual(flags(quotes), partial);
   assert.equal(quotes.indices.length, config.indexCodes.length);
   assert.equal(quotes.hot.length, 0);
+  assert.equal(await getCachedMarkets(), null);
   assert.equal(await getLastGoodMarkets(), null);
 
   hot = json("ths-hot-list.json");
   const previous = {
-    ...quotes,
+    indices: quotes.indices,
+    attribution: quotes.attribution,
+    disclaimer: quotes.disclaimer,
+    healthy: true,
     updatedAt: "2026-10-01T00:00:00.000Z",
     hot: parseThsHotList(hot, config.conceptAllowList, config.hotLimit),
   };
   await setLastGoodMarkets(previous);
   indices.data.diff.pop();
-  assert.equal((await getMarkets()).indices.length, 2);
+  const incompleteQuotes = await getMarkets();
+  assert.equal(incompleteQuotes.indices.length, 2);
+  assert.deepEqual(incompleteQuotes.hot, previous.hot);
+  assert.deepEqual(flags(incompleteQuotes), partial);
   assert.equal(await getCachedMarkets(), null);
+  assert.deepEqual(await getLastGoodMarkets(), previous);
+
   indices = null;
   const names = await getMarkets();
-  assert.equal(names.healthy, true);
+  assert.deepEqual(flags(names), partial);
   assert.equal(names.indices.length, 0);
   assert.deepEqual(names.hot, previous.hot);
-  hot = null;
-  assert.deepEqual(await getMarkets(), previous);
   assert.equal(await getCachedMarkets(), null);
+  assert.deepEqual(await getLastGoodMarkets(), previous);
+
+  hot = null;
+  assert.deepEqual(await getMarkets(), { ...previous, healthy: false, partial: false, stale: true });
+  assert.equal(await getCachedMarkets(), null);
+  assert.deepEqual(await getLastGoodMarkets(), previous);
 
   indices = json("eastmoney-indices.json");
   hot = json("ths-hot-list.json");
   const [complete, concurrent] = await Promise.all([getMarkets(), getMarkets()]);
   assert.equal(concurrent, complete);
+  assert.deepEqual(flags(complete), fresh);
   assert.notEqual(complete.updatedAt, previous.updatedAt);
   assert.deepEqual(await getLastGoodMarkets(), complete);
   assert.deepEqual(await getCachedMarkets(), complete);
