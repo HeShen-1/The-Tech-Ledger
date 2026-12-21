@@ -15,12 +15,13 @@ export function aboutMetadata(locale: Locale): Metadata {
 }
 
 const stackItems = [
-  { name: "Next.js 14", role: "Framework — SSR, API Routes, App Router", url: "https://nextjs.org" },
+  { name: "Next.js 16", role: "Framework — SSR, API Routes, App Router", url: "https://nextjs.org" },
   { name: "Tailwind CSS", role: "Styling — utility-first design tokens", url: "https://tailwindcss.com" },
   { name: "Framer Motion", role: "Animation — staggered entry, spring physics", url: "https://framer.com/motion" },
-  { name: "Vercel KV", role: "Caching — hourly Wire and Markets windows", url: "https://vercel.com/docs/storage/vercel-kv" },
+  { name: "Cloudflare Workers", role: "Runtime — edge SSR and API routes via OpenNext", url: "https://workers.cloudflare.com" },
+  { name: "Cloudflare Workers KV", role: "Caching — hourly Wire and Markets windows", url: "https://developers.cloudflare.com/kv/" },
   { name: "DeepSeek", role: "Editorial — daily, weekly and monthly reports", url: "https://www.deepseek.com" },
-  { name: "Public endpoints", role: "Data — GitHub, arXiv, Hugging Face, THS, Eastmoney", url: "https://the-tech-ledger.vercel.app/api" },
+  { name: "Public endpoints", role: "Data — GitHub, arXiv, Hugging Face, THS, Eastmoney", url: "https://news.riverkits.com/api" },
   { name: "Lucide", role: "Icons — sharp, minimal, consistent", url: "https://lucide.dev" },
 ];
 
@@ -171,7 +172,7 @@ export default function AboutPage({ locale }: { locale: Locale }) {
           <p className="font-body text-sm leading-relaxed text-[#525252]">
             Duplicate stories across sources are merged by URL normalization and title similarity. Results are ranked
             by a composite score with exponential time decay — fresher signals surface to the top. The Wire and Markets
-            are cached in Vercel KV on an hourly UTC window, so upstreams are hit once an hour while repeat visits stay instant.
+            are cached in Cloudflare Workers KV on an hourly UTC window, so upstreams are hit once an hour while repeat visits stay instant.
           </p>
         </div>
       </section>

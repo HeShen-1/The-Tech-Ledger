@@ -7,7 +7,7 @@
 /** Vercel 函数默认 10s；三个来源并行跑，留出解析与排版的余量。 */
 const REQUEST_TIMEOUT_MS = 7000;
 
-const USER_AGENT = "The-Tech-Ledger/1.0 (+https://the-tech-ledger.vercel.app)";
+const USER_AGENT = "The-Tech-Ledger/1.0 (+https://news.riverkits.com)";
 
 /**
  * Fetch and read the body under one timeout. The timer must cover the body

@@ -3,7 +3,7 @@ import { getAllDigests } from "@/lib/digest";
 export const runtime = "nodejs";
 export const dynamic = "force-static";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://the-tech-ledger.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://news.riverkits.com";
 
 function esc(s: string): string {
   return s

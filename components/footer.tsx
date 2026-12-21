@@ -57,12 +57,12 @@ export function Footer({ locale }: { locale: Locale }) {
                 ))}
                 <li>
                   <a
-                    href="https://vercel.com"
+                    href="https://workers.cloudflare.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     className={linkClass}
                   >
-                    {footer.vercel}
+                    {footer.cloudflare}
                   </a>
                 </li>
               </ul>

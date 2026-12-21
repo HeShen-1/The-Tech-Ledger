@@ -27,7 +27,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           set -euo pipefail
-          SITE="${SITE_URL:-https://the-tech-ledger.vercel.app}"
+          SITE="${SITE_URL:-https://news.riverkits.com}"
           if [ -z "${CRON_SECRET:-}" ]; then
             echo "缺少仓库 secret CRON_SECRET" >&2
             exit 1

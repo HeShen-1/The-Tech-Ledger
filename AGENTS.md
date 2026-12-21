@@ -2,9 +2,9 @@
 
 Agent-facing contract for **The Tech Ledger** — a daily technology ledger styled as a digital broadsheet: one broadsheet **Front Page** built from the day's **Digest Issue**, **The Wire** of ranked **Signals**, **Markets** context, a curated **Model Releases** archive, and one editorial **Report** per **Publish**.
 
-- **Live:** https://the-tech-ledger.vercel.app
-- **Stack:** Next.js 14 (App Router) · React 18 · TypeScript 5 (strict) · Tailwind CSS 3.4 · Framer Motion 11 · Upstash Redis via `@vercel/kv`
-- **Deploy target:** Vercel Hobby (no cron; reports are publish-triggered)
+- **Live:** https://news.riverkits.com
+- **Stack:** Next.js 16 (App Router) · React 19 · TypeScript 5 (strict) · Tailwind CSS 3.4 · Framer Motion 11 · Cloudflare Workers (@opennextjs/cloudflare) · Workers KV (LEDGER_KV)
+- **Deploy target:** Cloudflare Workers (Workers Builds on main, custom domain news.riverkits.com)
 
 Read this file before changing code. It records only what you cannot infer from the source: design law, caching invariants, the two data pipelines, and the bilingual mirror.
 
@@ -16,7 +16,7 @@ cp .env.example .env.local   # fill in keys; the site still renders without them
 npm run dev                  # http://localhost:3000
 
 npm run build                # production build: all Digest Item SSG pages + static chrome
-npm run lint                 # next lint
+npm run lint                 # eslint app components lib proxy.ts
 npm test                     # parser / market / wire / release / search / i18n tests
 npm run validate:digest      # validate content/digest/*.json schema & topics
 npm run validate:releases    # validate content/releases/*.json dataset
@@ -71,13 +71,13 @@ Static page (hourly ISR) → getTrending() (lib/aggregator)
 
 The seven invariants that keep this cheap and honest — do not break them:
 
-1. **Hourly cache key** `trending:hourly:v3:YYYY-MM-DDTHH`, TTL = seconds until the next UTC hour (floored at 1s). Markets use `markets:hourly:v1:YYYY-MM-DDTHH`. Manual refresh via the `x-refresh-token` header (`?refresh=` still accepted).
+1. **Hourly cache key** `trending:hourly:v3:YYYY-MM-DDTHH`, TTL = seconds until the next UTC hour (floored at 60s for Cloudflare Workers KV's minimum TTL). Markets use `markets:hourly:v1:YYYY-MM-DDTHH`. Manual refresh via the `x-refresh-token` header (`?refresh=` still accepted).
 2. **In-flight dedup**: concurrent cold-cache requests share one upstream fetch and one build.
 3. **Never cache an empty or failed result.** When every Source fails, return the non-expiring `trending:last:v3` payload with `stale: true`; an unhealthy Markets fetch is never cached. A bad hour must not freeze the site.
 4. **Per-Source normalisation**: each Source is ranked 0–1 within itself before cross-Source comparison, then multiplied by its half-life decay.
-5. **`kvAvailable()` guard**: one shared check accepting `KV_REST_API_*` or `KV_URL`; every KV call is guarded.
+5. **`kvAvailable()` guard**: one shared check for the Cloudflare Workers `LEDGER_KV` binding (with an in-memory fallback when absent); every KV call is guarded.
 6. **UTC everywhere**: hour keys, TTLs and report dates use UTC, never server-local time.
-7. **KV reads bypass the Data Cache.** `@vercel/kv` issues its REST calls through `fetch` with `cache: "default"`, and Next's Data Cache survives a deployment, so an early empty read can stick forever. Every route or page that reads KV sets `fetchCache = "force-no-store"`.
+7. **KV reads bypass the Data Cache.** Cloudflare Workers KV (`LEDGER_KV`) and Next's Data Cache can otherwise retain stale reads across deployments, so every route or page that reads KV sets `fetchCache = "force-no-store"`.
 
 Per-Source half-life used by the decay function (`score × exp(-ageHours / halfLife)`):
 
@@ -106,7 +106,7 @@ The Front Page does not show the raw top 30: `selectEditionSignals()` interleave
 - Read by `lib/digest.ts` (`getDigest`, `getDigestDates`, `getAllDigests`, `getDigestItem`), consumed by `/news`, `/digest/[date]/[n]`, `/feed/digest.xml`, the Front Page, and the editorial report generator.
 - Published by `scripts/publish-digest.sh` → `scripts/md2digest.py` (markdown → JSON → commit → push). The automation commits as `ai-news-agent` with message `news: digest YYYY-MM-DD` at ~10:00 Asia/Shanghai. Never hand-edit an already-published issue.
 - Validated by `scripts/validate-digests.mjs` against `docs/digest-contract.md` (filename/date agreement, contiguous `n`, required fields, absolute URLs, canonical formatting, known Topics from `content/topics.json`, append-only history).
-- `next.config.mjs` lists `content/digest/**` in `outputFileTracingIncludes` for every route that reads it at runtime — without it the serverless bundle loses the archive.
+- `scripts/generate-content-bundles.mjs` generates `lib/generated/` bundles so the Cloudflare Worker runtime can read `content/digest/**` and `content/releases/**` without filesystem access (alongside `outputFileTracingIncludes` in `next.config.mjs`).
 
 ### Model Releases
 
@@ -122,7 +122,7 @@ A **Report** is created by the **Publish** of that day's digest, not by a platfo
 
 ### Bilingual chrome
 
-Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `middleware.ts` validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are. The Reports, About and API prose bodies stay English on both editions by design; only their chrome and metadata are localized.
+Chinese is the default edition at the unprefixed URLs; English is additive under `/en` for the seven mirrored routes. `lib/i18n.ts` owns the mapping (`MIRRORED_BASES`, `counterpartHref`, `preferenceTarget`), `lib/chrome.ts` owns nav/footer/search copy, `lib/page-copy.ts` owns page copy, and `lib/hreflang.ts` emits `zh-CN` / `en` / `x-default` alternates plus a self-canonical. `proxy.ts` validates Report date/week/month parameters before render (so invalid paths are real 404s) and redirects a mirrored route only when the `ledger-lang` cookie says so — there is no first-visit browser-language redirect. Content (Digest Items, market rows, Reports, each Release's other-language note) is **not** translated; chrome and metadata are. The Reports, About and API prose bodies stay English on both editions by design; only their chrome and metadata are localized.
 
 ## Repository map
 
@@ -145,7 +145,7 @@ lib/
   markets/parsers.ts Pure market parsers (fixture-tested)
   http.ts            Shared upstream User-Agent, timeout and fetch helpers
   single-flight.ts   One cold-path build per feed, shared by concurrent requests
-  cache.ts           Vercel KV wrappers, all kvAvailable-guarded
+  cache.ts           Cloudflare Workers KV (LEDGER_KV) wrappers, all kvAvailable-guarded
   dedup.ts           URL normalisation + title similarity
   wire.ts            Front-page Signal interleaving
   ai-summary.ts      DeepSeek editorial generation
@@ -163,7 +163,7 @@ lib/
   news.ts            /news pure logic (filters, issue maths, result grouping)
   types.ts           Shared interfaces
   startup.ts         Startup validation for placeholder keys
-scripts/             Digest publishing + dataset validation (validate-digests, validate-releases)
+scripts/             Digest publishing, dataset validation (validate-digests, validate-releases), and Worker content bundles (generate-content-bundles)
 content/digest/      Published digest issues (append-only)
 content/releases/    Curated Model Releases dataset, one file per year
 content/markets.json Concept allow-list + bilingual Markets legal copy
@@ -174,7 +174,7 @@ docs/agents/         Issue tracker + domain-doc conventions for engineering skil
 docs/adr/            Decision records — read before changing architecture
 GLOSSARY.md          Domain vocabulary — use these terms
 .agents/skills/      Vendored agent skills (see Skills below)
-middleware.ts        Report-path 404s + remembered-locale redirects
+proxy.ts             Report-path 404s + remembered-locale redirects
 ```
 
 ## Conventions
@@ -249,7 +249,7 @@ Adapted for **The Tech Ledger** so the main session stays lean and high-leverage
 ### 3. Delivery, cleanup & preview gate
 
 - **Merge & cleanup**: after merging child worktrees into `main`, remove each child worktree and local branch immediately (`orca worktree rm --environment local --worktree "path:<dir>" --delete-branch`).
-- **No silent push**: never `git push` to `origin/main` (which deploys Vercel production) until the user reviews the local preview and explicitly approves.
+- **No silent push**: never `git push` to `origin/main` (which deploys Cloudflare Workers production) until the user reviews the local preview and explicitly approves.
 - **Sync changelog**: record shipped user-facing changes in `CHANGELOG.md`.
 - **Standard command**:
 
@@ -264,7 +264,7 @@ node scripts/dispatch-worker.mjs --lane backend|frontend|review \
 ## Automation you must not disturb
 
 - Digest commits arrive through a PR: `scripts/publish-digest.sh` pushes `digest/<date>`, `CI` validates schema and topics, and `digest-auto-merge` squash-merges it. Never push a digest straight to `main`.
-- A **Report** is created by `report-on-publish.yml`, which calls `POST /api/reports/snapshot` with `Authorization: Bearer $CRON_SECRET` after a digest lands on `main`. There is no Vercel cron.
+- A **Report** is created by `report-on-publish.yml`, which calls `POST /api/reports/snapshot` with `Authorization: Bearer $CRON_SECRET` after a digest lands on `main`. There is no platform cron.
 - `.ai-news-github-token`, `.env.local` and `CRON_SECRET` are secrets. Never commit, print, or inline them.
 
 ## Skills
