@@ -9,6 +9,7 @@ import {
   countReleasesByLab,
   filterReleasesByLab,
   getLab,
+  getLabLabel,
   groupReleasesByYear,
   isLabId,
   releaseYear,
@@ -79,11 +80,13 @@ function formatMonthStamp(date: string, locale: Locale): string {
 function LabIconRail({
   labCounts,
   activeLab,
+  locale,
   copy,
   onSelect,
 }: {
   labCounts: readonly { lab: LabDefinition; count: number }[];
   activeLab: LabId | null;
+  locale: Locale;
   copy: ReleasesTimelineCopy;
   onSelect: (next: LabId | null) => void;
 }) {
@@ -179,6 +182,7 @@ function LabIconRail({
     >
       {labCounts.map(({ lab: item, count }) => {
         const isActive = activeLab === item.id;
+        const displayName = getLabLabel(item, locale, item.name);
         return (
           <button
             key={`${duplicate ? "dup-" : ""}${item.id}`}
@@ -187,10 +191,10 @@ function LabIconRail({
             tabIndex={duplicate ? -1 : undefined}
             aria-hidden={duplicate || undefined}
             aria-pressed={isActive}
-            aria-label={`${item.name} (${count})`}
-            title={`${item.name} · ${count}`}
+            aria-label={`${displayName} (${count})`}
+            title={`${displayName} · ${count}`}
             onClick={() => onSelect(isActive ? null : item.id)}
-            className={`group/lab relative flex h-[54px] w-[62px] shrink-0 flex-col items-center justify-center border transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111] ${
+            className={`group/lab relative flex h-[54px] w-[72px] shrink-0 flex-col items-center justify-center border transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111] ${
               isActive
                 ? "border-[#111111] bg-[#F5F5F5] shadow-[3px_3px_0_0_#111111]"
                 : "border-transparent bg-transparent hover:border-[#111111] hover:bg-[#F5F5F5]"
@@ -211,8 +215,8 @@ function LabIconRail({
             >
               <LabIcon lab={item.id} className="h-6 w-6" />
             </span>
-            <span className="mt-1 max-w-[56px] truncate font-mono text-[8px] font-bold uppercase tracking-[0.05em] text-[#525252] transition-colors duration-150 group-hover/lab:text-[#111111]">
-              {item.name}
+            <span className="mt-1 max-w-[66px] truncate font-mono text-[8px] font-bold uppercase tracking-[0.04em] text-[#525252] transition-colors duration-150 group-hover/lab:text-[#111111]">
+              {displayName}
             </span>
             {isActive && (
               <span
@@ -310,6 +314,7 @@ function ReleaseRow({
   isLastOverall: boolean;
 }) {
   const lab = getLab(entry.lab);
+  const labName = getLabLabel(lab, locale, entry.lab);
   const host = announcementHost(entry.officialUrl);
   const monthStamp = isNewMonth ? formatMonthStamp(entry.date, locale) : "";
 
@@ -344,7 +349,7 @@ function ReleaseRow({
           <span className="inline-flex opacity-70 grayscale transition-[filter,opacity] duration-150 group-hover:opacity-100 group-hover:grayscale-0 group-target:opacity-100 group-target:grayscale-0">
             <LabIcon lab={entry.lab} className="h-3.5 w-3.5" />
           </span>
-          <span className="truncate">{lab?.name ?? entry.lab}</span>
+          <span className="truncate">{labName}</span>
         </span>
       </div>
 
@@ -387,7 +392,7 @@ function ReleaseRow({
             <span aria-hidden="true">&middot;</span>
             <span className="inline-flex items-center gap-1">
               <LabIcon lab={entry.lab} className="h-3.5 w-3.5" />
-              <span>{lab?.name ?? entry.lab}</span>
+              <span>{labName}</span>
             </span>
           </div>
 
@@ -646,6 +651,7 @@ export default function ReleasesTimeline({
         <LabIconRail
           labCounts={labCounts}
           activeLab={lab}
+          locale={locale}
           copy={copy}
           onSelect={selectLab}
         />
@@ -697,7 +703,7 @@ export default function ReleasesTimeline({
           <div className="flex items-center gap-2 text-[10px] text-[#525252]">
             <span className="inline-flex items-center gap-1.5">
               <LabIcon lab={lab} className="h-3.5 w-3.5" />
-              <strong className="font-bold text-[#111111]">{activeLab.name}</strong>
+              <strong className="font-bold text-[#111111]">{getLabLabel(activeLab, locale, activeLab.name)}</strong>
             </span>
             <button
               type="button"

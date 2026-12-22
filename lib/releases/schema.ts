@@ -33,6 +33,7 @@ export type ReleaseType = (typeof RELEASE_TYPES)[number];
 export interface ReleaseLab {
   readonly id: string;
   readonly name: string;
+  readonly nameZh?: string;
   readonly region: "global" | "china";
 }
 
@@ -56,22 +57,22 @@ export const LABS = [
   { id: "microsoft", name: "Microsoft", region: "global" },
   { id: "nvidia", name: "NVIDIA", region: "global" },
   { id: "amazon", name: "Amazon", region: "global" },
-  { id: "alibaba", name: "Alibaba", region: "china" },
+  { id: "alibaba", name: "Alibaba", nameZh: "阿里 · 通义", region: "china" },
   { id: "deepseek", name: "DeepSeek", region: "china" },
-  { id: "moonshot", name: "Moonshot AI", region: "china" },
-  { id: "zhipu", name: "Zhipu AI", region: "china" },
+  { id: "moonshot", name: "Moonshot AI", nameZh: "Kimi · 月之暗面", region: "china" },
+  { id: "zhipu", name: "Zhipu AI", nameZh: "智谱 · Z.ai", region: "china" },
   { id: "minimax", name: "MiniMax", region: "china" },
-  { id: "baidu", name: "Baidu", region: "china" },
-  { id: "bytedance", name: "ByteDance", region: "china" },
-  { id: "tencent", name: "Tencent", region: "china" },
-  { id: "01ai", name: "01.AI", region: "china" },
-  { id: "baichuan", name: "Baichuan AI", region: "china" },
-  { id: "stepfun", name: "StepFun", region: "china" },
-  { id: "iflytek", name: "iFlytek", region: "china" },
-  { id: "huawei", name: "Huawei", region: "china" },
-  { id: "shanghai-ai-lab", name: "Shanghai AI Lab", region: "china" },
-  { id: "openbmb", name: "OpenBMB", region: "china" },
-  { id: "kuaishou", name: "Kuaishou", region: "china" },
+  { id: "baidu", name: "Baidu", nameZh: "百度 · 文心", region: "china" },
+  { id: "bytedance", name: "ByteDance", nameZh: "字节 · Seed", region: "china" },
+  { id: "tencent", name: "Tencent", nameZh: "腾讯 · 混元", region: "china" },
+  { id: "01ai", name: "01.AI", nameZh: "零一万物", region: "china" },
+  { id: "baichuan", name: "Baichuan AI", nameZh: "百川智能", region: "china" },
+  { id: "stepfun", name: "StepFun", nameZh: "阶跃星辰", region: "china" },
+  { id: "iflytek", name: "iFlytek", nameZh: "讯飞 · 星火", region: "china" },
+  { id: "huawei", name: "Huawei", nameZh: "华为 · 盘古", region: "china" },
+  { id: "shanghai-ai-lab", name: "Shanghai AI Lab", nameZh: "上海 AI Lab", region: "china" },
+  { id: "openbmb", name: "OpenBMB", nameZh: "面壁智能", region: "china" },
+  { id: "kuaishou", name: "Kuaishou", nameZh: "快手 · 可灵", region: "china" },
 ] as const satisfies readonly ReleaseLab[];
 
 export type LabId = (typeof LABS)[number]["id"];
@@ -83,6 +84,11 @@ const LAB_BY_ID = new Map<string, ReleaseLab>(LABS.map((lab) => [lab.id, lab]));
 
 export function getLab(id: string): ReleaseLab | undefined {
   return LAB_BY_ID.get(id);
+}
+
+export function getLabLabel(lab: ReleaseLab | undefined, locale: "zh" | "en", fallback = ""): string {
+  if (!lab) return fallback;
+  return locale === "zh" ? (lab.nameZh ?? lab.name) : lab.name;
 }
 
 export function isLabId(value: unknown): value is LabId {

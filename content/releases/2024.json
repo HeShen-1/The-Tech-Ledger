@@ -14,6 +14,19 @@
     }
   },
   {
+    "slug": "2024-12-16-google-veo-2",
+    "date": "2024-12-16",
+    "lab": "google",
+    "model": "Veo 2",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/google-labs/video-image-generation-update-december-2024/",
+    "note": {
+      "zh": "Google DeepMind 二代视频生成模型，支持最高 4K 分辨率输出并显著提升物理规律与镜头语言理解。",
+      "en": "Google DeepMind's second-generation video model supporting up to 4K resolution with stronger physical realism and cinematography."
+    }
+  },
+  {
     "slug": "2024-12-13-cohere-command-r7b",
     "date": "2024-12-13",
     "lab": "cohere",
@@ -52,6 +65,33 @@
     "note": {
       "zh": "Google 发布的 Gemini 2.0 Flash 实验版多模态模型，支持原生工具调用与实时多模态输入。",
       "en": "Google's experimental Gemini 2.0 Flash multimodal model supports native tool use and real-time multimodal input."
+    }
+  },
+  {
+    "slug": "2024-12-06-meta-llama-3-3-70b",
+    "date": "2024-12-06",
+    "lab": "meta",
+    "model": "Llama 3.3 70B",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "70B",
+    "officialUrl": "https://www.llama.com/docs/model-cards-and-prompt-formats/llama3_3/",
+    "note": {
+      "zh": "Meta 开源的 70B 纯文本指令模型，以更低部署成本在多语言、代码与推理任务上接近 Llama 3.1 405B。",
+      "en": "Meta's 70B open-weight text model delivering near-405B quality across multilingual, coding, and reasoning tasks at lower inference cost."
+    }
+  },
+  {
+    "slug": "2024-12-05-openai-o1",
+    "date": "2024-12-05",
+    "lab": "openai",
+    "model": "OpenAI o1",
+    "type": "reasoning",
+    "openWeights": false,
+    "officialUrl": "https://openai.com/index/o1-and-new-tools-for-developers/",
+    "note": {
+      "zh": "OpenAI 正式发布的 o1 完整推理模型，支持图像输入、结构化输出与函数调用，替代预览版上线。",
+      "en": "OpenAI's full o1 reasoning release graduating from preview with image input, structured outputs, and function calling."
     }
   },
   {
@@ -109,6 +149,20 @@
     }
   },
   {
+    "slug": "2024-11-18-mistral-pixtral-large",
+    "date": "2024-11-18",
+    "lab": "mistral",
+    "model": "Pixtral Large",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "124B",
+    "officialUrl": "https://mistral.ai/news/pixtral-large/",
+    "note": {
+      "zh": "Mistral 开源的 124B 多模态旗舰模型，具备 128K 上下文与高分辨率文档、图表视觉理解能力。",
+      "en": "Mistral's 124B open-weight multimodal flagship combining a 128K context window with high-resolution document and chart understanding."
+    }
+  },
+  {
     "slug": "2024-11-12-alibaba-qwen2-5-coder",
     "date": "2024-11-12",
     "lab": "alibaba",
@@ -137,6 +191,20 @@
     }
   },
   {
+    "slug": "2024-10-24-cohere-aya-expanse",
+    "date": "2024-10-24",
+    "lab": "cohere",
+    "model": "Aya Expanse",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "32B",
+    "officialUrl": "https://docs.cohere.com/docs/aya-expanse",
+    "note": {
+      "zh": "Cohere 开源的多语言模型系列（8B 与 32B），针对全球 23 种主要语言进行专门对齐与优化。",
+      "en": "Cohere's open-weight multilingual family in 8B and 32B sizes specifically aligned across 23 global languages."
+    }
+  },
+  {
     "slug": "2024-10-22-stability-stable-diffusion-3-5",
     "date": "2024-10-22",
     "lab": "stability",
@@ -161,6 +229,32 @@
     "note": {
       "zh": "Anthropic 升级版 Claude 3.5 Sonnet，首次在公测中提供可操作电脑界面的 computer use 能力。",
       "en": "Anthropic's upgraded Claude 3.5 Sonnet introduced computer use in public beta, letting the model operate desktop interfaces."
+    }
+  },
+  {
+    "slug": "2024-10-22-anthropic-claude-3-5-haiku",
+    "date": "2024-10-22",
+    "lab": "anthropic",
+    "model": "Claude 3.5 Haiku",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/claude/haiku",
+    "note": {
+      "zh": "Anthropic 轻量高速档位升级，在保持 Haiku 延迟与价格的同时，多项编码与指令指标追平 Claude 3 Opus。",
+      "en": "Anthropic's fast, low-cost tier upgrade matching Claude 3 Opus across coding and instruction benchmarks at Haiku speed."
+    }
+  },
+  {
+    "slug": "2024-10-16-01ai-yi-lightning",
+    "date": "2024-10-16",
+    "lab": "01ai",
+    "model": "Yi-Lightning",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.01.ai/about.html",
+    "note": {
+      "zh": "零一万物发布的 MoE 旗舰模型，强调高速推理与低成本 API 服务，在盲测榜跻身前列。",
+      "en": "01.AI's flagship Mixture-of-Experts API model built for fast inference and low-cost enterprise deployment."
     }
   },
   {
@@ -327,6 +421,19 @@
     }
   },
   {
+    "slug": "2024-06-27-iflytek-spark-v4-0",
+    "date": "2024-06-27",
+    "lab": "iflytek",
+    "model": "Spark V4.0",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.businesswire.com/news/home/20240701256959/en/iFLYTEK-Unveils-Spark-V4.0-at-MWC-Shanghai-Leading-the-Next-AI-Wave",
+    "note": {
+      "zh": "科大讯飞基于全国产万卡算力训练的星火 4.0，重点提升中文复杂推理、长文本与语音交互表现。",
+      "en": "iFlytek's Spark V4.0 trained on domestic compute clusters, upgrading Chinese reasoning, long-text comprehension, and voice interaction."
+    }
+  },
+  {
     "slug": "2024-06-27-google-gemma-2",
     "date": "2024-06-27",
     "lab": "google",
@@ -338,6 +445,19 @@
     "note": {
       "zh": "Google 开源的 Gemma 2 系列，提供 9B 与 27B 两种尺寸，采用与 Gemini 同源的技术。",
       "en": "Google's open Gemma 2 family offers 9B and 27B sizes built with technology derived from Gemini."
+    }
+  },
+  {
+    "slug": "2024-06-21-huawei-pangu-5-0",
+    "date": "2024-06-21",
+    "lab": "huawei",
+    "model": "Pangu 5.0",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://www.huawei.com/en/media-center/transform/15-5/04-building-large-ai-models-best-suited-to-industry-needs",
+    "note": {
+      "zh": "华为云在开发者大会发布的盘古 5.0 全系列行业大模型，覆盖十亿到万亿参数并升级多模态与时空推演能力。",
+      "en": "Huawei Cloud's Pangu 5.0 industrial model series spanning billion- to trillion-scale tiers with multimodal and spatio-temporal reasoning."
     }
   },
   {
@@ -379,6 +499,20 @@
     "note": {
       "zh": "阿里开源的 Qwen2 系列，覆盖 0.5B 至 72B 五种尺寸，其中 72B 版本支持 128K 上下文。",
       "en": "Alibaba's open Qwen2 family spans five sizes from 0.5B to 72B, with the 72B model supporting 128K context."
+    }
+  },
+  {
+    "slug": "2024-05-29-mistral-codestral",
+    "date": "2024-05-29",
+    "lab": "mistral",
+    "model": "Codestral",
+    "type": "code",
+    "openWeights": true,
+    "parameters": "22B",
+    "officialUrl": "https://mistral.ai/news/codestral/",
+    "note": {
+      "zh": "Mistral 首款专用代码生成模型，22B 参数覆盖 80 余种编程语言并支持中间填充补全。",
+      "en": "Mistral's first dedicated 22B code generation model supporting 80+ programming languages and fill-in-the-middle completion."
     }
   },
   {
@@ -476,6 +610,19 @@
     }
   },
   {
+    "slug": "2024-04-12-xai-grok-1-5v",
+    "date": "2024-04-12",
+    "lab": "xai",
+    "model": "Grok-1.5V",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://x.ai/news/grok-1.5v",
+    "note": {
+      "zh": "xAI 首款多模态视觉模型，能够理解文档、图表、截图与现实空间场景。",
+      "en": "xAI's first multimodal model capable of processing documents, diagrams, screenshots, and real-world spatial scenes."
+    }
+  },
+  {
     "slug": "2024-04-04-cohere-command-r-plus",
     "date": "2024-04-04",
     "lab": "cohere",
@@ -490,6 +637,19 @@
     }
   },
   {
+    "slug": "2024-03-28-xai-grok-1-5",
+    "date": "2024-03-28",
+    "lab": "xai",
+    "model": "Grok-1.5",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://x.ai/news/grok-1.5",
+    "note": {
+      "zh": "xAI 推出支持 128K 长上下文的迭代模型，重点强化数学推理与代码生成表现。",
+      "en": "xAI's updated model expanding context length to 128K tokens with stronger math reasoning and coding performance."
+    }
+  },
+  {
     "slug": "2024-03-17-xai-grok-1",
     "date": "2024-03-17",
     "lab": "xai",
@@ -501,6 +661,20 @@
     "note": {
       "zh": "xAI 公开 Grok-1 的权重与网络架构，这是一个 314B 参数的专家混合基础模型。",
       "en": "xAI released the weights and architecture of Grok-1, a 314B-parameter mixture-of-experts base model."
+    }
+  },
+  {
+    "slug": "2024-03-11-cohere-command-r",
+    "date": "2024-03-11",
+    "lab": "cohere",
+    "model": "Command R",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "35B",
+    "officialUrl": "https://docs.cohere.com/docs/command-r",
+    "note": {
+      "zh": "Cohere 面向企业检索增强（RAG）与多语言工具调用推出的 35B 模型，支持 128K 上下文。",
+      "en": "Cohere's 35B model built for enterprise retrieval-augmented generation and multilingual tool use with a 128K context window."
     }
   },
   {
@@ -567,6 +741,20 @@
     "note": {
       "zh": "Google 发布 Gemini 1.5 Pro，采用专家混合架构，具备一百万词元上下文窗口。",
       "en": "Google's Gemini 1.5 Pro uses a mixture-of-experts architecture and supports a one-million-token context window."
+    }
+  },
+  {
+    "slug": "2024-02-04-alibaba-qwen1-5",
+    "date": "2024-02-04",
+    "lab": "alibaba",
+    "model": "Qwen1.5",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "72B",
+    "officialUrl": "https://qwenlm.github.io/blog/qwen1.5/",
+    "note": {
+      "zh": "阿里通义千问 1.5 开源系列，覆盖 0.5B 至 72B 多档尺寸并原生支持 32K 上下文与多语言能力。",
+      "en": "Alibaba's Qwen1.5 open-weight family spanning 0.5B to 72B parameters with native 32K context and broader multilingual support."
     }
   },
   {

@@ -68,6 +68,19 @@
     }
   },
   {
+    "slug": "2023-11-21-anthropic-claude-2-1",
+    "date": "2023-11-21",
+    "lab": "anthropic",
+    "model": "Claude 2.1",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/news/claude-2-1",
+    "note": {
+      "zh": "Anthropic 将上下文窗口扩展至 200K token，大幅降低幻觉率并首次引入测试版工具调用能力。",
+      "en": "Anthropic's update expanding context to 200K tokens, cutting hallucination rates, and introducing beta tool use."
+    }
+  },
+  {
     "slug": "2023-11-06-openai-gpt-4-turbo",
     "date": "2023-11-06",
     "lab": "openai",
@@ -92,6 +105,19 @@
     "note": {
       "zh": "智谱 AI 推出的第三代基座大模型及开源对话模型 ChatGLM3-6B，首次支持代码解释器等工具调用能力。",
       "en": "Zhipu AI's third-generation foundation model, with the open ChatGLM3-6B chat model adding tool use such as a code interpreter."
+    }
+  },
+  {
+    "slug": "2023-10-17-baidu-ernie-4-0",
+    "date": "2023-10-17",
+    "lab": "baidu",
+    "model": "ERNIE 4.0",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.prnewswire.com/news-releases/baidu-launches-ernie-4-0-foundation-model-leading-a-new-wave-of-ai-native-applications-301958681.html",
+    "note": {
+      "zh": "百度在世界大会发布的文心 4.0 基础模型，全面升级理解、生成、逻辑与记忆四项核心能力。",
+      "en": "Baidu's flagship foundation model unveiled at Baidu World 2023, upgrading comprehension, generation, logic, and memory."
     }
   },
   {
@@ -159,6 +185,34 @@
     "note": {
       "zh": "腾讯在数字生态大会上发布的自研混元大模型，参数规模超千亿，通过腾讯云对外提供服务。",
       "en": "Tencent's proprietary Hunyuan foundation model, with over 100 billion parameters, offered through Tencent Cloud."
+    }
+  },
+  {
+    "slug": "2023-09-06-baichuan-baichuan-2",
+    "date": "2023-09-06",
+    "lab": "baichuan",
+    "model": "Baichuan 2",
+    "type": "llm",
+    "openWeights": true,
+    "parameters": "13B",
+    "officialUrl": "https://cdn.baichuan-ai.com/paper/Baichuan2-technical-report.pdf",
+    "note": {
+      "zh": "百川智能开源的第二代中英文大模型，提供 7B 与 13B 权重，基于 2.6 万亿 token 语料训练。",
+      "en": "Baichuan AI's second-generation open-weight bilingual models in 7B and 13B sizes trained on 2.6 trillion tokens."
+    }
+  },
+  {
+    "slug": "2023-08-24-meta-code-llama",
+    "date": "2023-08-24",
+    "lab": "meta",
+    "model": "Code Llama",
+    "type": "code",
+    "openWeights": true,
+    "parameters": "34B",
+    "officialUrl": "https://ai.meta.com/blog/code-llama-large-language-model-coding/",
+    "note": {
+      "zh": "Meta 基于 Llama 2 开源的代码生成模型系列，提供 7B、13B、34B 规模并支持长上下文与代码补全。",
+      "en": "Meta's open-weight coding model family built on Llama 2 in 7B, 13B, and 34B sizes with infilling and long-context support."
     }
   },
   {
@@ -305,6 +359,19 @@
     "note": {
       "zh": "阿里云发布的大语言模型通义千问，具备中英文能力，并率先接入钉钉与天猫精灵等业务。",
       "en": "Alibaba Cloud's Tongyi Qianwen language model, with Chinese and English ability, first deployed in DingTalk and Tmall Genie."
+    }
+  },
+  {
+    "slug": "2023-03-16-baidu-ernie-bot",
+    "date": "2023-03-16",
+    "lab": "baidu",
+    "model": "ERNIE Bot",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.prnewswire.com/news-releases/baidu-unveils-ernie-bot-the-latest-generative-ai-mastering-chinese-language-and-multi-modal-generation-301774240.html",
+    "note": {
+      "zh": "百度发布的首代对话式大模型产品「文心一言」，覆盖中文创作、逻辑推理与基础多模态生成。",
+      "en": "Baidu's first-generation conversational model (Wenxin Yiyan), covering Chinese writing, reasoning, and early multimodal output."
     }
   },
   {

@@ -4,6 +4,18 @@ All notable changes to The Tech Ledger.
 
 ---
 
+## 2026-12-22 — Full 27-Lab Model Releases Census (256), Updated Lab Branding & Bilingual About Page
+
+### Added
+- **68 verified Model Releases across all 27 labs (`content/releases/2023.json`–`2026.json`)** — expanded the curated archive from 188 to 256 entries covering all 27 tracked global and Chinese labs (bringing `01.AI` and `Baichuan AI` online for the first time), adding verified official announcements across Zhipu AI (`GLM-4.6V` → `GLM-5.4`, `GLM-Image`), Baidu ERNIE (`ERNIE Bot` → `ERNIE 5.5 Flash`), Tencent Hunyuan (`Hunyuan3D 2.0`, `Hunyuan-TurboS`, `HunyuanImage 3.0`, `HunyuanVideo 1.5`), OpenAI (`o1`, `o3-mini`, `GPT-4.5`, `o4-mini`, `GPT-5.2`), Anthropic (`Claude 2.1`, `3.5 Haiku`, `Sonnet 4`, `Opus 4.1`), Google (`Veo 2`, `Gemini 2.0 Pro`), Meta (`Code Llama`, `Llama 3.3 70B`, `Llama 4 Maverick`), Mistral (`Codestral`, `Pixtral Large`, `Small 3.1`, `Devstral`, `Large 3`), xAI (`Grok-1.5/1.5V`, `4.1`, `4.1 Fast`), Cohere (`Command R`, `Aya Expanse`, `Command A Vision`), Microsoft (`Phi-4-multimodal`), NVIDIA (`Cosmos`), Amazon (`Nova 2`, `Nova 2 Omni`), Alibaba (`Qwen1.5`, `Wan2.1`, `QwQ-32B`, `Qwen2.5-Omni`), DeepSeek (`V3.2`), ByteDance (`Seed 2.0`, `Seedance 2.0`), Kuaishou (`Kling 2.1`, `2.5 Turbo`, `3.0`), MiniMax (`MiniMax-01`, `Speech-02`, `Hailuo 02`), StepFun (`Step 3.5 Flash`), Huawei (`Pangu 5.0`), iFlytek (`Spark V4.0`), and Shanghai AI Lab (`InternLM3`).
+- **Bilingual Chinese lab display labels (`lib/releases/schema.ts`, `components/releases-timeline.tsx`)** — added `nameZh` + `getLabLabel()` so the Chinese `/releases` edition shows instantly recognizable lab/brand pairings (`百度 · 文心`, `腾讯 · 混元`, `智谱 · Z.ai`, `阿里 · 通义`, `字节 · Seed`, `快手 · 可灵`, etc.) while keeping stable English `lab` IDs and URLs.
+- **Full Chinese editorial `/about` page (`components/pages/about-page.tsx`, `lib/page-copy.ts`)** — localized all six sections of `/about` with natural Chinese broadsheet editorial prose (removing the English drop-cap on CJK), while keeping `/en/about` in English and updating outdated Markets (`Eastmoney` → `Tencent Finance`) and GitHub open-source references on both locales.
+
+### Changed
+- **Updated official lab SVG icons (`public/lab-icons/zhipu.svg`, `public/lab-icons/baidu.svg`)** — switched Zhipu AI to its current `Z` (Z.ai) emblem and Baidu to the official ERNIE / Wenxin emblem to match Tencent Hunyuan.
+
+---
+
 ## 2026-12-21 — Open-Source Skeleton Split & README Visual Previews
 
 ### Added

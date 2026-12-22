@@ -251,6 +251,50 @@ export interface SystemCopy {
   topicLabels: Record<string, string>;
 }
 
+export interface AboutCopy {
+  mastheadEyebrow: string;
+  title: string;
+  tagline: string;
+  established: string;
+  brandEyebrow: string;
+  brandHeadlineLine1: string;
+  brandHeadlineLine2: string;
+  brandItalicSecondLine: boolean;
+  brandLead: string;
+  ctaToday: string;
+  ctaArchive: string;
+  ctaReports: string;
+  briefHeading: string;
+  briefRows: ReadonlyArray<readonly [string, string]>;
+  missionEyebrow: string;
+  missionDropCap?: string;
+  missionLead: string;
+  missionParagraph2Prefix: string;
+  missionParagraph2Strong: string;
+  missionParagraph2Suffix: string;
+  missionParagraph3: string;
+  howEyebrow: string;
+  howIntro: string;
+  howStepPrefix: string;
+  howSteps: ReadonlyArray<{ step: string; title: string; desc: string }>;
+  howDivider: string;
+  howFootnote: string;
+  stackEyebrow: string;
+  stackItems: ReadonlyArray<{ name: string; role: string; url: string }>;
+  editionEyebrow: string;
+  editionVol: string;
+  editionVolRest: string;
+  editionPublisherLabel: string;
+  editionPublisherValue: string;
+  editionEditorLabel: string;
+  editionEditorValue: string;
+  editionSourcePrefix: string;
+  editionSourceLinkLabel: string;
+  editionSourceSuffix: string;
+  editionDesignNote: string;
+  backCta: string;
+}
+
 export interface PageCopy {
   insideIndex: InsideIndexCopy;
   frontPage: FrontPageCopy;
@@ -260,6 +304,7 @@ export interface PageCopy {
   releases: ReleasesCopy;
   signals: SignalsCopy;
   reports: ReportsCopy;
+  about: AboutCopy;
   system: SystemCopy;
   reportsMeta: MetaCopy;
   aboutMeta: MetaCopy;
@@ -541,6 +586,86 @@ const zh: PageCopy = {
     todayLiveHeading: (date) => `今日实时报告 — ${date}`,
     calendarPrevAria: "上一个月",
     calendarNextAria: "下一个月",
+  },
+  about: {
+    mastheadEyebrow: "报头说明",
+    title: "关于 The Tech Ledger",
+    tagline: "「只印值得留意的科技情报。」",
+    established: "创刊于 2026 年 6 月 · 数字版",
+    brandEyebrow: "办报定位",
+    brandHeadlineLine1: "每日一版，",
+    brandHeadlineLine2: "日日校订。",
+    brandItalicSecondLine: false,
+    brandLead:
+      "The Tech Ledger 是一份面向 AI 与软件工程领域的每日数字报纸：头版汇集当日精选 AI 行业日报、实时开源与论文信号、全球 AI 科技市场行情与模型发布年表，并随每日刊发留存报告归档。每条内容都注明日期与原始来源，几分钟就能读完当天真正值得关注的变化。",
+    ctaToday: "查看今日头版 →",
+    ctaArchive: "浏览日报归档",
+    ctaReports: "打开每日报告",
+    briefHeading: "简明档案",
+    briefRows: [
+      ["刊期", "每日一版"],
+      ["行业日报", "每日精选一期，附原始链接"],
+      ["模型年表", "2022 年至今，官方公告校订"],
+      ["市场行情", "中港美核心指数与 AI 科技股"],
+      ["版本", "Vol. I · 数字版"],
+    ],
+    missionEyebrow: "办报初衷",
+    missionLead:
+      "技术圈每天都在加速。GitHub 上不断涌现新仓库，Hugging Face 榜单频繁更替，arXiv 论文持续刷屏。想跟上节奏，往往要在十几个标签页之间来回切换，却依然容易漏掉真正重要的进展。",
+    missionParagraph2Prefix: "",
+    missionParagraph2Strong: "The Tech Ledger",
+    missionParagraph2Suffix:
+      " 把这些分散的动态收拢到一张报纸版面上：一边是每日校订的 AI 行业日报与模型发布年表，另一边是每小时自动更新的开源项目、学术论文与全球科技市场行情，按主次层次排好版，打开就能读。",
+    missionParagraph3:
+      "这个站点本身也是一份完全开源的全栈工程实践——从上游抓取、边缘缓存到排版系统均托管在 GitHub，既是每天顺手翻阅的情报台，也是持续演进的代码样本。",
+    howEyebrow: "运作方式",
+    howIntro:
+      "站点由实时信号与结构化归档两条管线驱动：实时信号每小时并行读取三个无需 API Key 的公开数据源，全球行情在开盘时段按 3 分钟窗口刷新，日报与模型年表则在构建期完成校验与打包。",
+    howStepPrefix: "步骤",
+    howSteps: [
+      {
+        step: "01",
+        title: "采集",
+        desc: "分别解析 GitHub Trending 页面、arXiv Atom 接口与 Hugging Face 模型榜，并接入腾讯财经与同花顺公开行情。",
+      },
+      {
+        step: "02",
+        title: "排序",
+        desc: "按 URL 归一化与标题相似度去重，各来源先内部归一化，再结合半衰期时间衰减计算跨源综合分。",
+      },
+      {
+        step: "03",
+        title: "刊发",
+        desc: "头版汇总当日日报、精选信号与市场概览；每日新日报合并后自动触发站点重建并留存当日报告快照。",
+      },
+    ],
+    howDivider: "去重与边缘缓存",
+    howFootnote:
+      "实时信号按 UTC 整点窗口缓存在 Cloudflare Workers KV 中，行情在开盘时段缩短至 3 分钟、休市延长至 30 分钟；若上游短暂异常，页面会回退至最近一次健康快照，绝不将空结果写入缓存。",
+    stackEyebrow: "技术栈",
+    stackItems: [
+      { name: "Next.js 16", role: "框架 — App Router、SSR 与静态生成", url: "https://nextjs.org" },
+      { name: "Tailwind CSS", role: "样式 — 报纸设计令牌与网格系统", url: "https://tailwindcss.com" },
+      { name: "Framer Motion", role: "动效 — 轻量进场与滚动联动", url: "https://framer.com/motion" },
+      { name: "Cloudflare Workers", role: "运行时 — 基于 OpenNext 的边缘 SSR 与 API", url: "https://workers.cloudflare.com" },
+      { name: "Cloudflare Workers KV", role: "缓存 — 信号整点窗口与行情时段缓存", url: "https://developers.cloudflare.com/kv/" },
+      { name: "DeepSeek", role: "综述 — 周报与月报汇总生成", url: "https://www.deepseek.com" },
+      { name: "公开数据源", role: "数据 — GitHub、arXiv、Hugging Face、腾讯财经、同花顺", url: "https://news.riverkits.com/api" },
+      { name: "Lucide", role: "图标 — 克制、锐利的线性图标", url: "https://lucide.dev" },
+    ],
+    editionEyebrow: "版权与版本",
+    editionVol: "Vol. I",
+    editionVolRest: "数字版 · 创刊于 2026 年 6 月",
+    editionPublisherLabel: "出版",
+    editionPublisherValue: "The Tech Ledger Press",
+    editionEditorLabel: "主编",
+    editionEditorValue: "He Wenwan",
+    editionSourcePrefix: "项目源码基于 Apache-2.0 协议开源，托管于 ",
+    editionSourceLinkLabel: "GitHub (HeShen-1/The-Tech-Ledger)",
+    editionSourceSuffix: "。",
+    editionDesignNote:
+      "界面遵循报纸版面规范：零圆角、硬朗边框与网格线，以及源自传统铅字报刊的字号层级。",
+    backCta: "← 回到头版",
   },
   system: {
     skipToContent: "跳至正文内容",
@@ -871,6 +996,87 @@ const en: PageCopy = {
     calendarPrevAria: "Previous month",
     calendarNextAria: "Next month",
   },
+  about: {
+    mastheadEyebrow: "The Masthead",
+    title: "About The Tech Ledger",
+    tagline: "“All the Tech That’s Fit to Print.”",
+    established: "Est. June 2026 · Digital Edition",
+    brandEyebrow: "The Brand",
+    brandHeadlineLine1: "One edition a day.",
+    brandHeadlineLine2: "Edited every day.",
+    brandItalicSecondLine: true,
+    brandLead:
+      "The Tech Ledger is a daily broadsheet for the technology industry: a ranked front page, one curated AI digest issue, global tech markets, a model releases timeline, and the reports that connect them. Everything is edited, dated and attributed — so you can close the tab knowing what was worth your attention today.",
+    ctaToday: "Today’s edition →",
+    ctaArchive: "Browse the archive",
+    ctaReports: "Open the reports",
+    briefHeading: "The Ledger, in brief",
+    briefRows: [
+      ["Cadence", "Daily edition"],
+      ["Digest", "One curated AI issue"],
+      ["Releases", "2022–present, official links"],
+      ["Markets", "CN · HK · US tech & AI"],
+      ["Edition", "Vol. I · Digital"],
+    ],
+    missionEyebrow: "The Mission",
+    missionDropCap: "T",
+    missionLead:
+      "he technology landscape moves fast. Every day, thousands of repositories star on GitHub, new models climb Hugging Face, and breakthrough papers land on arXiv. Keeping up usually means checking a dozen tabs, filtering noise, and still missing what matters.",
+    missionParagraph2Prefix: "",
+    missionParagraph2Strong: "The Tech Ledger",
+    missionParagraph2Suffix:
+      " gathers these updates onto one page, pairing curated daily AI digests and model release records with live engineering signals and global tech markets — structured with the hierarchy of a daily newspaper.",
+    missionParagraph3:
+      "Built in the open as an end-to-end engineering project — from zero-key upstream parsers and Workers KV caching to broadsheet typography — The Tech Ledger is equal parts open-source codebase and daily reading utility.",
+    howEyebrow: "How It Works",
+    howIntro:
+      "Once an hour, the Wire pipeline reads three public platform endpoints in parallel, while Markets refresh on a 3-minute window during active trading sessions and curated digests bundle at build time:",
+    howStepPrefix: "STEP",
+    howSteps: [
+      {
+        step: "01",
+        title: "Read",
+        desc: "GitHub Trending HTML, the arXiv export API and Hugging Face's models API are parsed by one adapter each, alongside Tencent Finance and THS market feeds.",
+      },
+      {
+        step: "02",
+        title: "Rank",
+        desc: "Each Source is normalised within itself, then compared across Sources with a half-life time decay.",
+      },
+      {
+        step: "03",
+        title: "Edit",
+        desc: "The Wire and Markets become the front page; each published digest triggers a rebuild and captures the day's snapshot report.",
+      },
+    ],
+    howDivider: "Deduplicate & Cache",
+    howFootnote:
+      "Duplicate stories across sources are merged by URL normalization and title similarity. The Wire is cached in Cloudflare Workers KV on an hourly UTC window and Markets tighten to 3 minutes while exchanges are open; if upstreams fail, the site falls back to the last healthy snapshot rather than caching empty data.",
+    stackEyebrow: "The Stack",
+    stackItems: [
+      { name: "Next.js 16", role: "Framework — SSR, API Routes, App Router", url: "https://nextjs.org" },
+      { name: "Tailwind CSS", role: "Styling — utility-first design tokens", url: "https://tailwindcss.com" },
+      { name: "Framer Motion", role: "Animation — staggered entry, spring physics", url: "https://framer.com/motion" },
+      { name: "Cloudflare Workers", role: "Runtime — edge SSR and API routes via OpenNext", url: "https://workers.cloudflare.com" },
+      { name: "Cloudflare Workers KV", role: "Caching — hourly Wire and session-aware Markets windows", url: "https://developers.cloudflare.com/kv/" },
+      { name: "DeepSeek", role: "Editorial — weekly and monthly report synthesis", url: "https://www.deepseek.com" },
+      { name: "Public endpoints", role: "Data — GitHub, arXiv, Hugging Face, Tencent Finance, THS", url: "https://news.riverkits.com/api" },
+      { name: "Lucide", role: "Icons — sharp, minimal, consistent", url: "https://lucide.dev" },
+    ],
+    editionEyebrow: "Edition",
+    editionVol: "Vol. I",
+    editionVolRest: "Printed in Digital · Est. June 2026",
+    editionPublisherLabel: "Publisher",
+    editionPublisherValue: "The Tech Ledger Press",
+    editionEditorLabel: "Editor-in-Chief",
+    editionEditorValue: "He Wenwan",
+    editionSourcePrefix: "Open-source under Apache-2.0 on ",
+    editionSourceLinkLabel: "GitHub (HeShen-1/The-Tech-Ledger)",
+    editionSourceSuffix: ".",
+    editionDesignNote:
+      "Designed in the Newsprint tradition — zero radius, sharp geometry, visible grid lines, and typographic hierarchy inspired by print journalism.",
+    backCta: "← Back to the Ledger",
+  },
   system: {
     skipToContent: "Skip to main content",
     errorEyebrow: "Error",
@@ -908,7 +1114,7 @@ const en: PageCopy = {
   apiMeta: {
     title: "API — The Tech Ledger",
     description:
-      "The public endpoints behind The Wire and Markets: GitHub Trending, arXiv, Hugging Face, THS and Eastmoney.",
+      "The public endpoints behind The Wire and Markets: GitHub Trending, arXiv, Hugging Face, Tencent Finance and THS.",
   },
 };
 

@@ -1,18 +1,5 @@
 [
   {
-    "slug": "2026-12-19-google-gemini-helium",
-    "date": "2026-12-19",
-    "lab": "google",
-    "model": "Gemini Helium",
-    "type": "llm",
-    "openWeights": false,
-    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-    "note": {
-      "zh": "谷歌上线 Gemini Helium，面向高吞吐量、低延迟生产负载优化，兼顾规模化调用成本与稳定推理表现。",
-      "en": "Google launched Gemini Helium, optimized for high-throughput, low-latency production workloads with lower serving cost at scale."
-    }
-  },
-  {
     "slug": "2026-12-19-openai-gpt-live-1-2",
     "date": "2026-12-19",
     "lab": "openai",
@@ -36,6 +23,19 @@
     "note": {
       "zh": "Meta 开放 Muse Glimmer 1.5 模型权重并同步推出本地推理工具，面向轻量化端侧与私有化部署场景。",
       "en": "Meta released open weights for Muse Glimmer 1.5 alongside a local inference toolkit for lightweight on-device and private deployment."
+    }
+  },
+  {
+    "slug": "2026-12-19-google-gemini-helium",
+    "date": "2026-12-19",
+    "lab": "google",
+    "model": "Gemini Helium",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+    "note": {
+      "zh": "谷歌上线 Gemini Helium，面向高吞吐量、低延迟生产负载优化，兼顾规模化调用成本与稳定推理表现。",
+      "en": "Google launched Gemini Helium, optimized for high-throughput, low-latency production workloads with lower serving cost at scale."
     }
   },
   {
@@ -143,20 +143,6 @@
     }
   },
   {
-    "slug": "2026-12-04-alibaba-qwen4-35b-a3b",
-    "date": "2026-12-04",
-    "lab": "alibaba",
-    "model": "Qwen4-35B-A3B",
-    "type": "multimodal",
-    "openWeights": true,
-    "parameters": "35B (3B active) MoE",
-    "officialUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
-    "note": {
-      "zh": "阿里通义千问以 Apache 2.0 协议开源 Qwen4-35B-A3B，原生多模态 MoE 架构，每次激活约 3B 参数并支持 100 万 token 上下文。",
-      "en": "Alibaba Qwen open-sourced Qwen4-35B-A3B under Apache 2.0, a natively multimodal MoE model with 3B active parameters and a 1M-token context."
-    }
-  },
-  {
     "slug": "2026-12-04-minimax-minimax-m4",
     "date": "2026-12-04",
     "lab": "minimax",
@@ -182,6 +168,20 @@
     "note": {
       "zh": "谷歌发布开放权重医疗多模态模型 MedGemma 2，新增医疗工具调用能力，提供 26B MoE 与端侧 E4B 两个规格。",
       "en": "Google released open-weight medical multimodal model MedGemma 2 with clinical tool calling in 26B MoE and edge-sized E4B variants."
+    }
+  },
+  {
+    "slug": "2026-12-04-alibaba-qwen4-35b-a3b",
+    "date": "2026-12-04",
+    "lab": "alibaba",
+    "model": "Qwen4-35B-A3B",
+    "type": "multimodal",
+    "openWeights": true,
+    "parameters": "35B (3B active) MoE",
+    "officialUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+    "note": {
+      "zh": "阿里通义千问以 Apache 2.0 协议开源 Qwen4-35B-A3B，原生多模态 MoE 架构，每次激活约 3B 参数并支持 100 万 token 上下文。",
+      "en": "Alibaba Qwen open-sourced Qwen4-35B-A3B under Apache 2.0, a natively multimodal MoE model with 3B active parameters and a 1M-token context."
     }
   },
   {
@@ -212,6 +212,19 @@
     }
   },
   {
+    "slug": "2026-11-23-zhipu-glm-5-4",
+    "date": "2026-11-23",
+    "lab": "zhipu",
+    "model": "GLM-5.4",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://z.ai/blog/glm-5.4",
+    "note": {
+      "zh": "智谱首款采用 Loop Transformer 架构的旗舰模型，通过参数块多轮循环深化通用编程与超长链推理。",
+      "en": "Zhipu AI's first Loop Transformer flagship iterating shared parameter blocks across passes for generalized coding and deep reasoning."
+    }
+  },
+  {
     "slug": "2026-11-18-google-gemini-4-neon",
     "date": "2026-11-18",
     "lab": "google",
@@ -235,6 +248,19 @@
     "note": {
       "zh": "OpenAI 发布 GPT-6.2 Astra 与 GPT-6.2 Sol，前者为面向高难推理与编程的前沿模型，后者主打速度与低成本，二者均支持文本与图像输入。",
       "en": "OpenAI released GPT-6.2 Astra and GPT-6.2 Sol: Astra is the frontier model for advanced reasoning and coding, Sol the faster, cheaper option; both take text and images."
+    }
+  },
+  {
+    "slug": "2026-11-11-baidu-ernie-5-5-flash",
+    "date": "2026-11-11",
+    "lab": "baidu",
+    "model": "ERNIE 5.5 Flash",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://ernie.baidu.com/release/ernie-5-5-flash-preview/",
+    "note": {
+      "zh": "百度在 2026 世界大会推出的高速文心 5.5 Flash 系列，开放基础权重并优化低延迟推理与智能体执行。",
+      "en": "Baidu's high-speed ERNIE 5.5 Flash release with open base weights optimized for low-latency reasoning and agent execution."
     }
   },
   {
@@ -359,19 +385,6 @@
     }
   },
   {
-    "slug": "2026-10-07-anthropic-claude-haiku-5-5",
-    "date": "2026-10-07",
-    "lab": "anthropic",
-    "model": "Claude Haiku 5.5",
-    "type": "llm",
-    "openWeights": false,
-    "officialUrl": "https://www.anthropic.com/claude-haiku-5-5",
-    "note": {
-      "zh": "Anthropic 推出 Claude Haiku 5.5，称其是迄今最快、最便宜的小型模型，面向高并发、成本敏感任务，并支持可调推理强度。",
-      "en": "Anthropic launched Claude Haiku 5.5, its fastest and cheapest small model yet, aimed at high-volume cost-sensitive tasks with an adjustable effort setting."
-    }
-  },
-  {
     "slug": "2026-10-07-openai-gpt-6",
     "date": "2026-10-07",
     "lab": "openai",
@@ -382,6 +395,19 @@
     "note": {
       "zh": "OpenAI 向所有 ChatGPT 用户开放 GPT-6，并同步上线可交互图表与工具的 Intelligent UI 智能界面。",
       "en": "OpenAI opened GPT-6 to every ChatGPT tier and launched Intelligent UI, which extends answers into interactive charts and tools."
+    }
+  },
+  {
+    "slug": "2026-10-07-anthropic-claude-haiku-5-5",
+    "date": "2026-10-07",
+    "lab": "anthropic",
+    "model": "Claude Haiku 5.5",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://www.anthropic.com/claude-haiku-5-5",
+    "note": {
+      "zh": "Anthropic 推出 Claude Haiku 5.5，称其是迄今最快、最便宜的小型模型，面向高并发、成本敏感任务，并支持可调推理强度。",
+      "en": "Anthropic launched Claude Haiku 5.5, its fastest and cheapest small model yet, aimed at high-volume cost-sensitive tasks with an adjustable effort setting."
     }
   },
   {
@@ -461,6 +487,19 @@
     "note": {
       "zh": "DeepSeek 推出 V4-Flash 的视觉扩展版本 V4-Flash-Vision-Exp，为轻量级模型补充图像理解能力。",
       "en": "DeepSeek released V4-Flash-Vision-Exp, a vision-expanded variant that adds image understanding to its lightweight V4-Flash model."
+    }
+  },
+  {
+    "slug": "2026-08-14-zhipu-glm-5-3",
+    "date": "2026-08-14",
+    "lab": "zhipu",
+    "model": "GLM-5.3",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://z.ai/blog/glm-5.3",
+    "note": {
+      "zh": "智谱开源的前沿编程与代码安全审计推理模型，增强白盒漏洞定位与自动化验证能力。",
+      "en": "Zhipu AI's open-weight frontier coding model introducing stronger white-box vulnerability discovery and automated verification."
     }
   },
   {
@@ -544,6 +583,19 @@
     }
   },
   {
+    "slug": "2026-06-16-zhipu-glm-5-2",
+    "date": "2026-06-16",
+    "lab": "zhipu",
+    "model": "GLM-5.2",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://z.ai/blog/glm-5.2",
+    "note": {
+      "zh": "智谱将 GLM-5 架构扩展至 1M 上下文窗口，强化仓库级跨文件代码理解与高效长上下文解码。",
+      "en": "Zhipu AI's GLM-5.2 upgrade expanding context to 1M tokens for repository-scale code comprehension and efficient long-context decoding."
+    }
+  },
+  {
     "slug": "2026-06-10-anthropic-claude-fable-5",
     "date": "2026-06-10",
     "lab": "anthropic",
@@ -596,6 +648,19 @@
     }
   },
   {
+    "slug": "2026-05-20-stability-stable-audio-3-0",
+    "date": "2026-05-20",
+    "lab": "stability",
+    "model": "Stable Audio 3.0",
+    "type": "audio",
+    "openWeights": true,
+    "officialUrl": "https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models",
+    "note": {
+      "zh": "Stability AI 发布 Stable Audio 3.0 开源权重音频模型家族，可生成长达 6 分 20 秒的完整音乐。",
+      "en": "Stability AI released Stable Audio 3.0, a family of open-weight audio models that can generate complete songs of up to about six minutes and twenty seconds."
+    }
+  },
+  {
     "slug": "2026-05-20-cohere-command-a-plus",
     "date": "2026-05-20",
     "lab": "cohere",
@@ -609,16 +674,16 @@
     }
   },
   {
-    "slug": "2026-05-20-stability-stable-audio-3-0",
-    "date": "2026-05-20",
-    "lab": "stability",
-    "model": "Stable Audio 3.0",
-    "type": "audio",
-    "openWeights": true,
-    "officialUrl": "https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models",
+    "slug": "2026-05-09-baidu-ernie-5-1",
+    "date": "2026-05-09",
+    "lab": "baidu",
+    "model": "ERNIE 5.1",
+    "type": "llm",
+    "openWeights": false,
+    "officialUrl": "https://ernie.baidu.com/research/posts/ernie-5.1-0508-release/",
     "note": {
-      "zh": "Stability AI 发布 Stable Audio 3.0 开源权重音频模型家族，可生成长达 6 分 20 秒的完整音乐。",
-      "en": "Stability AI released Stable Audio 3.0, a family of open-weight audio models that can generate complete songs of up to about six minutes and twenty seconds."
+      "zh": "百度文心 5.1 旗舰升级版，重点提升中文写作、搜索增强问答与通用指令遵循表现。",
+      "en": "Baidu's ERNIE 5.1 flagship release strengthening writing quality, search-grounded reasoning, and general instruction following."
     }
   },
   {
@@ -675,6 +740,19 @@
     }
   },
   {
+    "slug": "2026-04-07-zhipu-glm-5-1",
+    "date": "2026-04-07",
+    "lab": "zhipu",
+    "model": "GLM-5.1",
+    "type": "reasoning",
+    "openWeights": true,
+    "officialUrl": "https://z.ai/blog/glm-5.1",
+    "note": {
+      "zh": "智谱 GLM-5 系列的长程工程迭代版，专注数百轮工具调用下的持续自主软件工程与代码修复。",
+      "en": "Zhipu AI's long-horizon agentic engineering update to GLM-5 built to sustain autonomous coding across hundreds of tool steps."
+    }
+  },
+  {
     "slug": "2026-04-02-alibaba-qwen3-6-plus",
     "date": "2026-04-02",
     "lab": "alibaba",
@@ -727,6 +805,19 @@
     }
   },
   {
+    "slug": "2026-02-14-bytedance-seed-2-0",
+    "date": "2026-02-14",
+    "lab": "bytedance",
+    "model": "Seed 2.0",
+    "type": "multimodal",
+    "openWeights": false,
+    "officialUrl": "https://seed.bytedance.com/en/seed2",
+    "note": {
+      "zh": "字节豆包大模型 2.0 旗舰系列，强化复杂多模态推理、长程执行与生产级智能体任务。",
+      "en": "ByteDance's Seed 2.0 flagship multimodal family upgrading complex reasoning, long-horizon execution, and production agent workflows."
+    }
+  },
+  {
     "slug": "2026-02-12-google-gemini-3-deep-think",
     "date": "2026-02-12",
     "lab": "google",
@@ -737,6 +828,19 @@
     "note": {
       "zh": "谷歌升级 Gemini 3 Deep Think 推理模式，面向科学、研究与工程难题，官方称其 Codeforces 评分达到 3455 分。",
       "en": "Google upgraded its Gemini 3 Deep Think reasoning mode for science, research and engineering problems, reporting a Codeforces score of 3455."
+    }
+  },
+  {
+    "slug": "2026-02-12-bytedance-seedance-2-0",
+    "date": "2026-02-12",
+    "lab": "bytedance",
+    "model": "Seedance 2.0",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://seed.bytedance.com/en/seedance2_0",
+    "note": {
+      "zh": "字节 Seed 团队发布的二代视频生成模型，支持音视频联合生成与导演级多镜头调度。",
+      "en": "ByteDance Seed's second-generation video model supporting joint audio-video synthesis and multi-shot director controls."
     }
   },
   {
@@ -767,6 +871,19 @@
     }
   },
   {
+    "slug": "2026-02-05-kuaishou-kling-3-0",
+    "date": "2026-02-05",
+    "lab": "kuaishou",
+    "model": "Kling 3.0",
+    "type": "video",
+    "openWeights": false,
+    "officialUrl": "https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-launches-30-model-ushering-era-where-everyone-can-be",
+    "note": {
+      "zh": "快手可灵 3.0 视频生成旗舰，引入原生音画同步与多镜头分镜叙事能力。",
+      "en": "Kuaishou's Kling 3.0 video generation release adding native audio-video synchronization and multi-shot storyboard control."
+    }
+  },
+  {
     "slug": "2026-02-05-anthropic-claude-opus-4-6",
     "date": "2026-02-05",
     "lab": "anthropic",
@@ -780,6 +897,20 @@
     }
   },
   {
+    "slug": "2026-01-29-stepfun-step-3-5-flash",
+    "date": "2026-01-29",
+    "lab": "stepfun",
+    "model": "Step 3.5 Flash",
+    "type": "reasoning",
+    "openWeights": true,
+    "parameters": "196B (11B active)",
+    "officialUrl": "https://www.stepfun.com/step-3.5-flash",
+    "note": {
+      "zh": "阶跃星辰开源的稀疏 MoE 高速推理模型，11B 激活参数即可实现高吞吐深度思考与编程智能体能力。",
+      "en": "StepFun's open-weight sparse MoE reasoning model activating 11B parameters for high-throughput reasoning and coding agents."
+    }
+  },
+  {
     "slug": "2026-01-27-moonshot-kimi-k2-5",
     "date": "2026-01-27",
     "lab": "moonshot",
@@ -790,6 +921,19 @@
     "note": {
       "zh": "月之暗面发布并开源 Kimi K2.5，原生支持多模态，可自主编排最多 100 个子智能体的 Agent 集群。",
       "en": "Moonshot AI released and open-sourced Kimi K2.5, a natively multimodal model that can self-direct an agent swarm of up to 100 sub-agents."
+    }
+  },
+  {
+    "slug": "2026-01-14-zhipu-glm-image",
+    "date": "2026-01-14",
+    "lab": "zhipu",
+    "model": "GLM-Image",
+    "type": "image",
+    "openWeights": true,
+    "officialUrl": "https://z.ai/blog/glm-image",
+    "note": {
+      "zh": "智谱开源的自回归与扩散混合架构图像生成模型，面向高知识密度场景与高保真文字渲染。",
+      "en": "Zhipu AI's open-weight hybrid autoregressive-diffusion image model designed for knowledge-dense scenes and accurate text rendering."
     }
   }
 ]

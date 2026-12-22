@@ -146,11 +146,11 @@ test("no official link is a search page or an aggregator", () => {
   }
 });
 
-test("the backfill covers 2024-01 → 2026-12 and the whole archive holds 150–250 entries", () => {
+test("the backfill covers 2024-01 → 2026-12 and the whole archive holds 200–400 entries", () => {
   const entries = loadReleases();
   assert.ok(
-    entries.length >= 150 && entries.length <= 250,
-    `the full dataset must hold 150–250 entries (got ${entries.length})`,
+    entries.length >= 200 && entries.length <= 400,
+    `the full dataset must hold 200–400 entries (got ${entries.length})`,
   );
 
   const years = new Set(entries.map((entry) => releaseYear(entry.date)));
