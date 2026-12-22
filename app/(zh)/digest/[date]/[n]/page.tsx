@@ -9,8 +9,14 @@ interface PageProps {
   params: Promise<{ date: string; n: string }>;
 }
 
-/** 条目在构建时全部枚举，未知路径直接 404（避免软 404 被缓存） */
-export const dynamicParams = false;
+/**
+ * 构建期只预渲染最近 7 期详情页，控制静态资产体积与 Cloudflare 部署时长；
+ * 更早的期数从内存包按需 SSR（<2ms）并由边缘缓存，未知路径依然通过 notFound() 返回真 404。
+ */
+const STATIC_DIGEST_ISSUES = 7;
+
+export const dynamicParams = true;
+export const revalidate = 86400;
 
 function findItem(date: string, n: number): { digest: Digest; item: DigestItem } | null {
   const digest = getDigest(date);
@@ -21,11 +27,13 @@ function findItem(date: string, n: number): { digest: Digest; item: DigestItem }
 }
 
 export function generateStaticParams() {
-  return getDigestDates().flatMap((date) => {
-    const digest = getDigest(date);
-    if (!digest) return [];
-    return digest.items.map((it) => ({ date, n: String(it.n) }));
-  });
+  return getDigestDates()
+    .slice(0, STATIC_DIGEST_ISSUES)
+    .flatMap((date) => {
+      const digest = getDigest(date);
+      if (!digest) return [];
+      return digest.items.map((it) => ({ date, n: String(it.n) }));
+    });
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

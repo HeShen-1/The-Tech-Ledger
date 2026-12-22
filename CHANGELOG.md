@@ -12,6 +12,7 @@ All notable changes to The Tech Ledger.
 - **Full Chinese editorial `/about` page (`components/pages/about-page.tsx`, `lib/page-copy.ts`)** — localized all six sections of `/about` with natural Chinese broadsheet editorial prose (removing the English drop-cap on CJK), while keeping `/en/about` in English and updating outdated Markets (`Eastmoney` → `Tencent Finance`) and GitHub open-source references on both locales.
 
 ### Changed
+- **Cloudflare Workers build & deploy speedup (`package.json`, `scripts/generate-content-bundles.mjs`, `app/(zh)/digest/[date]/[n]/page.tsx`, `next.config.mjs`)** — deduplicated private-repo bundle fetches from 3× down to 1× per deploy, emitted compact `JSON.parse` typed bundles for faster TypeScript/OpenNext compilation, switched `/digest/[date]/[n]` to prerender only the latest 7 issues (serving older issues on-demand from the in-memory bundle with `revalidate = 86400` and strict 404s), and removed redundant `outputFileTracingIncludes`.
 - **Updated official lab SVG icons (`public/lab-icons/zhipu.svg`, `public/lab-icons/baidu.svg`)** — switched Zhipu AI to its current `Z` (Z.ai) emblem and Baidu to the official ERNIE / Wenxin emblem to match Tencent Hunyuan.
 
 ---

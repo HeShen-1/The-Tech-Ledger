@@ -3,11 +3,28 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+const externalRepo = process.env.DIGEST_CONTENT_REPO?.trim();
+const externalRef = process.env.DIGEST_CONTENT_REF?.trim() || "main";
+const externalToken =
+  process.env.DIGEST_CONTENT_TOKEN?.trim() || process.env.GH_TOKEN?.trim() || "";
+
+// In Cloudflare Workers Builds (where DIGEST_CONTENT_REPO is configured),
+// `npm ci` triggers `postinstall` right before `npm run cf:build` → `prebuild`.
+// Skipping the external tarball download during `postinstall` avoids fetching
+// the private archive twice in a single deploy while still letting fresh local
+// clones and GitHub CI (which lack DIGEST_CONTENT_REPO) generate local bundles.
+if (process.env.npm_lifecycle_event === "postinstall" && externalRepo) {
+  console.log("[bundles] skipped external fetch during postinstall (will run in prebuild)");
+  process.exit(0);
+}
+
 const output = "lib/generated";
 mkdirSync(output, { recursive: true });
 
 function files(directory, pattern) {
-  return readdirSync(directory).filter((name) => pattern.test(name)).sort()
+  return readdirSync(directory)
+    .filter((name) => pattern.test(name))
+    .sort()
     .map((name) => join(directory, name));
 }
 
@@ -16,14 +33,19 @@ function writeBundle(filename, source) {
 }
 
 function readDigestsFromDir(directory) {
-  return files(directory, /^\d{4}-\d{2}-\d{2}\.json$/).reverse().map((file) => {
-    const issue = JSON.parse(readFileSync(file, "utf8"));
-    if (file !== join(directory, `${issue.date}.json`) ||
-        !Array.isArray(issue.items) || !issue.items.length) {
-      throw new Error(`Invalid digest issue in ${file}`);
-    }
-    return issue;
-  });
+  return files(directory, /^\d{4}-\d{2}-\d{2}\.json$/)
+    .reverse()
+    .map((file) => {
+      const issue = JSON.parse(readFileSync(file, "utf8"));
+      if (
+        file !== join(directory, `${issue.date}.json`) ||
+        !Array.isArray(issue.items) ||
+        !issue.items.length
+      ) {
+        throw new Error(`Invalid digest issue in ${file}`);
+      }
+      return issue;
+    });
 }
 
 async function fetchExternalDigests(repo, ref, token) {
@@ -61,11 +83,6 @@ async function fetchExternalDigests(repo, ref, token) {
   }
 }
 
-const externalRepo = process.env.DIGEST_CONTENT_REPO?.trim();
-const externalRef = process.env.DIGEST_CONTENT_REF?.trim() || "main";
-const externalToken =
-  process.env.DIGEST_CONTENT_TOKEN?.trim() || process.env.GH_TOKEN?.trim() || "";
-
 let digests;
 let digestSource = "local";
 if (externalRepo) {
@@ -81,14 +98,17 @@ const releases = files("content/releases", /^\d{4}\.json$/).flatMap((file) => {
   return entries;
 });
 
+// Emit compact JSON.parse payloads with explicit types instead of gigantic
+// `as const` object literals so tsc, Turbopack, and workerd stay fast.
 writeBundle(
   "digests-bundle.ts",
-  `export const DIGEST_BUNDLE_SOURCE = ${JSON.stringify(digestSource)} as const;\n` +
-    `export const DIGEST_BUNDLE = ${JSON.stringify(digests, null, 2)} as const;\n`,
+  `import type { Digest } from "../digest.ts";\n` +
+    `export const DIGEST_BUNDLE_SOURCE: "local" | "external" = ${JSON.stringify(digestSource)};\n` +
+    `export const DIGEST_BUNDLE: readonly Digest[] = JSON.parse(${JSON.stringify(JSON.stringify(digests))}) as readonly Digest[];\n`,
 );
 writeBundle(
   "releases-bundle.ts",
-  `export const RELEASES_BUNDLE = ${JSON.stringify(releases, null, 2)} as const;\n`,
+  `export const RELEASES_BUNDLE: readonly unknown[] = JSON.parse(${JSON.stringify(JSON.stringify(releases))}) as readonly unknown[];\n`,
 );
 console.log(
   `[bundles] digests=${digests.length} (source=${digestSource}), releases=${releases.length}`,
