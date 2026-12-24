@@ -1,3 +1,4 @@
+import { recordRouteError } from "@/lib/request-errors";
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isValidDate, snapshotDaily, utcDateString } from "@/lib/reports";
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     const result = await snapshotDaily(requested ?? utcDateString());
     return NextResponse.json(result, { status: result.ok ? 200 : 503 });
   } catch (error) {
-    console.error("[api/reports/snapshot] Failed:", error);
+    recordRouteError(request, error);
     return NextResponse.json({ error: "Snapshot failed" }, { status: 500 });
   }
 }

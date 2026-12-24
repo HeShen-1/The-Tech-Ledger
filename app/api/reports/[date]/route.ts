@@ -1,8 +1,9 @@
+import { recordRouteError } from "@/lib/request-errors";
 import { NextResponse } from "next/server";
 import { getDailyReport } from "@/lib/reports";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ date: string }> },
 ) {
   try {
@@ -17,7 +18,7 @@ export async function GET(
       headers: { "Cache-Control": "public, s-maxage=60" },
     });
   } catch (error) {
-    console.error("[api/reports/date] Failed:", error);
+    recordRouteError(request, error);
     return NextResponse.json({ error: "Failed" }, {
       status: 500, headers: { "Cache-Control": "no-store" },
     });
