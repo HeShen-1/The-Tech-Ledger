@@ -105,6 +105,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <div className="flex min-w-0 items-center gap-3 lg:gap-8">
           <Link
             href={homeHref}
+            prefetch={false}
             className="inline-flex min-h-[44px] items-center font-serif text-base font-black tracking-tight text-[#111111] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] sm:text-lg"
             aria-label={copy.nav.homeAria}
           >
@@ -124,6 +125,7 @@ export function Nav({ locale }: { locale: Locale }) {
                 <Link
                   key={l.href}
                   href={l.href}
+                  prefetch={false}
                   onNavigate={() => {
                     if (!current) setNavigation({ from: pathname, to: l.href });
                   }}
@@ -185,6 +187,7 @@ export function Nav({ locale }: { locale: Locale }) {
             <Link
               key={l.href}
               href={l.href}
+              prefetch={false}
               onClick={() => setOpen(false)}
               aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
               className={`flex min-h-[44px] items-center border-t border-[#E5E5E0] px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.15em] transition-colors hover:bg-[#F5F5F5] hover:text-[#CC0000] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111111] ${

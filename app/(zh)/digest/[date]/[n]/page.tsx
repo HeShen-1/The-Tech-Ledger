@@ -2,21 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
-import { getDigestDates, getDigest, type Digest, type DigestItem } from "@/lib/digest";
+import { getAllDigests, getDigest, type Digest, type DigestItem } from "@/lib/digest";
 import { getPageCopy } from "@/lib/page-copy";
 
 interface PageProps {
   params: Promise<{ date: string; n: string }>;
 }
 
-/**
- * 构建期只预渲染最近 7 期详情页，控制静态资产体积与 Cloudflare 部署时长；
- * 更早的期数从内存包按需 SSR（<2ms）并由边缘缓存，未知路径依然通过 notFound() 返回真 404。
- */
-const STATIC_DIGEST_ISSUES = 7;
-
-export const dynamicParams = true;
-export const revalidate = 86400;
+// Digest changes always publish a new build, including historical corrections.
+export const dynamicParams = false;
 
 function findItem(date: string, n: number): { digest: Digest; item: DigestItem } | null {
   const digest = getDigest(date);
@@ -27,13 +21,9 @@ function findItem(date: string, n: number): { digest: Digest; item: DigestItem }
 }
 
 export function generateStaticParams() {
-  return getDigestDates()
-    .slice(0, STATIC_DIGEST_ISSUES)
-    .flatMap((date) => {
-      const digest = getDigest(date);
-      if (!digest) return [];
-      return digest.items.map((it) => ({ date, n: String(it.n) }));
-    });
+  return getAllDigests().flatMap(({ date, items }) =>
+    items.map(({ n }) => ({ date, n: String(n) })),
+  );
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
