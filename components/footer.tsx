@@ -50,7 +50,7 @@ export function Footer({ locale }: { locale: Locale }) {
               <ul>
                 {internalLinks.map(({ label, href }) => (
                   <li key={label}>
-                    <Link href={href} className={linkClass}>
+                    <Link href={href} prefetch={false} className={linkClass}>
                       {label}
                     </Link>
                   </li>
